@@ -35,7 +35,8 @@ function advance(r,t){
   r.next=t+1050;r.rev++
  }
 }
-async function roomAPI(db,m,addr){
+async function roomAPI(db,m,addr,identity){
+ if(identity&&m&&typeof m==='object')m.name=identity.name
  checkMessage(m,check)
  throttleEntry(addr,m.op,check)
  const {op,i}=m
@@ -74,13 +75,13 @@ async function roomAPI(db,m,addr){
    if(joining&&!r.seats.some(x=>!x.bot))fail('Phòng đã đóng.')
    check(watch?r.watchers.length<12:!r.g&&r.seats.length<r.limit,'Bàn đã đầy hoặc đã bắt đầu. Bạn có thể xem trận.')
    check(!all(r).some(x=>x.name===m.name),'Tên đã được dùng.')
-   p={id:crypto.randomUUID(),name:m.name,key:crypto.randomUUID(),frame:[0,1,2,3].includes(m.frame)?m.frame:0,avatar:[0,1,2,3,4,5,6,7].includes(m.avatar)?m.avatar:0,ready:creating,time:t,bot:false,watch}
+   p={id:crypto.randomUUID(),portalId:identity?.id,name:m.name,key:crypto.randomUUID(),frame:[0,1,2,3].includes(m.frame)?m.frame:0,avatar:[0,1,2,3,4,5,6,7].includes(m.avatar)?m.avatar:0,ready:creating,time:t,bot:false,watch}
    if(creating)r.host=p.id
    ;(watch?r.watchers:r.seats).push(p)
    changed=true
   }else{
    p=all(r).find(x=>x.key&&x.key===m.key)
-   if(!p||(!r.g||p.watch)&&t-p.time>=60000)fail('Ghế không còn hiệu lực.',true)
+   if(!p||p.portalId!==identity?.id||(!r.g||p.watch)&&t-p.time>=60000)fail('Ghế không còn hiệu lực.',true)
    if(t-p.time>6500||op!=='sync'){p.time=t;changed=true}
   }
   const before=r.rev
@@ -181,10 +182,18 @@ async function readCommand(request){
 }
 export default {async fetch(request,env){
  const url=new URL(request.url)
+ if(url.pathname==='/play'&&request.method==='GET'){
+  const {body,headers,status}=await portal.play(url,env,page,env.DB)
+  return new Response(body,{status,headers})
+ }
  if(url.pathname==='/health')return json({ok:!!env.DB})
  if(request.method==='GET'||request.method==='HEAD')return staticResponse(request,url.pathname)
  if(url.pathname!=='/game'||request.method!=='POST')return new Response('Not found',{status:404})
  try{
-  return json(await roomAPI(env.DB,await readCommand(request),request.headers.get('CF-Connecting-IP')))
+  const command=await readCommand(request)
+  let identity
+  try{identity=await portal.identity(command?.portalTicket,env)}
+  catch{return json({fatal:true,error:'Phiên portal không hợp lệ. Hãy mở lại game từ portal.'})}
+  return json(await roomAPI(env.DB,command,request.headers.get('CF-Connecting-IP'),identity))
  }catch(e){if(!e.publicError)console.error(e.message);return json({error:e.publicError?e.message:'Lỗi đồng bộ phòng. Vui lòng thử lại.',fatal:!!e.fatal})}
 }}

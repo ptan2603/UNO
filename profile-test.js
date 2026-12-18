@@ -53,3 +53,29 @@ assert.equal(readBook().rows.length,100)
 assert.equal(readBook().totals.all.games,103)
 `)
 console.log('V14 profile, preferences, history, filters and resume OK')
+
+// Exercise the embedded bootstrap without using real portal credentials.
+{
+ const els={},messages=[],urls=[],storage=new Map([['sd.name','Khách']])
+ const boot={origin:'https://portal.example',user:{name:'Minh',id:'demo',ticket:'test-only'}}
+ const script=code.replace('/*PORTAL_BOOT*/null',JSON.stringify(boot))
+ vm.runInNewContext(script+'\nrememberPlayer()',{
+  document:{body:{dataset:{}},querySelector:k=>els[k]??={style:{},value:'0'}},
+  window:{parent:{postMessage:(msg,to)=>messages.push([msg,to])}},
+  crypto:{randomUUID:()=> 'test'},
+  history:{replaceState:(_,__,url)=>urls.push(url)},
+  location:{protocol:'https:',search:''},navigator:{onLine:false},
+  localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
+  setTimeout(){},clearTimeout(){},setInterval(){}
+ })
+ assert.deepEqual(urls,['/play'])
+ assert.equal(messages.length,1)
+ assert.equal(messages[0][0].type,'READY')
+ assert.equal(messages[0][0].channel,'zingme-gtk-sdk')
+ assert.equal(messages[0][1],boot.origin)
+ assert.equal(els['#nickname'].value,'Minh')
+ assert(els['#nickname'].readOnly&&els['#alias'].readOnly)
+ assert.equal(storage.get('sd.name'),'Khách')
+ assert(!JSON.stringify([...storage]).includes('test-only'))
+ console.log('Portal profile, URL cleanup and READY OK')
+}

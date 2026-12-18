@@ -1,5 +1,6 @@
 'use strict'
 const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:fs')
+const portal=require('./portal')
 const {WebSocketServer}=require('ws')
 const {deal,play,view,expire,autoMove}=require('./engine')
 const {lobbyFields,editTable,countdown}=require('./lobby-core')
@@ -32,6 +33,12 @@ const server=http.createServer((req,res)=>{
  res.setHeader('Content-Security-Policy',"base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'")
  if(req.method==='GET'||req.method==='HEAD'){
   const route=req.url.split('?')[0]
+  if(route==='/play' && req.method==='GET'){
+   res.removeHeader('X-Frame-Options')
+   return portal.play(new URL('https://game.invalid'+req.url),process.env,html)
+    .then(({status,headers,body})=>{res.writeHead(status,headers);res.end(body)})
+    .catch(()=>{res.writeHead(503);res.end('Portal unavailable')})
+  }
   const art=assets[route]
   if(art)return serve(req,res,art.data,art.type,art.etag,art.mutable?'no-cache':'public,max-age=31536000,immutable')
   if(route==='/'){
@@ -134,13 +141,25 @@ async function derive(password,salt){
 async function handle(ws,m){
  checkMessage(m,ensure)
  const {op,i,rev}=m
+ if(ws.portalExpiry && ws.portalExpiry<=Date.now()){
+  send(ws,{fatal:true,error:'Phiên portal đã hết hạn. Hãy mở lại game từ portal.'})
+  return ws.close()
+ }
  if(op==='ping'){send(ws,{pong:true});return}
  if(!ws.player){
   throttleEntry(ws.clientAddress,op,ensure)
+  let identity
+  try{identity=await portal.identity(m.portalTicket,process.env)}
+  catch{return send(ws,{error:'Phiên portal không hợp lệ. Hãy mở lại game từ portal.',fatal:true})}
+  if(ws.readyState!==1)return
+  if(identity){
+   m.name=identity.name
+   ws.portalExpiry=identity.exp*1000
+  }
   let r=rooms.get(m.code)
   if(op==='resume'){
    const p=r&&[...r.seats,...r.watchers].find(x=>x.key&&x.key===m.key)
-   if(!p)return send(ws,{error:'Phiên đã hết hạn.',fatal:true})
+   if(!p||p.portalId!==identity?.id)return send(ws,{error:'Phiên đã hết hạn.',fatal:true})
    attach(ws,r,p);transfer(r);if(p.watch)presence(r,p);else broadcast(r,p);return
   }
   ensure(['create','join','watch'].includes(op))
@@ -175,7 +194,7 @@ async function handle(ws,m){
    r.lastTry=0
   }
   ensure(![...r.seats,...r.watchers].some(x=>x.name===m.name),'Tên đã được dùng.')
-  const p={watch,frame:[0,1,2,3].includes(m.frame)?m.frame:0,avatar:[0,1,2,3,4,5,6,7].includes(m.avatar)?m.avatar:0,name:m.name,key:crypto.randomUUID(),ready:!r.seats.length,bot:false}
+  const p={watch,portalId:identity?.id,frame:[0,1,2,3].includes(m.frame)?m.frame:0,avatar:[0,1,2,3,4,5,6,7].includes(m.avatar)?m.avatar:0,name:m.name,key:crypto.randomUUID(),ready:!r.seats.length,bot:false}
   if(!r.seats.length)r.host=p
   if(watch)r.watchers.push(p);else r.seats.push(p)
   attach(ws,r,p);if(watch)presence(r,p);else broadcast(r,p);return

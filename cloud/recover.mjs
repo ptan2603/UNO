@@ -5,7 +5,7 @@ const src=fs.readFileSync(new URL('transport.js',import.meta.url),'utf8')
 const sent=[],events={},alerts=[],lines=[]
 let task,fail=false,revision=1,chatId=0
 const session={key:'demo',code:'ABCDEF',me:0}
-const ctx={AbortSignal,session,attempt:0,socket:null,revision,retryId:null,roster:null,state:null,offset:0,chatLines:[],pending:false,
+const ctx={portalUser:null,AbortSignal,session,attempt:0,socket:null,revision,retryId:null,roster:null,state:null,offset:0,chatLines:[],pending:false,
  document:{addEventListener:(k,f)=>events[k]=f,removeEventListener:k=>delete events[k]},
  window:{addEventListener:(k,f)=>events[k]=f,removeEventListener:k=>delete events[k]},
  clearTimeout(){},setTimeout(f){task=f},linkStatus:x=>alerts.push(x),showError:()=>{},showPing(){},$:()=>({}),applyPacket(d){ctx.revision=d.rev},updateChat:c=>lines.push(c),

@@ -29,7 +29,7 @@ function connect(first){
   const cmd=queue.shift()||{op:'sync',rev:revision}
   const t=Date.now()
   try{
-   const res=await fetch('/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...session,...cmd,chatId,emojiId,compact:1,audience:lastAudience}),signal:AbortSignal.timeout(9000)})
+   const res=await fetch('/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...session,...cmd,portalTicket:portalUser?.ticket,chatId,emojiId,compact:1,audience:lastAudience}),signal:AbortSignal.timeout(9000)})
    if(!res.ok)throw Error('HTTP')
    const data=await res.json()
    if(closed||socket!==channel)return
