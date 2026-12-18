@@ -1,0 +1,57 @@
+/* FONT_LICENSE */
+@font-face{font-family:"Lora";src:url(data:font/woff;base64,FONT_DATA) format("woff");font-style:normal;font-weight:700;font-display:swap}
+#home h1,header strong,dialog h1,#scoreBox h3,#lobbyName{font-family:"Lora",serif;font-weight:700;font-kerning:normal;letter-spacing:normal}
+#home h1{line-height:1.2;white-space:nowrap;font-size:clamp(42px,min(20vw,12vh,9vw + 22px),122px)}
+#lastCard{margin:5px auto;width:fit-content;max-width:96%;padding:5px 14px;border-radius:16px;background:#491e37eb;color:#ffe3aa;border:1px solid #ff9d68;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.seat.critical .tag{color:#ffdf9e;border-color:#f59b60;background:#66233b}
+#clock.urgent{background:#80253c;border-color:#ffae75;color:#fff4ce!important}
+#scoreBox{padding:12px 16px;max-width:560px}
+.outcome{padding:12px;border-radius:12px;margin-bottom:10px;color:#ffe2a5;background:radial-gradient(ellipse at top,#76513c,#251f35)}
+.outcome.runner{color:#cfebff;background:linear-gradient(120deg,#264369,#102337)}
+.outcome h3{margin:5px 0;font-size:clamp(21px,4vw,29px)}
+.outcome small{letter-spacing:2px}
+.outcome div{font-size:13px;overflow-wrap:anywhere}
+.standing{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;align-items:center;gap:4px;padding:8px 0;border-bottom:1px solid #fff2;font-size:14px}
+.standing span:first-child{text-align:left;overflow-wrap:anywhere}
+.standing.mine{color:#ffe095;background:#ffcc6712}
+.standing.labels{color:#acbed6;font-size:12px}
+#scoreBox + #actions:empty{display:none}
+#desk:has(#scoreBox:not([hidden])) #arena{display:none}
+#desk:has(#scoreBox:not([hidden])) #message{padding-top:18px}
+#desk:has(#scoreBox:not([hidden])) #log{display:none}
+#desk:has(#scoreBox:not([hidden])) footer{display:none}
+:fullscreen{overflow-y:auto}
+@media(max-width:720px){
+ #home h1{font-size:clamp(40px,20vw,88px)}
+ #home{min-height:calc(100svh - 54px);padding:26px 0}
+ #home small{letter-spacing:.08em}
+ #showcase{margin:26px 0 15px}
+ #showcase .card{width:clamp(62px,22vw,100px)}
+ #desk{padding-bottom:env(safe-area-inset-bottom)}
+ #desk footer{display:flex;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;padding:18px 9px 12px;gap:7px;scrollbar-width:thin;scrollbar-color:#ffc66799 #05152d}
+ #desk footer button.card{flex:0 0 auto;scroll-snap-align:center;width:clamp(62px,18vw,86px)}
+ #desk footer button.card:enabled:hover{transform:none}
+ #desk #message h2{line-height:1.35;text-wrap:balance}
+ #log{line-height:1.35}
+ #tools{gap:3px}
+ #tools button{padding:7px 9px}
+ #info{padding:0 8px}
+ .standing{font-size:12px}
+ #scoreBox{padding:10px}
+ #desk #arena.wide .tag{font-size:10px;padding:3px 5px;max-width:100%}
+ #desk #arena.wide .mini{display:none}
+ #desk #arena.wide{height:clamp(355px,48svh,420px)}
+ #desk #arena.wide section .card{width:clamp(50px,15vw,78px)}
+ #desk #arena.wide section{gap:19px}
+ #desk #arena.wide #center{width:50%}
+ #desk #arena.wide #bar{gap:3px}
+ #desk #arena.wide #clock,#desk #arena.wide #tone{padding:4px 6px}
+}
+@media(max-width:380px){#desk section button.card{width:52px}#desk section label{font-size:10px}#desk .seat .tag{font-size:10px}header strong{font-size:15px}}
+@media(max-width:720px){
+ header{flex-wrap:wrap}
+ header>div:last-child{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+ #desk footer button.card{scroll-margin:6px}
+ #desk footer:has(button:nth-child(6)){justify-content:flex-start}
+ #desk #tools:has(+ footer button:nth-child(6)):after{content:'Vuốt ngang để xem bài ↔';flex-basis:100%;font-size:11px;color:#ffdf9c}
+}

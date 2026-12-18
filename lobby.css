@@ -1,0 +1,27 @@
+#hall{width:min(810px,96%);padding:clamp(14px,3vw,26px);margin:18px auto;text-align:left}
+.lobbyGrid{display:grid;grid-template-columns: minmax(0, .95fr) minmax(0,1.15fr);gap:24px}
+#hall .invitePanel{background:linear-gradient(145deg,#19445499,#0c1d3777);border:1px solid #ffdb942d;border-radius:18px;padding:18px 12px;text-align:center}
+#hall small{letter-spacing:2px;color:#ffdc99;font-size:11px}
+#hall #invite{margin:4px 0;font:700 36px "Lora",serif;letter-spacing:5px;color:#ffdd98}
+#lobbyName{font:bold 24px "Lora",serif;color:#fff1c9;margin:0 0 7px}
+#accessInfo,#copyNote,#tableInfo,#qrLink{font-size:13px;line-height:1.55;color:#bfd3e6;overflow-wrap:anywhere}
+#hall button{font-size:13px;padding:9px 12px;margin:3px}
+#hall .qrBtn{display:block;margin:14px auto 6px;width:90%}
+#hall #copyNote{margin:9px auto 0;max-width:260px}
+#hostOps{display:flex;flex-wrap:wrap;justify-content:center;margin:12px 0}
+#tableInfo{margin:6px 0}
+#hall .ruleCard{margin-top:16px;padding:0 6px}
+#seatInfo{font-size:16px;color:#ffe19e}
+.seatHeading{display:flex;justify-content:space-between;align-items:center;min-height:40px}
+#roster article{gap:6px;padding:7px 8px;margin:6px 0}
+#roster .seatText{margin-right:auto;min-width:0;font-size:14px}
+#roster .seatText span{display:block;margin:2px 0 0}
+#roster .notReady{color:#ffd087}
+#roster button{font-size:12px;padding:7px;margin:0;white-space:nowrap}
+#hall #begin{width:100%;margin:10px 0 0;font-size:16px;padding:13px}
+#countIn{text-align:center;background:#055855;color:#fff3bd;font-size:19px;padding:10px;border-radius:14px}
+#qrCanvas{width:min(100%,264px);image-rendering:pixelated;border-radius:10px}
+#editRoom label{display:grid;gap:6px;text-align:left;margin:12px 0}
+#rulesEditor,#editRoom,#qrDialog{max-height:90dvh;overflow:auto}
+#rulesEditor h2,#qrDialog h2,#editRoom h2{margin:0 0 12px;color:#ffda90}
+@media(max-width:680px){.lobbyGrid{display:flex;flex-direction:column;gap:12px}#hall{max-width:450px;margin:8px auto}#hall .invitePanel{padding:10px}#hall .qrBtn{width:auto;display:inline-block;margin:5px}#hall #invite{font-size:29px}#hall button{font-size:12px;padding:8px}#roster button{padding:6px;font-size:11px}#roster .portrait{width:32px}#hall .ruleCard{margin-top:8px}}

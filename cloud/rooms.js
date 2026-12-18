@@ -1,0 +1,190 @@
+const ttl=30*60*1000
+const fail=(error,fatal=false)=>{throw Object.assign(new Error(error),{publicError:true,fatal})}
+const check=(ok,msg='Thao tác không hợp lệ.')=>{if(!ok)fail(msg)}
+async function hash(password,salt){
+ const enc=new TextEncoder()
+ const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits'])
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:100000,salt:enc.encode(salt)},key,256)
+ return btoa(String.fromCharCode(...new Uint8Array(bits)))
+}
+const people=r=>r.seats.map(p=>p.name)
+const online=(p,t)=>!p.bot&&t-p.time<20000
+const all=r=>[...r.seats,...r.watchers]
+function packet(r,p,now,initial){
+ const me=r.seats.indexOf(p)
+ return {...lobbyFields(r),now,me,code:r.code,rev:r.rev,title:r.title,limit:r.limit,host:r.seats.findIndex(x=>x.id===r.host),round:r.round,
+  key:initial?p.key:undefined,who:people(r),ready:r.seats.map(x=>x.ready),avatars:r.seats.map(x=>x.avatar),
+  away:r.seats.map(x=>!x.bot&&!online(x,now)),bots:r.seats.map(x=>x.bot),audience:r.watchers.filter(x=>online(x,now)).length,
+  state:r.g?view(r.g,me):null}
+}
+function prune(r,t){
+ r.watchers=r.watchers.filter(p=>t-p.time<60000)
+ if(!r.g)r.seats=r.seats.filter(p=>p.bot||t-p.time<60000)
+ if(!r.seats.some(p=>p.id===r.host&&online(p,t))){
+  const host=r.seats.find(p=>online(p,t))
+  if(host){r.host=host.id;host.ready=true}
+ }
+ const status=r.seats.map(p=>p.id+online(p,t)).join()+r.host
+ if(status!==r.status){r.status=status;r.rev++}
+}
+function advance(r,t){
+ if(countdown(r,t,x=>online(x,t)))r.rev++
+ if(!r.g||r.g.done)return
+ const p=r.seats[r.g.turn]
+ if(expire(r.g,people(r))||(!online(p,t)&&t>=r.next&&autoMove(r.g,people(r)))){
+  r.next=t+1050;r.rev++
+ }
+}
+async function roomAPI(db,m,addr){
+ checkMessage(m,check)
+ throttleEntry(addr,m.op,check)
+ const {op,i}=m
+ check(['create','join','watch','resume','sync','start','move','leave','cancelStart','lock','manage','rules','transfer','ready','remove','bot','emoji','chat'].includes(op))
+ if(addr)check(allowRequest('all/'+addr,160,1000),'Quá nhiều yêu cầu. Vui lòng chờ.')
+ const creating=op==='create',joining=op==='join'||op==='watch',watch=op==='watch'
+ const opening=creating||joining||op==='resume'
+ const pass=m.password??''
+ check(typeof pass==='string'&&pass.length<=48)
+ if(creating||joining)check(typeof m.name==='string'&&/^[-\p{L}\p{M}\d_ ]{1,16}$/u.test(m.name)&&m.name.trim(),'Nhập tên từ 1 đến 16 ký tự.')
+ const code=creating?crypto.randomUUID().slice(0,6).toUpperCase():m.code
+ check(typeof code==='string'&&/^[A-F0-9]{6}$/.test(code),'Cần mã phòng gồm 6 ký tự.')
+ if(creating)await db.prepare('DELETE FROM rooms WHERE code IN (SELECT code FROM rooms WHERE expires <= ? ORDER BY expires LIMIT 100)').bind(Date.now()).run()
+ let derived,salt
+ for(let retry=0;retry<6;retry++){
+  const row=creating?null:await db.prepare('SELECT version,data FROM rooms WHERE code=? AND expires>?').bind(code,Date.now()).first()
+  const t=Date.now()
+  if(!creating&&!row)fail('Phòng đã đóng hoặc mã chưa đúng.',!joining)
+  const r=row?JSON.parse(row.data):{code,seats:[],watchers:[],rev:0,round:0,chat:[],chatId:0,emojiId:0,icons:[],salt:crypto.randomUUID(),next:0}
+  let p,changed=creating,remove=false,error
+  if(creating){
+   r.title=m.title||'Đêm Hội An'
+   check(typeof r.title==='string'&&r.title.length<=32)
+   r.limit=Number.isInteger(m.limit)&&m.limit>=2&&m.limit<=8?m.limit:8
+   r.secret=pass?await hash(pass,r.salt):null
+  }
+  if(creating||joining){
+   if(joining&&(r.locked||r.starts))fail('Phòng đang khóa hoặc đang đếm ngược.')
+   if(joining&&r.secret){
+    if(!pass)fail('Hãy nhập mật khẩu phòng.')
+    if(addr&&!retry)check(allowRequest('pw/'+code+'/'+addr,24,60000),'Hãy chờ một phút rồi thử lại.')
+    if(salt!==r.salt){derived=await hash(pass,r.salt);salt=r.salt}
+    check(derived===r.secret,'Sai mật khẩu phòng.')
+   }
+   prune(r,t)
+   if(joining&&!r.seats.some(x=>!x.bot))fail('Phòng đã đóng.')
+   check(watch?r.watchers.length<12:!r.g&&r.seats.length<r.limit,'Bàn đã đầy hoặc đã bắt đầu. Bạn có thể xem trận.')
+   check(!all(r).some(x=>x.name===m.name),'Tên đã được dùng.')
+   p={id:crypto.randomUUID(),name:m.name,key:crypto.randomUUID(),frame:[0,1,2,3].includes(m.frame)?m.frame:0,avatar:[0,1,2,3,4,5,6,7].includes(m.avatar)?m.avatar:0,ready:creating,time:t,bot:false,watch}
+   if(creating)r.host=p.id
+   ;(watch?r.watchers:r.seats).push(p)
+   changed=true
+  }else{
+   p=all(r).find(x=>x.key&&x.key===m.key)
+   if(!p||(!r.g||p.watch)&&t-p.time>=60000)fail('Ghế không còn hiệu lực.',true)
+   if(t-p.time>6500||op!=='sync'){p.time=t;changed=true}
+  }
+  const before=r.rev
+  prune(r,t)
+  advance(r,t)
+  if(!opening&&op!=='sync'){
+   const host=p.id===r.host
+   const pos=r.seats.indexOf(p)
+   if(op==='leave'){
+    if(p.watch)r.watchers.splice(r.watchers.indexOf(p),1)
+    else if(r.g){p.bot=true;p.time=0;p.key=null;p.ready=true}
+    else {r.starts=0;r.seats.splice(pos,1)}
+    prune(r,t)
+    remove=!r.seats.some(x=>!x.bot)
+   }else if(p.watch)fail('Khán giả chỉ có thể xem.')
+   else if(op==='chat'||op==='emoji'){
+    check(maySend(p,t),'Bạn gửi quá nhanh.')
+    if(op==='chat'){
+     check(typeof m.text==='string'&&m.text.trim()&&m.text.length<=160)
+     r.chat.push({name:p.name,text:m.text.trim(),id:++r.chatId})
+     r.chat=r.chat.slice(-30)
+    }else{
+     check(r.g&&Number.isInteger(i)&&i>=0&&i<6)
+     r.icons.push({seat:pos,i,id:++r.emojiId,time:t})
+     r.icons=r.icons.slice(-10)
+    }
+    p.sent=t
+   }else if(m.rev!==r.rev)error='Bàn vừa thay đổi. Hãy chọn lại.'
+   else{
+    if(!r.g&&await editTable(r,p,m,host,x=>online(x,t),check,async password=>{
+     const salt=crypto.randomUUID()
+     return {salt,secret:await hash(password,salt)}
+    },()=>true,true)){
+     // Changes are committed with the same version check as moves.
+    }else if(op==='start'){
+     check(host&&r.seats.length>=2&&r.seats.every(x=>x.ready)&&(!r.g||r.g.done),'Chưa thể chia bài.')
+     r.g=deal(people(r),r.tableRules||m.rules,r.g);r.round++
+    }else if(op==='move')check(r.g&&play(r.g,people(r),pos,i,m),'Lượt không hợp lệ.')
+    else{
+     check(!r.g)
+     if(op==='ready'&&!host)p.ready=!p.ready
+     else if(op==='bot'&&host&&r.seats.length<r.limit){
+      let n=1;while(people(r).includes('Máy '+n))n++
+      r.seats.push({id:crypto.randomUUID(),name:'Máy '+n,avatar:n%4,ready:true,bot:true})
+     }else if(op==='remove'&&host&&Number.isInteger(i)&&r.seats[i]&&i!==pos)r.seats.splice(i,1)
+     else fail('Thao tác không hợp lệ.')
+    }
+    r.rev++;r.next=t+1050;prune(r,t)
+   }
+  }
+  if(changed||before!==r.rev){
+   const write=creating?db.prepare('INSERT OR IGNORE INTO rooms(code,version,expires,data) VALUES(?,1,?,?)').bind(code,t+ttl,JSON.stringify(r)):
+    remove?db.prepare('DELETE FROM rooms WHERE code=? AND version=?').bind(code,row.version):
+    db.prepare('UPDATE rooms SET version=version+1,data=?,expires=? WHERE code=? AND version=?').bind(JSON.stringify(r),t+ttl,code,row.version)
+   const result=await write.run()
+   if(!result.meta.changes){if(creating)fail('Hãy tạo phòng lại.');continue}
+  }
+  if(op==='leave')return {left:true}
+  const audience=r.watchers.filter(x=>online(x,t)).length
+  if(m.compact===1&&op==='sync'&&m.rev===r.rev&&m.audience===audience&&m.chatId===r.chatId&&m.emojiId===r.emojiId)return {}
+  const delta=m.compact===1&&!opening&&!p.watch&&Number.isInteger(m.chatId)&&m.chatId>=0&&m.chatId<r.chatId&&m.chatId>=r.chatId-r.chat.length
+  return {packet:opening||m.rev!==r.rev?packet(r,p,t,opening):null,notice:error,
+    newChat:delta?r.chat.filter(x=>x.id>m.chatId):undefined,
+    audience,chat:!delta&&!p.watch&&(opening||m.chatId!==r.chatId)?r.chat:undefined,chatId:r.chatId,
+    icons:opening?[]:r.icons.filter(x=>x.id>m.emojiId&&t-x.time<3000),emojiId:r.emojiId}
+ }
+ fail('Bàn đang bận, thử lại sau giây lát.')
+}
+const json=x=>Response.json(x,{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
+function staticResponse(req,path){
+ const root=path==='/'
+ const file=assets[path]
+ if(!root&&!file)return new Response('Not found',{status:404})
+ const tag=root?pageTag:file.etag
+ const headers={'ETag':tag,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+  'Cache-Control':(root||file.mutable)?'no-cache':'public,max-age=31536000,immutable',
+  'Content-Type':root?'text/html; charset=utf-8':file.type}
+ if(root)headers['Content-Security-Policy']="base-uri 'none'; object-src 'none'; form-action 'self'"
+ if(req.headers.get('If-None-Match')?.split(',').some(t=>t.trim().replace(/^W\//,'')===tag.replace(/^W\//,'')))return new Response(null,{status:304,headers})
+ if(req.method==='HEAD')return new Response(null,{headers})
+ if(root)return new Response(page,{headers})
+ const text=atob(file.base64),data=new Uint8Array(text.length)
+ for(let n=0;n<data.length;n++)data[n]=text.charCodeAt(n)
+ return new Response(data,{headers})
+}
+async function readCommand(request){
+ check(request.headers.get('Sec-Fetch-Site')!=='cross-site','Yêu cầu khác trang.')
+ check(request.headers.get('Content-Type')?.split(';')[0].trim()==='application/json'&&Number(request.headers.get('Content-Length'))<=4096&&request.body)
+ const reader=request.body.getReader(),buffer=new Uint8Array(4096)
+ let n=0
+ while(true){
+  const {value,done}=await reader.read()
+  if(done)break
+  if(n+value.length>buffer.length){reader.cancel().catch(()=>{});fail('Yêu cầu quá lớn.')}
+  buffer.set(value,n);n+=value.length
+ }
+ try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buffer.subarray(0,n)))}catch{fail('Dữ liệu không hợp lệ.')}
+}
+export default {async fetch(request,env){
+ const url=new URL(request.url)
+ if(url.pathname==='/health')return json({ok:!!env.DB})
+ if(request.method==='GET'||request.method==='HEAD')return staticResponse(request,url.pathname)
+ if(url.pathname!=='/game'||request.method!=='POST')return new Response('Not found',{status:404})
+ try{
+  return json(await roomAPI(env.DB,await readCommand(request),request.headers.get('CF-Connecting-IP')))
+ }catch(e){if(!e.publicError)console.error(e.message);return json({error:e.publicError?e.message:'Lỗi đồng bộ phòng. Vui lòng thử lại.',fatal:!!e.fatal})}
+}}

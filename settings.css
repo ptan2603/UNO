@@ -1,0 +1,21 @@
+#preferences{width:min(410px,94vw);max-height:92dvh;overflow:auto;text-align:left;padding:clamp(18px,5vw,28px);color:#fff5de}
+.prefHead,.mixLine,#preferences .prefRow,.prefEnd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prefHead h2{margin:0;font:700 29px "Lora",serif;color:#ffdb92}
+.prefHead button{font-size:23px;width:36px;height:36px;padding:0;line-height:1}
+.prefTitle{display:flex;align-items:center;gap:12px;margin:17px 0 8px;color:#ffd783;font-size:11px;font-weight:750;letter-spacing:2px}
+.prefTitle:after{content:'';flex:1;height:1px;background:#ffd78342}
+#preferences label{margin:0;font-size:15px;cursor:pointer}
+.mixLine output{font-size:14px;color:#ffdb92;font-variant-numeric:tabular-nums}
+#preferences input[type=range]{appearance:none;display:block;cursor:pointer;height:6px;margin:14px 0 21px;padding:0;border:none;background:linear-gradient(90deg,#d59644,#ffe297) no-repeat #ffffff30}
+#preferences input[type=range]::-webkit-slider-thumb{appearance:none;background:#ffe4a1;border:2px solid #fff3cd;border-radius:50%;width:19px;height:19px;box-shadow:0 1px 7px #09142c}
+#preferences input[type=range]::-moz-range-thumb{background:#ffe4a1;border:2px solid #fff3cd;border-radius:50%;width:16px;height:16px}
+#previewFx{font-size:13px;padding:6px 12px;margin-bottom:9px}
+#preferences .prefRow{min-height:40px}
+#preferences input[role=switch]{appearance:none;cursor:pointer;border-radius:20px;width:42px;height:24px;padding:3px;background:#405471;border:0;flex:none}
+#preferences input[role=switch]:before{content:'';display:block;width:18px;height:18px;border-radius:50%;background:#fff7df;transition:transform .16s}
+#preferences input[role=switch]:checked{background:#ffcf76}
+#preferences input[role=switch]:checked:before{transform:translateX(18px);background:#152641}
+#audioNote{font-size:13px;color:#c4d3e7;margin:12px 0 16px}
+.prefEnd button{padding:10px 13px;font-size:14px}
+.prefEnd .gold{min-width:30%}
+.lowMotion *,.lowMotion *:before,.lowMotion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

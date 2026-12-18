@@ -1,0 +1,158 @@
+<!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sắc Đèn 1.0.3 • Hội An</title><meta name="theme-color" content="#061630"><link rel="icon" href="LOGO_DATA"><!--pwa-->
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at center,#205259,#102635 62%,#091526);color:#fff6dd;font:16px system-ui;text-align:center;min-height:100svh}header,nav,section,footer{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}header{padding:18px 4%;justify-content:space-between;border-bottom:1px solid #ffffff19}strong,h1{font: bold 28px "Lora",serif;color:#ffda89}small{font-size:11px;letter-spacing:2px;color:#ffda89}button,select,article{font:600 14px system-ui;color:inherit;background:#183443;border:1px solid #ffffff30;border-radius:24px;padding:10px 16px}button,select{cursor:pointer}button:disabled{cursor:default}button:enabled:hover,.on,.gold{background:#ffdc90;color:#182430}nav{margin:24px auto}main{max-width:1040px;margin:auto;padding:0 10px}section{min-height:240px;gap:clamp(12px,4vw,56px);background:#07182030;border:1px solid #ffd47d42;outline:1px solid #ffd47d20;outline-offset:-7px;border-radius:100px;position:relative}label{display:grid;gap:14px;justify-items:center;font-size:13px}button.card{width:clamp(74px,10vw,107px);aspect-ratio: .7;padding:0;position:relative;border:3px solid #ffedc6;border-radius:12px;background:linear-gradient(145deg,#fff2,transparent 50%,#0003),var(--c);color:white;box-shadow:0 5px 10px #0004;transition:.16s;flex:none}button.card:enabled:hover{background-color:var(--c);color:white;transform:translateY(-6px)}.card:before{content:"";position:absolute;inset:5px;border:1px solid #fff7;border-radius:7px}.card b{position:absolute;left:9px;top:6px;font-size:16px}.card i{position:absolute;bottom:6px;right:9px;font-style:normal}svg{width:80%;vertical-align:middle}.card.pick{outline:3px solid #ffcd64;transform:translateY(-6px)}.target{box-shadow:0 0 22px #ffcf71!important}button.back{background:repeating-linear-gradient(45deg,#192845 0 6px,#374161 7px 8px);box-shadow:4px 4px #c5985c,7px 7px #111a32;font-size:36px;color:#ffda89}footer{padding:18px 0 32px;gap:7px}footer .card:disabled{opacity:.45}h2{font-size:19px;margin:22px 0 6px}p{font-size:14px;color:#c7dfde;margin:6px auto 14px}dialog{background:#102737;color:inherit;border:1px solid #ffc97c80;border-radius:22px;width:min(410px,92vw);padding:26px;line-height:1.6}dialog::backdrop{background:#071426fa}dialog p{text-align:left;font-size:16px}select{display:block;margin:16px auto}#again{margin-bottom:18px}@media(max-width:600px){header{padding:12px}strong{font-size:21px}button,article{padding:8px 10px;font-size:12px}nav{gap:5px;margin:16px auto}section{min-height:190px;border-radius:46px}footer button.card{width:21vw;max-width:84px}small{letter-spacing:1px}}
+
+body{background:radial-gradient(ellipse at 50% 38%,#174950,#0b1b32 68%,#060e1b)}
+section{background:radial-gradient(ellipse,#226464,#123b44);border:2px solid #bd9458;box-shadow:inset 0 0 54px #051b29,0 12px 32px #040b1970}
+section:before,section:after{content:'✧';position:absolute;color:#fcd78c65;font-size:48px;left:6%;pointer-events:none}
+section:after{left:auto;right:6%}
+button.card:enabled:hover,button.card.pick{box-shadow:0 0 16px #ffdd8599;transform:translateY(-9px)}
+article{overflow-wrap:anywhere}input{background:#081d30;border:1px solid #779399;color:white;font:16px system-ui;padding:12px;width:100%;margin:5px 0;border-radius:10px}
+#status{color:#ffd992;font-size:14px;margin:10px}#room{margin:10px auto;color:#ffe5a6}#desk[hidden]{display:none}#warn{color:#ffbaa0}
+#invite{letter-spacing:5px;font-size:32px}#hall{padding:22px}#net button{margin:6px}
+@media(max-width:650px){section:after,section:before{display:none}header{justify-content:center}header button{padding:9px}}
+
+[hidden]{display:none!important}
+fieldset{max-width:330px;margin:12px auto;border:1px solid #d7bd7744;border-radius:15px;padding:10px 18px}
+fieldset label{display:flex;align-items:center;text-align:left;font-size:14px;margin:8px 0}
+input[type=checkbox]{width:18px;height:18px;accent-color:#ffc55b}
+fieldset select{margin:0 0 0 auto;padding:6px}
+#clock{display:inline-block;font-size:18px;color:#ffdf9e;font-weight:800;font-variant-numeric:tabular-nums}
+#bar{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px auto 16px}
+#tone{border-radius:22px;padding:6px 15px;font-weight:bold;color:white}
+#actions button,#options button{margin:4px}
+#actions button:disabled{opacity:.5}
+.card em{font:600 clamp(9px,1vw,12px) system-ui;position:absolute;bottom:15%;left:0;right:0;background:#111a2cce;padding:3px 0;font-style:normal}
+#rules{max-height:85svh}#rules p{font-size:14px}
+#info{font-size:12px;color:#9ac4c5;margin:0 auto 10px}
+#log{margin:6px auto}nav{margin:14px auto}h2{margin-top:12px}
+section{min-height:218px}footer{padding-top:12px}
+@media(max-width:600px){section{min-height:166px}#bar{margin:4px auto 8px}h2{font-size:16px}#log{font-size:13px}footer button.card{width:20vw}}
+/*theme*/
+#linkState{margin:8px auto;padding:8px 14px;width:fit-content;max-width:96%;color:#ffecbd;background:#442235;border:1px solid #d98262;border-radius:16px;font-size:14px}
+#linkState button{padding:7px 12px;font-size:13px}
+</style>
+<div id=splash role=status><img src="LOGO_DATA" width=92 alt=""><strong>Sắc Đèn</strong>Đang mở bàn…</div>
+<dialog id=tutorial aria-labelledby=lessonTitle>
+<button class=dismiss aria-label="Đóng hướng dẫn" onclick="$('#tutorial').close()">×</button>
+<small id=lessonCount></small><h1 id=lessonTitle></h1>
+<div id=lessonBody></div><div role=status id=lessonNote></div><div id=lessonNav></div>
+</dialog>
+<dialog id=installHelp><img src="LOGO_DATA" width=70 alt=""><h1>Cài Sắc Đèn</h1>
+<p><b>iPhone, iPad</b> · Trong Safari, chọn Chia sẻ rồi Thêm vào Màn hình chính.</p>
+<p><b>Android và máy tính</b> · Mở menu trình duyệt, chọn Cài ứng dụng hoặc Thêm vào màn hình chính nếu có.</p>
+<p id=offlineInfo></p><button class=gold onclick="$('#installHelp').close()">Đóng</button></dialog>
+<div class=sky aria-hidden=true><div id=lights></div></div>
+<header><button id=identity onclick="openPlayer()" title="Hồ sơ và thống kê">Hồ sơ</button><strong><img src="LOGO_DATA" alt="" width=32> Sắc Đèn</strong><div id=room hidden></div><span id=ping hidden></span><div><button hidden id=saveSeat onclick="saveKey()">Mã ghế</button> <button hidden id=chatToggle onclick="chatPanel()">Chat</button> <button hidden id=fullscreen onclick="toggleScreen()">⛶ Toàn màn hình</button> <button id=optionsBtn onclick="$('#preferences').showModal()" aria-haspopup="dialog">⚙ Cài đặt</button> <button onclick="$('#rules').showModal();$('#rules').scrollTop=0">Luật chơi</button> <button onclick="homePage()">Trang chủ</button></div></header>
+<aside id=chatPane hidden><button onclick="chatPanel()">Đóng</button><b> Trò chuyện</b><div id=chatLog aria-live=polite></div><form onsubmit="event.preventDefault();submitChat()"><input id=chatInput maxlength=160 placeholder="Nhắn cho cả phòng" required><button class=gold>Gửi</button></form></aside><main><div id=linkState role=status hidden><span id=linkText></span> <button onclick="retryNow()">Kết nối lại</button></div><div id=status role=status></div>
+<div id=home>
+<small>HỘI AN <img src="LOGO_DATA" width=38 alt=""> ĐÊM HỘI HOA ĐĂNG</small>
+<div id=showcase aria-hidden=true></div>
+<h1>Sắc Đèn</h1>
+<p>104 lá bài　✦　8 kỹ năng　✦　2–8 người</p>
+<div class=menu><button class=gold onclick="openNet()">Chơi cùng bạn</button><button onclick="newTable()">Đấu với máy</button></div>
+<div class=homeExtras><button onclick="learn()">Học chơi</button><button hidden id=installGame onclick="installApp()">Cài game</button></div>
+<span class=edition>Phiên bản 1.0.3</span>
+</div>
+<div id=hall hidden><div class=hallTop><div><small id=hallLabel>PHÒNG CHỜ</small><div id=lobbyName></div></div><button id=exitRoom onclick="homePage()">← Rời phòng</button></div>
+<div class=lobbyGrid><div><div class=invitePanel><small>MÃ PHÒNG</small><div id=accessInfo></div><h1 id=invite></h1>
+<button class="gold qrBtn" onclick="showInvite()">▦ Mã QR</button>
+<button onclick="copyInvite(false)">Sao chép mã</button><button onclick="copyInvite(true)">Sao chép link</button>
+<p id=copyNote role=status></p></div>
+<div class=ruleCard><small>LUẬT BÀN CHƠI</small><p id=tableInfo></p></div>
+<div id=hostOps><button onclick="manageRoom()">Sửa phòng</button><button id=lockBtn onclick="requestGame('lock')">Khóa phòng</button><button onclick="openTableRules()">Chỉnh luật</button></div>
+</div><div><div class=seatHeading><b id=seatInfo></b><button id=addBot onclick="requestGame('bot')">＋ Thêm máy</button></div>
+<div id=roster></div><div id=seatHint></div><div id=countIn hidden role=status></div><button id=begin class=gold onclick="lobbyAction()">Bắt đầu</button></div></div></div>
+<dialog id=qrDialog><h2 id=qrTitle></h2><canvas id=qrCanvas aria-label="Mã QR mời vào phòng"></canvas><div id=qrLink></div><p>Quét mã bằng camera điện thoại. Mật khẩu được gửi riêng.</p><button class=gold onclick="$('#qrDialog').close()">Đóng</button></dialog>
+<dialog id=editRoom onclose="$('#newPass').value=''"><form onsubmit="submitRoom(event)"><h2>Sửa phòng</h2><label>Tên phòng<input required id=newTitle maxlength=32></label>
+<label>Mật khẩu<select id=passAction onchange="$('#newPass').hidden=this.value!=='change'"><option value=keep>Giữ nguyên</option><option value=change>Đặt mật khẩu mới</option><option value=clear>Bỏ mật khẩu</option></select></label>
+<input id=newPass hidden type=password maxlength=48 autocomplete=new-password placeholder="Mật khẩu mới">
+<button type=button onclick="$('#editRoom').close()">Hủy</button> <button class=gold>Lưu thay đổi</button></form></dialog>
+<dialog id=rulesEditor><h2>Chỉnh luật</h2><fieldset id="hostSettings"><legend>Luật bàn chơi</legend>
+<label>Giới hạn lượt<select id="hostTime"><option value="15">15 giây</option><option value="30">30 giây</option><option value="0">Tắt</option></select></label>
+<label>Độ khó BOT<select id="hostLevel"><option value=easy>Dễ</option><option selected value=normal>Thường</option><option value=hard>Khó</option></select></label>
+<label>Số ván<select id="hostRounds"><option>1</option><option>3</option><option>5</option></select></label>
+<label><input type=checkbox id="hostMulti">Đánh nhiều lá cùng số</label>
+<label><input type=checkbox id="hostRank">Chơi tiếp để xếp hạng</label>
+<label><input id="hostCall" type=checkbox checked>Báo khi còn một lá</label>
+<label><input id="hostStack" type=checkbox checked>Cộng dồn Bão bài</label>
+<label><input id="hostInstant" type=checkbox checked>Cho đánh lá vừa bốc</label></fieldset><p>Đổi luật sẽ yêu cầu người chơi xác nhận lại.</p><button onclick="$('#rulesEditor').close()">Hủy</button> <button class=gold onclick="requestGame('rules');$('#rulesEditor').close()">Áp dụng</button></dialog>
+<div id=desk hidden>
+<div id=arena><div class=felt><div id=motifs></div></div><div id=spell aria-hidden=true></div><nav></nav>
+<div id=center><div id=bar><span id=tone></span><span id=clock></span></div>
+<section></section><div id=direction></div></div></div>
+<div id=message><h2 aria-live=polite></h2><p id=log></p></div>
+<div hidden id=lastCard role=status></div><div id=scoreBox hidden></div><div id=actions></div><button hidden id=again class=gold onclick="replay()">Chơi lại</button>
+<div id=tools><button onclick="sortCards('color')">Theo màu</button><button onclick="sortCards('number')">Theo số</button><button onclick="openLog()">Lịch sử</button><button onclick="standings()">Điểm</button></div><footer></footer>
+<div id=reactions></div><div id=info></div>
+</div></main>
+<dialog id=profileDialog aria-label="Hồ sơ cá nhân">
+<div class=prefHead><h2>Hồ sơ cá nhân</h2><button aria-label="Đóng hồ sơ" onclick="$('#profileDialog').close()">×</button></div>
+<div class=profileTabs><button id=lookTab onclick="choosePanel('look')">Người chơi</button><button id=styleTab onclick="choosePanel('style')">Bàn chơi</button><button id=statsTab onclick="choosePanel('stats')">Thống kê</button></div>
+<div id=lookPane>
+<div class=identityRow><div id=lookBadge></div><label>Biệt danh<input id=alias placeholder="Nhập biệt danh" maxlength=16 autocomplete=off></label></div>
+<div id=aliasError role=alert></div>
+<div class=prefTitle>ẢNH ĐẠI DIỆN</div><div id=avatarList class=looks></div>
+<div class=prefTitle>KHUNG VIỀN</div><div class=looks id=frameList></div>
+</div>
+<div id=stylePane hidden><div id=tableSample></div>
+<div class=prefTitle>MÀU BÀN</div><div class=looks id=tableList></div>
+<div class=prefTitle>MẶT LƯNG BÀI</div><div class=looks id=backList></div></div>
+<div id=statsPane hidden><label>Xem kết quả<select id=pastMode onchange="showPast()"><option value=all>Tất cả</option><option value=solo>Với máy</option><option value=online>Trực tuyến</option></select></label>
+<div id=statTiles></div><div class=prefTitle>LỊCH SỬ GẦN ĐÂY</div><div id=pastRows></div>
+<p>Thống kê trên trình duyệt này từ V14. Lịch sử giữ 100 ván gần nhất, không tính lượt xem trận.</p></div>
+<div id=lookSave><p>Biệt danh, ảnh và khung hiển thị với bạn cùng phòng. Màu bàn và mặt bài chỉ đổi trên máy bạn.</p>
+<button class=gold onclick="savePlayer()">Lưu thay đổi</button></div>
+<p id=storageHint hidden>Trình duyệt đang chặn lưu dữ liệu. Thay đổi chỉ có hiệu lực trong phiên này.</p></dialog>
+<dialog id=preferences aria-labelledby=prefTitle>
+<div class=prefHead><h2 id=prefTitle>Cài đặt</h2><button aria-label="Đóng cài đặt" onclick="$('#preferences').close()">×</button></div>
+<div class=prefTitle>ÂM THANH</div><label class=prefRow>Giai điệu<select id=trackSelect onchange="changeOption('track',+this.value)"><option value=0>Đêm Hội An</option><option value=1>Sông Hoài</option><option value=2>Hội hoa đăng</option><option id=ownChoice value=3 hidden>Nhạc của tôi</option></select></label>
+<div class=musicPanel><input hidden type=file accept="audio/*,.mp3,.wav,.m4a,.ogg" id=localSong onchange="importSong(this)">
+<div class=songButtons><button onclick="$('#localSong').click()">＋ Chọn nhạc từ máy</button><button hidden id=songToggle onclick="toggleSong()">Tạm dừng</button><button hidden id=clearSong onclick="removeSong()">Gỡ</button></div>
+<div id=songName></div><div id=songNote role=status>Nhạc riêng chỉ phát trên thiết bị này trong phiên chơi.</div></div>
+<div class=mixLine><label for=musicLevel>Nhạc nền</label><output id=musicValue for=musicLevel>0%</output></div>
+<input id=musicLevel type=range min=0 max=100 step=1 value=0 oninput="changeOption('music',+this.value)"><div class=mixLine><label for=fxLevel>Hiệu ứng lá bài</label><output id=fxValue for=fxLevel>0%</output></div>
+<input id=fxLevel type=range min=0 max=100 step=1 value=0 oninput="changeOption('fx',+this.value)"><button id=previewFx onclick="sampleFx()">♪ Nghe thử hiệu ứng</button><label class=prefRow>Tắt tất cả âm thanh<input type=checkbox role=switch id=muteOption onchange="changeOption('mute',this.checked)"></label><label class=prefRow>Tắt âm khi chuyển tab<input type=checkbox role=switch id=backgroundOption onchange="changeOption('background',this.checked)"></label><div class=prefTitle>HIỂN THỊ</div><label class=prefRow>Giảm chuyển động<input type=checkbox role=switch id=reduceOption onchange="changeOption('reduce',this.checked)"></label><div id=audioNote role=status></div>
+<div class=prefEnd><button onclick="removeSong(true);Object.assign(prefs,defaults);updateOptions()">Đặt lại mặc định</button><button class=gold onclick="$('#preferences').close()">Xong</button></div></dialog>
+<dialog id=report><h1></h1><div id=rows></div><button onclick="report.close()">Đóng</button></dialog>
+<dialog id=net aria-labelledby=friendsTitle><button class=dismiss aria-label="Đóng" onclick="net.close()">×</button><h1 id=friendsTitle>Chơi cùng bạn</h1>
+<div id=formNet>
+<div class=switchRow role=group aria-label="Chọn cách tham gia">
+<button id=joining onclick="setNetMode('join')">Vào phòng</button>
+<button id=creating onclick="setNetMode('create')">Tạo phòng</button>
+<button id=watching onclick="setNetMode('watch')">Xem trận</button></div>
+<div class=whoLine><button id=petChoice aria-expanded=false aria-controls=avatars aria-label="Đổi ảnh đại diện" onclick="togglePets()"></button>
+<input id=nickname aria-label="Tên của bạn" placeholder="Tên của bạn" maxlength=16></div>
+<div id=avatars hidden></div>
+<div id=createOptions hidden>
+<label class=field for=roomTitle>Tên phòng</label><input id=roomTitle maxlength=32 placeholder="Đêm Hội An">
+<fieldset class=seats><legend>Số ghế tối đa</legend><div><label><input type=radio name=cap value=2  onchange="document.getElementById('limit').value=this.value"><span>2</span></label><label><input type=radio name=cap value=3  onchange="document.getElementById('limit').value=this.value"><span>3</span></label><label><input type=radio name=cap value=4  onchange="document.getElementById('limit').value=this.value"><span>4</span></label><label><input type=radio name=cap value=5  onchange="document.getElementById('limit').value=this.value"><span>5</span></label><label><input type=radio name=cap value=6  onchange="document.getElementById('limit').value=this.value"><span>6</span></label><label><input type=radio name=cap value=7  onchange="document.getElementById('limit').value=this.value"><span>7</span></label><label><input type=radio name=cap value=8 checked onchange="document.getElementById('limit').value=this.value"><span>8</span></label></div></fieldset><input type=hidden id=limit value=8>
+</div>
+<div id=joinOptions><label class=field for=code>Mã phòng</label><input id=code style="text-transform:uppercase" placeholder="6 ký tự" maxlength=6 autocomplete=off></div>
+<label id=passLabel class=field for=roomPass>Mật khẩu (nếu có)</label>
+<input id=roomPass type=password autocomplete=off maxlength=48 placeholder="Mật khẩu phòng">
+<p id=watchNote hidden>Bạn có thể theo dõi ván đấu mà không chiếm ghế.</p>
+<button id=netAction class=gold onclick="requestGame(netMode)">Tham gia</button>
+<details id=restoreSeat><summary>Khôi phục ghế đã chơi</summary><input id=seatKey type=password autocomplete=off placeholder="Mã ghế riêng" maxlength=36><button onclick="recoverSeat()">Lấy lại ghế</button></details></div>
+<p id=warn role=alert></p></dialog>
+<dialog id=setup><button class=dismiss aria-label="Đóng" onclick="setup.close()">×</button><h1><img width=38 src="LOGO_DATA" alt="">Đấu với máy</h1>
+<div class="botChoice opponents" role=group aria-label="Số đối thủ máy"><div class=choiceTitle>Số đối thủ máy</div><div class=tiles><label><input type=radio name=opponents value=1 ><span>1</span></label><label><input type=radio name=opponents value=2 ><span>2</span></label><label><input type=radio name=opponents value=3 checked><span>3</span></label><label><input type=radio name=opponents value=4 ><span>4</span></label><label><input type=radio name=opponents value=5 ><span>5</span></label><label><input type=radio name=opponents value=6 ><span>6</span></label><label><input type=radio name=opponents value=7 ><span>7</span></label></div></div>
+<div class="botChoice difficulty" role=group aria-label="Độ khó"><div class=choiceTitle>Độ khó</div><div class=tiles><label><input type=radio name=difficulty value=easy ><span><i aria-hidden=true><b class=lit></b><b class=dim></b><b class=dim></b></i>Dễ</span></label><label><input type=radio name=difficulty value=normal checked><span><i aria-hidden=true><b class=lit></b><b class=lit></b><b class=dim></b></i>Thường</span></label><label><input type=radio name=difficulty value=hard ><span><i aria-hidden=true><b class=lit></b><b class=lit></b><b class=lit></b></i>Khó</span></label></div></div>
+<details id=editLocal><summary>Chỉnh luật chơi</summary><fieldset id="localSettings"><legend>Luật bàn chơi</legend>
+<label>Giới hạn lượt<select id="localTime"><option value="15">15 giây</option><option value="30">30 giây</option><option value="0">Tắt</option></select></label>
+<label>Số ván<select id="localRounds"><option>1</option><option>3</option><option>5</option></select></label>
+<label><input type=checkbox id="localMulti">Đánh nhiều lá cùng số</label>
+<label><input type=checkbox id="localRank">Chơi tiếp để xếp hạng</label>
+<label><input id="localCall" type=checkbox checked>Báo khi còn một lá</label>
+<label><input id="localStack" type=checkbox checked>Cộng dồn Bão bài</label>
+<label><input id="localInstant" type=checkbox checked>Cho đánh lá vừa bốc</label></fieldset></details><button class=gold onclick="setup.close();start()">Chia bài</button></dialog>
+<dialog id=choice><h1></h1><div id=options></div><button onclick="choice.close()">Hủy</button></dialog>
+<dialog id=rules><button class=dismiss autofocus aria-label="Đóng luật chơi" onclick="$('#rules').close()">×</button><h1>Luật Sắc Đèn</h1>
+<p><b>Đánh nhóm</b> · Nếu được bật, chọn lá số hợp lệ, chọn thêm lá cùng số rồi xác nhận. Lá chọn cuối quyết định màu. Không ghép khi vừa bốc. Báo một lá trước khi đánh nếu sẽ còn đúng một lá.</p>
+<p><b>Tính điểm</b> · Với N người, hạng nhất nhận N−1 điểm. Mỗi hạng tiếp theo giảm một điểm. Nếu không chơi tiếp để xếp hạng, những người còn lại xếp theo số lá còn trên tay, bằng nhau đồng hạng. Điểm cộng dồn trong loạt 1, 3 hoặc 5 ván.</p><p>104 lá, mỗi người nhận 7 lá. Ai hết bài trước thắng. Đánh theo màu đang sáng, số hoặc ký hiệu giống lá trên cùng. Khi bí, bốc một lá. Nếu bàn cho phép, bạn được đánh ngay lá vừa bốc hoặc giữ lại.</p>
+<p><b>Báo một lá</b> · Bấm nút báo trước khi đánh còn một lá, kể cả khi đổi lấy một lá. Quên báo sẽ bốc thêm 2 lá. Chỉ người đánh cần báo.</p>
+<h2>8 kỹ năng</h2><div id=skillGuide></div><p>Hết giờ, máy tự đi thay. Hết chồng bốc, giữ lá trên cùng và xáo lại các lá đã đánh bên dưới. Chủ phòng chọn luật trước khi chia bài.</p>
+<button class=gold onclick="rules.close()">Đã hiểu</button></dialog>
+<script>
+/*qr*/
+const $=s=>document.querySelector(s),colors=['#ca2344','#00826c','#3655cd','#d95b0f'],marks=['♥','♣','♠','♦'],names=['Đỏ','Ngọc','Lam','Cam'];
