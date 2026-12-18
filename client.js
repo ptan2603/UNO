@@ -31,7 +31,7 @@ function goHome(){
  disconnect()
  clearTimeout(timer)
  state=null;session=null;previous=null;seen=[];revision=-1
- try{sessionStorage.removeItem('sacden10')}catch{}
+ try{sessionStorage.removeItem(seatStorageKey)}catch{}
  room.hidden=hall.hidden=desk.hidden=true
  $('#home').hidden=false
  if(net.open)net.close()
@@ -58,7 +58,7 @@ function start(carry=false){
  clearTimeout(timer)
  session=null
  offset=0
- try{sessionStorage.removeItem('sacden10')}catch{}
+ try{sessionStorage.removeItem(seatStorageKey)}catch{}
  room.hidden=hall.hidden=true
  desk.hidden=false
  $('#status').textContent=''
@@ -201,7 +201,7 @@ function connect(first){
  const timeout=setTimeout(()=>{if(ws.readyState!==1)ws.close()},8500)
  ws.onopen=()=>{
   clearTimeout(timeout)
-  if(socket===ws)ws.send(JSON.stringify(first))
+  if(socket===ws)ws.send(JSON.stringify({...first,portalTicket:portalUser?.ticket}))
  }
  ws.onmessage=e=>{
   if(socket!==ws)return
@@ -277,7 +277,7 @@ function applyPacket(d){
  round=d.round
  const persist=d.key||session?.me!==d.me
  session={code:d.code,key:d.key||session?.key,me:d.me}
- if(persist)try{sessionStorage.setItem('sacden10',JSON.stringify(session))}catch{}
+ if(persist)try{sessionStorage.setItem(seatStorageKey,JSON.stringify(session))}catch{}
  revision=d.rev;who=d.who;hostIndex=d.host;roster=d
  const sameTurn=state&&d.state&&state.turn===d.state.turn&&state.deadline===d.state.deadline&&state.me===d.state.me&&state.msg===d.state.msg&&state.left===d.state.left&&JSON.stringify(state.hand)===JSON.stringify(d.state.hand)&&!d.state.done
  state=d.state
@@ -325,9 +325,12 @@ function submitChat(){
 net.addEventListener?.('close',()=>{if(!session)disconnect()})
 intro()
 loadPrefs()
+if(portalBoot&&window.parent!==window){
+ window.parent.postMessage({channel:'zingme-gtk-sdk',id:'uno_'+crypto.randomUUID(),type:'READY',payload:{}},portalBoot.origin)
+}
 if(location.protocol!=='file:'&&navigator.onLine!==false){
  const inviteCode=new URLSearchParams(location.search).get('room')
- try{session=JSON.parse(sessionStorage.getItem('sacden10'))}catch{}
+ try{session=JSON.parse(sessionStorage.getItem(seatStorageKey))}catch{}
  if(inviteCode&&/^[0-9A-F]{6}$/.test(inviteCode)&&inviteCode!==session?.code){
   session=null;$('#code').value=inviteCode;openNet()
  }else if(session){

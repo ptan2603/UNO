@@ -1,5 +1,7 @@
 # Sắc Đèn 1.0.3
 
+[Hướng dẫn kết nối SSO với portal](PORTAL.md)
+
 ## Bản vá 1.0.3
 
 Trong Cài đặt, chọn giai điệu có sẵn hoặc bấm Chọn nhạc từ máy. Tệp phát lặp trên thiết bị, không tải lên phòng. Khi tải lại trang, chọn lại tệp nếu muốn dùng tiếp. Chọn bài mới khi âm lượng đang ở 0 sẽ đặt nhạc ở 30%. Nút tắt tất cả vẫn được ưu tiên.

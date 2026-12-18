@@ -4,17 +4,19 @@ const nicknameOK=s=>typeof s==='string'&&/^[-\p{L}\p{M}\d_ ]{1,16}$/u.test(s)&&s
 const player={name:'',icon:0,frame:0,table:0,back:0}
 let draft,storeOK=true
 try{
- const raw=JSON.parse(localStorage.getItem('sd.look')||'{}')
+ const raw=JSON.parse(localStorage.getItem(profileScope+'sd.look')||'{}')
  for(const k of ['table','frame','back'])if([0,1,2,3].includes(raw?.[k]))player[k]=raw[k]
- const name=localStorage.getItem('sd.name'),icon=Number(localStorage.getItem('sd.avatar'))
+ const name=localStorage.getItem(profileScope+'sd.name'),icon=Number(localStorage.getItem(profileScope+'sd.avatar'))
  if(nicknameOK(name))player.name=name
  if(petNames[icon]&&Number.isInteger(icon))player.icon=icon
 }catch{storeOK=false}
+if(portalUser)player.name=portalUser.name
 function rememberPlayer(){
+ if(portalUser)player.name=portalUser.name
  try{
-  localStorage.setItem('sd.look',JSON.stringify({table:player.table,frame:player.frame,back:player.back}))
-  localStorage.setItem('sd.name',player.name)
-  localStorage.setItem('sd.avatar',String(player.icon))
+  localStorage.setItem(profileScope+'sd.look',JSON.stringify({table:player.table,frame:player.frame,back:player.back}))
+  localStorage.setItem(profileScope+'sd.name',player.name)
+  localStorage.setItem(profileScope+'sd.avatar',String(player.icon))
  }catch{storeOK=false}
  applyPlayer()
 }
@@ -24,8 +26,9 @@ function applyPlayer(){
   document.body.dataset.back=player.back
  }
  $('#motifs').innerHTML=backDesign()+backDesign()
- $('#identity').innerHTML=portrait(player.icon,player.frame)+'<span>'+(player.name||'Hồ sơ')+(player.name?'<small>Hồ sơ · Thống kê</small>':'<small>Cá nhân hóa · Thống kê</small>')+'</span>'
+ $('#identity').innerHTML=portrait(player.icon,player.frame)+'<span>'+(player.name||'Hồ sơ')+(portalUser?'<small>ZingMe · Hồ sơ</small>':player.name?'<small>Hồ sơ · Thống kê</small>':'<small>Cá nhân hóa · Thống kê</small>')+'</span>'
  $('#nickname').value=player.name
+ $('#nickname').readOnly=$('#alias').readOnly=!!portalUser
  pickAvatar(player.icon)
  $('#storageHint').hidden=storeOK
 }
@@ -75,7 +78,7 @@ function soloNames(count=3){
  const name=player.name||'Bạn'
  return [name,...['Mai','An','Bảo','Lan','Hà','Khoa','Minh','Linh'].filter(n=>n!==name).slice(0,count)]
 }
-const historyKey='sd.results.v1'
+const historyKey=profileScope+'sd.results.v1'
 let memoryBook={rows:[],totals:{},seen:[]}
 function readBook(){
  if(!storeOK)return memoryBook

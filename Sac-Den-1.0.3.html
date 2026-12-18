@@ -2028,6 +2028,11 @@ QRCode.createBytes = function(buffer, rsBlocks) {
 module.exports = QRCode;
 
 }},cache={};function use(id){if(!cache[id]){const m=cache[id]={exports:{}};mods[id](m,use)}return cache[id].exports}return use("./index")})()
+const portalBoot=/*PORTAL_BOOT*/null
+const portalUser=portalBoot?.user
+const profileScope=portalBoot?'portal.'+(portalUser?.id||'guest')+'.':''
+const seatStorageKey=profileScope+'sacden10'
+if(portalBoot)history.replaceState(null,'','/play')
 const $=s=>document.querySelector(s),colors=['#ca2344','#00826c','#3655cd','#d95b0f'],marks=['♥','♣','♠','♦'],names=['Đỏ','Ngọc','Lam','Cam'];
 
 function shuffle(a){
@@ -2844,17 +2849,19 @@ const nicknameOK=s=>typeof s==='string'&&/^[-\p{L}\p{M}\d_ ]{1,16}$/u.test(s)&&s
 const player={name:'',icon:0,frame:0,table:0,back:0}
 let draft,storeOK=true
 try{
- const raw=JSON.parse(localStorage.getItem('sd.look')||'{}')
+ const raw=JSON.parse(localStorage.getItem(profileScope+'sd.look')||'{}')
  for(const k of ['table','frame','back'])if([0,1,2,3].includes(raw?.[k]))player[k]=raw[k]
- const name=localStorage.getItem('sd.name'),icon=Number(localStorage.getItem('sd.avatar'))
+ const name=localStorage.getItem(profileScope+'sd.name'),icon=Number(localStorage.getItem(profileScope+'sd.avatar'))
  if(nicknameOK(name))player.name=name
  if(petNames[icon]&&Number.isInteger(icon))player.icon=icon
 }catch{storeOK=false}
+if(portalUser)player.name=portalUser.name
 function rememberPlayer(){
+ if(portalUser)player.name=portalUser.name
  try{
-  localStorage.setItem('sd.look',JSON.stringify({table:player.table,frame:player.frame,back:player.back}))
-  localStorage.setItem('sd.name',player.name)
-  localStorage.setItem('sd.avatar',String(player.icon))
+  localStorage.setItem(profileScope+'sd.look',JSON.stringify({table:player.table,frame:player.frame,back:player.back}))
+  localStorage.setItem(profileScope+'sd.name',player.name)
+  localStorage.setItem(profileScope+'sd.avatar',String(player.icon))
  }catch{storeOK=false}
  applyPlayer()
 }
@@ -2864,8 +2871,9 @@ function applyPlayer(){
   document.body.dataset.back=player.back
  }
  $('#motifs').innerHTML=backDesign()+backDesign()
- $('#identity').innerHTML=portrait(player.icon,player.frame)+'<span>'+(player.name||'Hồ sơ')+(player.name?'<small>Hồ sơ · Thống kê</small>':'<small>Cá nhân hóa · Thống kê</small>')+'</span>'
+ $('#identity').innerHTML=portrait(player.icon,player.frame)+'<span>'+(player.name||'Hồ sơ')+(portalUser?'<small>ZingMe · Hồ sơ</small>':player.name?'<small>Hồ sơ · Thống kê</small>':'<small>Cá nhân hóa · Thống kê</small>')+'</span>'
  $('#nickname').value=player.name
+ $('#nickname').readOnly=$('#alias').readOnly=!!portalUser
  pickAvatar(player.icon)
  $('#storageHint').hidden=storeOK
 }
@@ -2915,7 +2923,7 @@ function soloNames(count=3){
  const name=player.name||'Bạn'
  return [name,...['Mai','An','Bảo','Lan','Hà','Khoa','Minh','Linh'].filter(n=>n!==name).slice(0,count)]
 }
-const historyKey='sd.results.v1'
+const historyKey=profileScope+'sd.results.v1'
 let memoryBook={rows:[],totals:{},seen:[]}
 function readBook(){
  if(!storeOK)return memoryBook
@@ -2989,7 +2997,7 @@ function goHome(){
  disconnect()
  clearTimeout(timer)
  state=null;session=null;previous=null;seen=[];revision=-1
- try{sessionStorage.removeItem('sacden10')}catch{}
+ try{sessionStorage.removeItem(seatStorageKey)}catch{}
  room.hidden=hall.hidden=desk.hidden=true
  $('#home').hidden=false
  if(net.open)net.close()
@@ -3016,7 +3024,7 @@ function start(carry=false){
  clearTimeout(timer)
  session=null
  offset=0
- try{sessionStorage.removeItem('sacden10')}catch{}
+ try{sessionStorage.removeItem(seatStorageKey)}catch{}
  room.hidden=hall.hidden=true
  desk.hidden=false
  $('#status').textContent=''
@@ -3159,7 +3167,7 @@ function connect(first){
  const timeout=setTimeout(()=>{if(ws.readyState!==1)ws.close()},8500)
  ws.onopen=()=>{
   clearTimeout(timeout)
-  if(socket===ws)ws.send(JSON.stringify(first))
+  if(socket===ws)ws.send(JSON.stringify({...first,portalTicket:portalUser?.ticket}))
  }
  ws.onmessage=e=>{
   if(socket!==ws)return
@@ -3235,7 +3243,7 @@ function applyPacket(d){
  round=d.round
  const persist=d.key||session?.me!==d.me
  session={code:d.code,key:d.key||session?.key,me:d.me}
- if(persist)try{sessionStorage.setItem('sacden10',JSON.stringify(session))}catch{}
+ if(persist)try{sessionStorage.setItem(seatStorageKey,JSON.stringify(session))}catch{}
  revision=d.rev;who=d.who;hostIndex=d.host;roster=d
  const sameTurn=state&&d.state&&state.turn===d.state.turn&&state.deadline===d.state.deadline&&state.me===d.state.me&&state.msg===d.state.msg&&state.left===d.state.left&&JSON.stringify(state.hand)===JSON.stringify(d.state.hand)&&!d.state.done
  state=d.state
@@ -3283,9 +3291,12 @@ function submitChat(){
 net.addEventListener?.('close',()=>{if(!session)disconnect()})
 intro()
 loadPrefs()
+if(portalBoot&&window.parent!==window){
+ window.parent.postMessage({channel:'zingme-gtk-sdk',id:'uno_'+crypto.randomUUID(),type:'READY',payload:{}},portalBoot.origin)
+}
 if(location.protocol!=='file:'&&navigator.onLine!==false){
  const inviteCode=new URLSearchParams(location.search).get('room')
- try{session=JSON.parse(sessionStorage.getItem('sacden10'))}catch{}
+ try{session=JSON.parse(sessionStorage.getItem(seatStorageKey))}catch{}
  if(inviteCode&&/^[0-9A-F]{6}$/.test(inviteCode)&&inviteCode!==session?.code){
   session=null;$('#code').value=inviteCode;openNet()
  }else if(session){
