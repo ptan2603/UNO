@@ -4365,7 +4365,7 @@ if(typeof MutationObserver!=='undefined'&&document.documentElement){
   for(const a of e.target.getAnimations())if(a.effect?.getTiming().iterations===1)a.playbackRate=Number($('#pace').value)
  })
  const focus=()=>{
-  const active=!desk.hidden||!hall.hidden||$('#setup').open||net.open
+  const active=!desk.hidden||!hall.hidden||$('#setup').open||net.open||$('#duel15').open
   if(active===focusedTable)return
   focusedTable=active
   if(gtkMount&&parent!==window)parent.postMessage({type:'SAC_DEN_FOCUS',active},location.origin)
@@ -4373,7 +4373,7 @@ if(typeof MutationObserver!=='undefined'&&document.documentElement){
   if(!active){refreshFestival();$('#quick').disabled=false}
  }
  const observer=new MutationObserver(focus)
- for(const el of [desk,hall,$('#setup'),net])observer.observe(el,{attributes:true,attributeFilter:['hidden','open']})
+ for(const el of [desk,hall,$('#setup'),net,$('#duel15')])observer.observe(el,{attributes:true,attributeFilter:['hidden','open']})
  focus()
  setInterval(()=>{
   if(!session){if(socket?.readyState===3)$('#quick').disabled=false;return}
