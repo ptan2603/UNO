@@ -23,6 +23,7 @@ async function editTable(r,p,m,admin,connected,guard,makeHash,stillValid,cloud){
  }else if(op==='start'){
   guard(r.seats.length>=2&&r.seats.every(x=>x.ready&&(x.bot||connected(x))),'Cần ít nhất hai ghế và mọi người sẵn sàng.')
   r.tableRules=r.tableRules||settings(m.rules)
+  guard(r.tableRules.mode!=='teams'||r.seats.length===4,'Đồng đội cần đủ 4 ghế.')
   r.expected=r.seats.length;r.starts=Date.now()+3000
  }else if(op==='rules'){
   const next=settings(m.rules)

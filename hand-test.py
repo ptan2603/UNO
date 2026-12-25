@@ -27,7 +27,7 @@ def test_hand(browser, width, height, touch):
                             has_touch=touch, reduced_motion='reduce')
     page.set_default_timeout(4000)
     url = 'http://localhost/test-hand'
-    page.route(url, lambda route: route.fulfill(path=Path(__file__).with_name('Sac-Den-1.3.3.html')))
+    page.route(url, lambda route: route.fulfill(path=Path(__file__).with_name('Sac-Den-1.4.4.html')))
     page.goto(url)
     page.get_by_text('Đấu nhanh 1–1', exact=True).click()
     cards = page.locator('footer button')

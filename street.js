@@ -2,7 +2,7 @@
 if(typeof window!=='undefined'&&document.documentElement&&document.createElement){
  const social=$('#streetSocial'),feed=$('#feed'),party=$('#party'),shop=$('#streetShop')
  const muted=new Set(),phrases=['Chào anh em!','Hay đấy!','Cười chết mất','Chơi tiếp không?','Quá đỉnh!','Nể thật!','Non quá!','Gà thế!','Tuổi gì!','Khóc đi cưng!','Đỡ được không?','Lại đây bố cân!','Tha mình đi!','Đừng cộng nữa!','Cứu tui!','Xin đường sống!','Hết cứu rồi','Mình vô tội!']
- const props=['🥚','🍅','🩴','💣','🧊','🌹','🍺','🐔','💩','🧨']
+ const props=['🥚','🍅','🩴','💣','🧊','🌹','🍺','🐔','💩','🧨','🧋','🎆','🐸']
  const lines={'+2':'Nhận quà này!','+4':'Tặng bạn bốn lá!','+6':'Đại tiệc bắt đầu!','+?':'Bốc tới sáng luôn!','↩':'Trả lại nhé!','◉':'Soi gương nào!','⬡':'Không dễ thế đâu!','☾':'Quay xe!','⊘':'Ngồi im nhé!','×':'Im lặng nào!','◎':'Chính là bạn!','✉':'Lì xì nè!','⟳':'Đổi chỗ nào!','❄':'Đứng hình!','✹':'Mở hội!'}
  const skinNames=['Hội An','Men ngọc','Dạ quang','Mực tàu','Phượng vàng']
  const cosmetics=[
@@ -71,6 +71,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
    })
    list.append(row)
   })
+  window.themes14?.(list,button,applyStyle)
   const book=readBook().totals.all
   const titles=[['Khách phố',true],['Vua Lật Kèo',book?.wins>=3],['Cảnh Sát UNO',festival.caught],['Thánh Ném Trứng',festival.eggs>=5],['Bậc Thầy Phản Đòn',readBook().rows.some(r=>r.counter)]]
   const label=document.createElement('strong');label.textContent='Danh hiệu · hiện trên ghế của bạn';list.append(label)
@@ -192,6 +193,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
     return
    }
    const left=((u.until-now)/1000).toFixed(1)
+   b.style.setProperty('--time14',Math.max(0,(u.until-now)/20)+'%')
    b.disabled=now<(mine?u.unlock:u.catchAt)||!s.counts[s.me]
    b.textContent=(mine?(b.disabled?'🤐 Cấm Khẩu':'Hô UNO!'):u.called?'Đã hô · +1 nếu bắt':'Bắt UNO!')+' · '+left+'s'
    if(!session&&wait&&u.until-now<380){
@@ -225,18 +227,19 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   if(previousKey===key)return
   previousKey=key
   const a=s.lastAction
+  if(s.done&&!s.teamTie&&roundRank(s,s.me)===1)say('Cảm ơn mọi người đã nhường!',s.me)
   if(s.done||!a)return
   if(a.kind==='uno'&&s.catches?.[s.me]){festival.caught=true;saveFestival()}
   const n=s.topCard.n
   if(a.kind==='play'){
-   const fx={'+4':'🐉','+6':'⚡','+?':'🌈','×':'🤐','❄':'🧊','◎':'🎯','✉':'🧧','◉':'🪞','↩':'↩','✹':'🧨','⟳':'🌀'}[n]
+   const fx={'◇':'🪞','↻':'🌀','⌛':'🧨','✧':'🎭','✿':'🎁','◐':'🌑','+2':'💫','⬡':'🛡','☾':'🔄','⊘':'⛓','+4':'🐉','+6':'⚡','+?':'🌈','×':'🤐','❄':'🧊','◎':'🎯','✉':'🧧','◉':'🪞','↩':'↩','✹':'🧨','⟳':'🌀'}[n]
    if(fx)projectile(a.actor,a.target??s.turn,fx)
   }
   let line=a.kind==='uno'?s.msg:a.kind==='play'?(s.uno?.called?'UNO!':lines[n]||'Đánh '+(skills[n]||n)):''
   const style=$('#quip').value
   if(line&&a.kind==='play'&&Math.random()<.35){
    if(style==='wild'&&privateParty())line=['Đù má, lại cộng nữa à!','Mẹ nó, bài gì đen thế!','Bốc đi, bốc nữa đi!'][Math.floor(Math.random()*3)]
-   else if(style==='tease')line=['Cay chưa?','Đỡ được không?','Tưởng ghê lắm!'][Math.floor(Math.random()*3)]
+   else if(style==='tease')line=['Ủa, tưởng thắng rồi mà?','Ván này để anh lo!','Trời ơi, lại bốc nữa!','Trả lại hết cho ông đấy!','Răng mà bốc nhiều rứa?','Đỡ được không?'][Math.floor(Math.random()*6)]
   }
   if(line&&style!=='off'&&!muted.has(a.actor)){pop(a.actor,line);setTimeout(()=>{if(s===state)say(line,a.actor)},100)}
  }

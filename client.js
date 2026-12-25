@@ -22,7 +22,7 @@ function chosenBotOption(name){
 }
 function preferences(prefix){
  const input=k=>$('#'+prefix+k)
- return {mode:input('Mode').value,free:input('Free').checked,catchUno:input('CatchUno').checked,numberEnd:input('NumberEnd').checked,noWild:input('NoWild').checked,strict:input('Strict').checked,duel:input("Duel").checked,rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
+ return {expansion:!!input('Expansion')?.checked,mode:input('Mode').value,free:input('Free').checked,catchUno:input('CatchUno').checked,numberEnd:input('NumberEnd').checked,noWild:input('NoWild').checked,strict:input('Strict').checked,duel:input("Duel").checked,rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
 }
 function goHome(){
  if(typeof streetClose==='function')streetClose()
@@ -70,7 +70,7 @@ function start(carry=false){
  room.hidden=hall.hidden=true
  desk.hidden=false
  $('#status').textContent=''
- who=carry?who:soloNames(+chosenBotOption('opponents'))
+ who=carry?who:soloNames($('#localMode').value==='teams'?3:+chosenBotOption('opponents'))
  game=deal(who,preferences('local'),carry?game:null)
  if(typeof beginStats==='function')beginStats()
  state=view(game,0)
@@ -114,7 +114,7 @@ function render(){
  const canLeaveOne=s.rules.multi&&s.drawn<0&&s.hand.length>2&&s.hand.some((a,i)=>
   typeof a.n==='number'&&can(a,i)&&s.hand.filter(b=>b.n===a.n).length>=s.hand.length-1)
  const canSwapOne=s.hand.length>1&&s.hand.some((a,i)=>a.n==='⇄'&&can(a,i))&&s.counts.some((n,p)=>p!==s.me&&n===1)
- const mayCall=s.hand.some((a,i)=>a.n==='✉'&&s.hand.length===3&&can(a,i))||s.hand.some((a,i)=>a.n==='⟳'&&can(a,i)&&s.counts.includes(1))||s.hand.length===2&&s.hand.some((a,i)=>a.n!=="⇄"&&can(a,i))||canLeaveOne||canSwapOne
+ const mayCall=s.hand.some((a,i)=>['✉','✿'].includes(a.n)&&s.hand.length===3&&can(a,i))||s.hand.some((a,i)=>['⟳','↻','✧'].includes(a.n)&&can(a,i)&&s.counts.includes(1))||s.hand.length===2&&s.hand.some((a,i)=>a.n!=="⇄"&&can(a,i))||canLeaveOne||canSwapOne
  $('#actions').innerHTML=(active&&(s.silent!==s.me||s.hand.some((a,i)=>a.n==='⬡'&&can(a,i)))&&s.rules.call&&mayCall?'<button class="'+(announced?'on':'gold')+'" onclick="toggleCall()">'+(announced?'✓ Đã báo một lá':'⚑ UNO!')+'</button>':'')+(active&&s.drawn>=0?'<button onclick="move(-2)">Giữ lá vừa bốc</button>':'')
  $('#tools').hidden=false
  $('#tools button:first-child').hidden=$('#tools button:nth-child(2)').hidden=s.done||s.me<0
@@ -126,7 +126,7 @@ function render(){
  $('#scoreBox').innerHTML=s.done?roundResult(s):''
  $('#again').textContent=s.stage<s.rules.rounds?'Ván tiếp theo':'Chơi lại'
  $('#reactions').hidden=s.me<0||s.done
- paint('footer',()=>sortedHand(s).map(({a,i})=>face(a,active&&can(a,i)?'selectCard('+i+')':'')).join(''),JSON.stringify([s.hand,sortMode,active,active&&s.color,active&&s.topCard.n,s.debt,s.drawn,s.counts,s.frozen,s.lastSilence]))
+ paint('footer',()=>sortedHand(s).map(({a,i})=>face(a,active&&can(a,i)?'selectCard('+i+')':'')).join(''),JSON.stringify([s.hand,sortMode,active,active&&s.color,active&&s.topCard.n,s.debt,s.drawn,s.counts,s.frozen,s.lastSilence,s.dark,s.mirrored]))
  $('#info').textContent=['Ván '+s.stage+'/'+s.rules.rounds,s.rules.rank?'Xếp hạng':'Thắng nhanh',s.rules.multi?'Đánh nhóm':'Đánh đơn',s.rules.call?'Báo một lá':'Tắt báo bài',s.rules.stack?'Cộng dồn':'Không cộng dồn',s.rules.instant?'Được đánh lá vừa bốc':'Bốc xong qua lượt'].join('  ·  ')
  if(s.done){
   const result=who.map((w,i)=>w+' · '+s.counts[i]).join('　')
@@ -137,6 +137,7 @@ function render(){
  if(typeof streetRender==='function')streetRender(s)
  if(typeof updateFestival==='function')updateFestival(s)
  if(typeof lanternRender==='function')lanternRender(s)
+ if(typeof render14==='function')render14(s,active)
 }
 function selectCard(i){
  sourcePoint=point(document.querySelectorAll?.('footer .card')[sortedHand(state).findIndex(c=>c.i===i)])
@@ -153,7 +154,7 @@ function selectCard(i){
 function move(i,o={}){
  selection.close()
  const leavesOne=i>=0&&(state.hand[i]?.n==='⇄'&&state.hand.length>1?state.counts[o.target]===1:state.hand.length-(o.group?.length||0)===2)
- o.call=(leavesOne||['✉','⟳'].includes(state.hand[i]?.n))&&(announced||!session&&!state.rules.rank&&$('#assistCall').checked)
+ o.call=(leavesOne||['✉','✿','⟳','↻','✧'].includes(state.hand[i]?.n))&&(announced||!session&&!state.rules.rank&&$('#assistCall').checked)
  if(session)return requestGame('move',i,o)
  const p=game.turn
  if(expire(game,who)||play(game,who,p,i,o))afterMove(p)

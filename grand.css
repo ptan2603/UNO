@@ -1,0 +1,60 @@
+#grand14{width:min(92vw,480px);max-height:85dvh;padding:22px;background:linear-gradient(155deg,#13304c,#09162b);border:1px solid #efc789;border-radius:22px;color:#fff6df}
+#grand14 h2,#grand14 h3,#grand14 .mine14{color:#ffdc8c}
+#grand14 p{line-height:1.55;white-space:pre-line;overflow-wrap:anywhere;font-size:15px}
+#grand14 input{width:94%;padding:8px}
+#grand14 button:not(.card){margin:3px;min-height:42px}
+#grand14 button.switch14{display:block;width:96%;text-align:left}
+#grand14 .pair14{max-height:44dvh;overflow:auto}
+#grand14 .card{width:102px;opacity:1;filter:none}
+#desk footer.only14 button.card:disabled{display:none}
+#desk footer.two14:has(button:nth-child(6)){display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:var(--cw);align-content:start}
+#desk footer.two14 button.card{rotate:none!important;top:0!important}
+#desk footer.marks14 button.card:before{content:attr(data-mark);position:absolute;right:4px;top:4px;font-size:11px;color:white}
+#desk #tools{position:relative;flex-wrap:wrap}
+#desk #tools .jump14{background:#ffd887;color:#302207;font-weight:900;position:absolute;z-index:8;min-width:40px;min-height:38px;top:0}
+#desk .jump14.west{left:0}
+#desk .jump14.east{right:0}
+#desk #tools:has(.jump14:not([hidden])){padding-inline:42px;box-sizing:border-box;width:100%}
+#desk #smart14{color:#ffde8e;border-color:#d59644}
+#desk .danger14 .portrait{box-shadow:0 0 0 3px #ff5446,0 0 16px #f43421}
+#desk .unoRace{background:linear-gradient(to right,#ffc861 var(--time14),#ffe4ac var(--time14));color:#37172b;min-height:40px}
+#desk #actions{height:auto;gap:4px;flex-wrap:wrap}
+#desk #actions button{min-height:36px;padding:7px}
+#desk #log{overflow-wrap:anywhere}
+@media(max-width:650px),(max-height:510px){
+ #desk #tools button:nth-child(3),#desk #tools button:nth-child(4){display:none}
+ #desk #tools button{padding:7px 5px;font-size:12px;min-height:34px}
+ #desk #tools:has(.jump14:not([hidden])) button{padding-inline:4px}
+ #desk #actions button{font-size:12px}
+}
+.theme14 #arena{outline:2px solid var(--ink14);outline-offset:-8px;background-image:radial-gradient(ellipse,color-mix(in srgb,var(--ink14) 18%,transparent),transparent 68%)}
+.theme14 #desk button.card,.theme14 #samples button.card{border-color:var(--ink14);box-shadow:inset 0 0 10px var(--ink14),0 2px 5px #0008}
+.theme14 button.card:after,.theme14 .myBadge .portrait:after,.theme14 #podium:before{content:var(--icon14);position:absolute;right:5%;bottom:4%;font-size:13px}
+.theme14 button.card.back:after{inset:30% 0 auto;font-size:26px}
+.theme14 .myBadge .portrait{border:3px solid var(--ink14);position:relative}
+.laurel14 .myBadge .portrait{outline:3px double gold}
+.theme14 #podium{position:relative;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink14) 25%,transparent),transparent)}
+.theme14 #podium:before{font-size:24px}
+@media(prefers-reduced-motion:no-preference){
+ .theme14 #podium:before{animation:rise14 .8s ease-out}
+ @keyframes rise14{from{opacity:0;transform:translateY(30px) scale(2)}}
+}
+#desk .tag[data-team]:before{content:attr(data-team) ' · ';color:#8dfad4;font-weight:bold}
+#desk .tag[data-team="B"]:before{color:#ffc7ab}
+#desk .south .tag[data-team]:before{color:#173853}
+#desk #tools #smart14.on{background:#ffda93;color:#33220e}
+#desk footer.only14 .card:disabled{display:none!important}
+#desk footer.marks14 .card:before{z-index:4}
+body[data-bundle="1"] .card{background-image:radial-gradient(ellipse at top left,#ffd3ee88,transparent 52%)}
+body[data-bundle="2"] .card{background-image:repeating-radial-gradient(ellipse at bottom,#ffe18744 0 1px,transparent 2px 8px)}
+body[data-bundle="3"] .card{background-image:radial-gradient(#fff7 1px,transparent 2px);background-size:11px 13px}
+body[data-bundle="4"] .card{background-image:repeating-linear-gradient(135deg,#9cffff30 1px 3px,transparent 4px 10px)}
+body[data-bundle="5"] .card{background-image:linear-gradient(#180b38bb,transparent,#31120088)}
+body[data-bundle="6"] .card{background-image:conic-gradient(from 45deg,#fff5,transparent,#fff6,transparent,#fff5)}
+body[data-bundle="7"] .card{background-image:radial-gradient(circle at 70% 22%,#ffdb7433 0 8px,transparent 9px)}
+body[data-bundle="8"] .card{background-image:repeating-linear-gradient(0deg,#0004 0 1px,transparent 2px 5px);border-radius:4px}
+@media(max-width:480px){
+ #desk:has(footer.two14) #arena{height:clamp(205px,100dvh - 475px,365px);min-height:205px}
+ #desk footer.two14 .card{width:min(56px,var(--cw))}
+ #desk footer.two14:has(button:nth-child(6)){grid-auto-columns:min(56px,var(--cw))}
+}

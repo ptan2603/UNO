@@ -30,13 +30,14 @@ function handWarning(s){
 }
 function roundResult(s){
  const win=s.finish[0],personal=s.me>=0
- const title=personal?(win===s.me?'Bạn thắng ván này!':'Bạn về hạng '+roundRank(s,s.me)):who[win]+' thắng ván này!'
+ const title=s.rules.mode==='teams'?(s.teamTie?'Hòa đội':'Đội '+(win%2?'B':'A')+' thắng!'):personal?(win===s.me?'Bạn thắng ván này!':'Bạn về hạng '+roundRank(s,s.me)):who[win]+' thắng ván này!'
  const final=s.stage===s.rules.rounds
  const leaders=who.filter((_,i)=>s.scores[i]===Math.max(...s.scores))
- const sub=final&&s.stage>1?'Dẫn đầu chung cuộc · '+leaders.join(', '):'Nhất ván · '+who[win]
- return '<div class="outcome '+(personal&&win!==s.me?'runner':'champ')+'"><small>VÁN '+s.stage+' / '+s.rules.rounds+'</small><h3>'+title+'</h3><div>'+sub+'</div></div>'+rankTable(s)
+ const sub=final&&s.stage>1?'Dẫn đầu chung cuộc · '+leaders.join(', '):s.rules.mode==='teams'?(s.teamTie?'Hai đội bằng số lá':who[win]+' & '+who[(win+2)%4]):'Nhất ván · '+who[win]
+ return '<div class="outcome '+(personal&&roundRank(s,s.me)>1?'runner':'champ')+'"><small>VÁN '+s.stage+' / '+s.rules.rounds+'</small><h3>'+title+'</h3><div>'+sub+'</div></div>'+rankTable(s)
 }
 function roundRank(s,i){
+ if(s.rules.mode==='teams')return s.teamTie||s.finish[0]%2===i%2?1:4
  return 1+(s.rules.rank?s.finish.indexOf(i):s.finish.findIndex(k=>s.counts[k]===s.counts[i]))
 }
 function skillAccent(s,n,actor,target){

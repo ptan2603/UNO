@@ -4,7 +4,7 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 process.chdir(path.dirname(fileURLToPath(import.meta.url)))
 const read=p=>fs.readFileSync(p,'utf8')
-const html=read('../Sac-Den-1.3.3.html')
+const html=read('../Sac-Den-1.4.4.html')
 // GTK shares an origin with the portal. Keep every request under the game mount.
 const gtk=process.argv[2]==='--gtk'
 const mount=gtk?'/sac-den':''

@@ -41,6 +41,7 @@ function openQuests(){
    festival.claims.push(i);festival.coins+=reward
   })
  })
+ window.week14?.(line,readBook().rows)
  for(const [id,title] of [['rose','Lưng bài · Hồng đăng'],['moon','Lưng bài · Trăng ngọc']]){
   const on=festival[id+'On']
   line(title,festival[id]?on?'Tháo':'Trang bị':id==='moon'?festival.streak+'/7 ngày liên tiếp':'Mở · 100 xu',

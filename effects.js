@@ -17,7 +17,7 @@ function seats(s){
  paint('nav',()=>who.map((w,i)=>{
   const n=s.counts[i],k=Math.min(7,n)
   const backs=i===s.me?'':'<div class=backs>'+Array.from({length:k},(_,j)=>'<b class=mini style="--tilt:'+((j-(k-1)/2)*4)+'deg">✧</b>').join('')+'</div>'
-  return '<div id="seat'+i+'" class="seat '+pos[(i+who.length-s.me)%who.length]+(n===1?' critical':'')+(i===s.turn?' live':'')+'">'+portrait(roster?.avatars?.[i]??(i===0?player.icon:i),roster?.frames?.[i]??(i===0?player.frame:0))+'<div class=tag>'+(s.finish.includes(i)?'#'+((s.rules.rank?s.finish.indexOf(i):s.finish.findIndex(k=>s.counts[k]===s.counts[i]))+1)+' ':'')+(roster?.bots[i]?'⚙ ':roster?.away[i]?'◌ ':'')+w+' · '+n+(n===1?' ⚑':'')+'</div>'+backs+'</div>'
+  return '<div id="seat'+i+'" class="seat '+pos[(i+who.length-s.me)%who.length]+(n===1?' critical':'')+(i===s.turn?' live':'')+'">'+portrait(roster?.avatars?.[i]??(i===0?player.icon:i),roster?.frames?.[i]??(i===0?player.frame:0))+'<div class=tag>'+(s.finish.includes(i)?'#'+roundRank(s,i)+' ':'')+(roster?.bots[i]?'⚙ ':roster?.away[i]?'◌ ':'')+w+' · '+n+(n===1?' ⚑':'')+'</div>'+backs+'</div>'
  }).join(''),JSON.stringify([who,s.counts,s.turn,s.me,s.finish,roster?.avatars,roster?.frames,player.icon,player.frame,roster?.away,roster?.bots,s.rules.rank]))
  $('#direction').textContent=s.dir===1?'↻':'↺'
 }
@@ -133,7 +133,7 @@ function effects(s){
   if(allowMotion()&&s.debt&&s.debt!==old.debt)$('#message').animate?.([{scale:1},{scale:1.1,color:'#ffac81'},{scale:1}],480)
  }
  if(s.done){
-  const won=s.me<0||s.finish[0]===s.me
+  const won=s.me<0||roundRank(s,s.me)===1
   ;(won?[392,493,587,784,988]:[494,392,330]).forEach((n,j)=>tone(n,j*.11,.32))
   if(allowMotion())$('.outcome')?.animate?.([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],420)
   if(won&&allowMotion()){

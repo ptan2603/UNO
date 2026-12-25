@@ -67,3 +67,10 @@ Nhiệm vụ, xu và lưng bài lưu theo tài khoản trên trình duyệt, dù
 - Chat trực tiếp hiển thị trong trận. Nhấn Ẩn chat để thu gọn. Nói mở các câu nhanh. Ném hoặc chạm ảnh đối thủ để chọn hiệu ứng hoặc tắt tương tác. Mỗi lần ném cách nhau ít nhất 3 giây.
 - Giọng khi đánh dùng SpeechSynthesis tiếng Việt của trình duyệt, mặc định tắt. Không thu âm. Giọng Bạn thân chỉ phát trên thiết bị tự bật tùy chọn này trong bàn Bạn thân có mật khẩu. Máy thiếu giọng phù hợp vẫn hiển thị chữ.
 - Chợ Đêm dùng xu nhiệm vụ. Skin, khung, giọng, danh hiệu và các trang trí lưu trên trình duyệt theo hồ sơ. Không chuyển xu sang tài khoản khác. Dùng npm test để chạy lại các mô phỏng, xác thực SSO, phòng trực tuyến, giới hạn lượt và cơ chế bắt UNO.
+
+### Đại Hội Đèn Lồng 1.4.4
+
+- Chọn Đại chiến trong Đấu với máy hoặc Chỉnh luật để dùng bộ 126 lá, trần cộng 24. Bật thêm sáu lá trong Hỗn chiến để dùng 138 lá. Luật Cổ điển giữ nguyên. 2v2 dùng đúng 4 ghế, ghế đối diện cùng đội. Máy tự điền ba đối thủ ở chế độ đấu với máy. May mắn cho phép đổi hai lá một lần sau ba lượt liên tiếp phải bốc vì không có lá hợp lệ.
+- Nút Đánh được lọc bài. Nút ••• mở tùy chọn hai hàng, xem trước, ký hiệu màu và rung. Chợ Đêm có tám bộ chủ đề. Giọng đọc sử dụng giọng tiếng Việt của hệ điều hành. Nhật ký lưu tối đa 20 bản diễn biến công khai trên trình duyệt, không lưu tay bài đối phương.
+- Trên Docker GTK, schema SQLite được nạp khi mở cơ sở dữ liệu. Với D1 riêng cần áp dụng cloud/schema.sql trước khi nâng worker. Không xóa bảng phòng hay phiên. Trigger lantern_finish ghi một hàng cho mỗi tài khoản theo khóa ván và tài khoản, chỉ khi phòng chuyển từ đang chơi sang đã kết thúc. Chỉ tính phòng toàn người dùng SSO riêng biệt, không có máy, không hòa đội. Bảng tuần (từ thứ Hai) và tháng dùng UTC. Thắng 30 điểm, còn lại 5 điểm, tăng một bậc mỗi 100 điểm. Khung thưởng dựa trên ít nhất một trận thắng ở tháng trước. Máy chủ WebSocket độc lập không cung cấp bảng mùa.
+- Chạy npm test, python hand-test.py và python grand-ui-test.py (Playwright với Chromium). Đóng gói bằng node cloud/build.mjs --gtk /đường/dẫn/tuyệt/đối/zingme-gtk sau khi chạy node build.js.
