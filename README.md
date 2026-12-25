@@ -1,6 +1,16 @@
-# Sắc Đèn 1.0.3
+# Sắc Đèn 1.1.0
 
 [Hướng dẫn kết nối SSO với portal](PORTAL.md)
+
+## Sắc Đèn 1.1.0
+
+- Chọn **Đấu nhanh 1–1** hoặc chọn 1–7 đối thủ trong **Đấu với máy**. Nhịp máy có ba mức. Máy mức Dễ chọn ngẫu nhiên, mức Thường và Khó có ưu tiên theo từng nhân vật.
+- Chạm lá sáng để đánh, giữ khoảng 0,4 giây để đọc mô tả, kéo lên bàn để đánh. Vuốt ngang khi có nhiều lá. Nhấn **Báo một lá** trước khi đánh lá áp chót.
+- **Lưu ván** lưu một mốc đấu máy trên trình duyệt hiện tại. **Tiếp tục** khôi phục cả thời gian còn lại lúc lưu. Ván kết thúc sẽ xoá mốc tương ứng. Phòng trực tuyến vẫn dùng **Mã ghế**, không lưu bài đối thủ vào trình duyệt.
+- Bật **Đọc lượt tiếng Việt** trong **Cài đặt**. Trình duyệt cần hỗ trợ SpeechSynthesis và giọng vi-VN. Game không dùng micro. Tắt tiếng được ưu tiên.
+- Mỗi ván hoàn thành cộng 10 XP, thắng cộng thêm 20 XP. Cứ 100 XP tăng một cấp. Mục tiêu ngày tính ba ván theo giờ thiết bị. Thống kê này dùng lịch sử trên máy, không dùng cho xếp hạng trực tuyến.
+
+Chạy `npm ci` rồi `npm test` trên Node 24 để kiểm tra và tạo lại `Sac-Den-1.1.0.html` cùng `cloud/index.mjs`. Máy chủ Docker và bản cloud cần triển khai lại để nhận bản mới. Giữ nguyên cấu hình SSO và cơ sở dữ liệu phòng.
 
 ## Bản vá 1.0.3
 
@@ -14,7 +24,7 @@ Chọn Chơi cùng bạn để vào phòng, tạo phòng hoặc xem trận. Bấ
 
 ## V16 · Bản 1.0
 
-Mở Sac-Den-1.0.3.html để chơi ngay trên máy. Trên Windows, chạy Chay-game.bat với Node.js 24 để mở máy chủ. Dùng npm test để dựng lại hai bản và chạy kiểm thử.
+Mở Sac-Den-1.1.0.html để chơi ngay trên máy. Trên Windows, chạy Chay-game.bat với Node.js 24 để mở máy chủ. Dùng npm test để dựng lại hai bản và chạy kiểm thử.
 
 Chọn Học chơi để tập ghép bài, bốc bài, dùng Khiên và báo một lá. Bài tập không tính vào thống kê. Mở Luật chơi để xem tám kỹ năng.
 
@@ -81,7 +91,7 @@ Bản Windows giữ WebSocket và bộ nhớ RAM của V9. Bản HTML riêng có
 node server.js
 ```
 
-Mở http://localhost:3000. Để chơi riêng với máy, có thể mở Sac-Den-1.0.3.html trực tiếp không cần máy chủ.
+Mở http://localhost:3000. Để chơi riêng với máy, có thể mở Sac-Den-1.1.0.html trực tiếp không cần máy chủ.
 
 ## Tạo bàn qua mạng
 

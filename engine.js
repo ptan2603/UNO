@@ -129,7 +129,7 @@ function view(g,p){
  const {hands,deck,discard,...rest}=g
  return {...rest,drawn:p===g.turn?g.drawn:-1,hand:hands[p]||[],counts:hands.map(h=>h.length),left:deck.length||discard.length,me:p}
 }
-function strategy(s){
+function strategy(s,bot){
  const {hand,counts,turn,dir}=s
  let next=(turn+counts.length+dir)%counts.length
  while(!counts[next]&&next!==turn)next=(next+counts.length+dir)%counts.length
@@ -144,6 +144,16 @@ function strategy(s){
   if(a.n==='◈')v-=2
   if(a.n==='⇄'&&hand.length>1)v+=3*(hand.length-1-counts[target])
   if(s.debt&&a.n==='↩')v+=6
+  if(bot){
+   const number=typeof a.n==='number'
+   if(bot==='Mai'&&number)v+=3
+   if(bot==='An'&&!number&&!s.debt&&counts[next]>2&&hand.length>3)v-=5
+   if(bot==='Bảo'&&['⊘','+2'].includes(a.n))v+=5
+   if(bot==='Lan'&&!s.debt&&['⬡','↩'].includes(a.n))v-=5
+   if(bot==='Hà')v+=freq[a.c]*2
+   if(bot==='Khoa'&&a.n==='✦'&&!s.bonus)v+=5
+   if(bot==='Minh'&&a.n==='⇄'&&counts[target]<hand.length-1)v+=5
+  }
   if(s.rules.level==='easy')v=Math.random()
   if(s.rules.level==='hard'){
    if(typeof a.n==='number'&&s.rules.multi)v+=hand.filter(c=>c.n===a.n).length*3
@@ -157,7 +167,7 @@ function strategy(s){
  return {i,group,target,color:freq.indexOf(Math.max(...freq)),call:true}
 }
 function autoMove(g,players){
- const m=strategy(view(g,g.turn))
+ const m=strategy(view(g,g.turn),players[g.turn])
  return play(g,players,g.turn,m.i,m)
 }
 function expire(g,players){

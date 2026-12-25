@@ -1,5 +1,5 @@
 const vm=require('node:vm'),assert=require('node:assert/strict')
-const html=require('node:fs').readFileSync(__dirname+'/Sac-Den-1.0.3.html','utf8')
+const html=require('node:fs').readFileSync(__dirname+'/Sac-Den-1.1.0.html','utf8')
 const els={}
 const ctx={document:{querySelector:k=>{
  if(!k.startsWith('#tools ')&&k.startsWith('#')&&!k.startsWith('#seat'))assert(html.includes('id='+k.slice(1).split(' ')[0])||html.includes('id="'+k.slice(1)+'"'),k)
@@ -125,3 +125,23 @@ testMotions.length=0;deliver(sample,0,7,true)
 assert.equal(testMotions.length,0)
 `,ctx)
 console.log('Seven deliveries, sorted draw target and reduced motion OK')
+vm.runInNewContext(`
+{
+ const names11=['Bạn','Mai','An']
+ const sample=deal(names11,{seconds:30})
+ const saved={game:sample,who:names11,elapsed:4000,remaining:26000,played:0,casts:0}
+ globalThis.localStorage={getItem:key=>key===checkpointKey?JSON.stringify(saved):null}
+ assert.deepEqual(readCheckpoint().game,sample)
+ sample.turn=2
+ assert.equal(readCheckpoint().game.turn,2)
+ sample.deck[0].n='<img>'
+ assert.equal(readCheckpoint(),null)
+ saved.game=deal(names11,{})
+ names11[0]='<script>'
+ assert.equal(readCheckpoint(),null)
+ const test={...view(saved.game,0),hand:[{n:3,c:0},{n:'+2',c:0}],color:0}
+ assert.equal(strategy(test,'Mai').i,0)
+ assert.equal(strategy(test,'Bảo').i,1)
+}
+`,ctx)
+console.log('Checkpoints, invalid data and bot styles OK')
