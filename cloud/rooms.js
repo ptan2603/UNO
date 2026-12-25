@@ -32,11 +32,12 @@ function advance(r,t){
   const live=r.seats.filter(x=>x.bot||online(x,t))
   if(live.length!==r.seats.length){r.seats=live;r.rev++}
   if(live.length>=2&&(live.length===4||t-r.queued>=8000||live.some(x=>x.bot))){
-   r.g=deal(people(r),settings());r.round++;r.rev++;r.next=t+1050
+   r.g=deal(people(r),r.tableRules||settings());r.round++;r.rev++;r.next=t+1050
   }
  }
  if(countdown(r,t,x=>online(x,t)))r.rev++
  if(!r.g||r.g.done)return
+ if(settleUno(r.g,people(r),t))r.rev++
  const p=r.seats[r.g.turn]
  if(expire(r.g,people(r))||(!online(p,t)&&t>=r.next&&autoMove(r.g,people(r)))){
   r.next=t+1050;r.rev++
@@ -80,10 +81,11 @@ async function roomAPI(db,m,addr,identity){
   if(!quick&&r.queued&&joining)fail('Bàn ghép nhanh chỉ nhận người qua hàng chờ.')
   let p,changed=creating,remove=false,error
   if(creating){
+   if(m.street===true)r.tableRules=settings({mode:'street'})
    r.title=m.title||'Đêm Hội An'
    check(typeof r.title==='string'&&r.title.length<=32)
    r.limit=Number.isInteger(m.limit)&&m.limit>=2&&m.limit<=8?m.limit:8
-   if(quick){r.title='Hội Ngộ';r.limit=4;r.queued=t;check(!pass)}
+   if(quick){r.title='Phố Đèn';r.limit=4;r.queued=t;check(!pass)}
    r.secret=pass?await hash(pass,r.salt):null
   }
   if(creating||joining){
@@ -129,8 +131,12 @@ async function roomAPI(db,m,addr,identity){
      r.chat.push({name:p.name,text:m.text.trim(),id:++r.chatId})
      r.chat=r.chat.slice(-30)
     }else{
-     check(r.g&&Number.isInteger(i)&&i>=0&&i<6)
-     r.icons.push({seat:pos,i,id:++r.emojiId,time:t})
+     check(r.g&&Number.isInteger(i)&&i>=0&&i<34)
+     if(i>=24){
+      check(Number.isInteger(m.target)&&r.seats[m.target]&&m.target!==pos&&t-(p.thrown||0)>=3000,'Chờ 3 giây để ném tiếp.')
+      p.thrown=t
+     }
+     r.icons.push({seat:pos,i,target:i>=24?m.target:undefined,id:++r.emojiId,time:t})
      r.icons=r.icons.slice(-10)
     }
     p.sent=t

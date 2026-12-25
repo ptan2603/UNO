@@ -59,3 +59,11 @@ Trong bản Docker, Ghép nhanh dùng SQLite và chọn bàn đang chờ với t
 Nút Rời phòng dùng hộp thoại trong game. Khi rời bàn đang chơi, máy tiếp quản ghế sau khi máy chủ xác nhận. Khi mất mạng, trò chơi vẫn xóa ghế lưu tại tab và thông báo nếu chưa xác nhận được trên máy chủ. Mở lại trang để nhận bản mới.
 
 Nhiệm vụ, xu và lưng bài lưu theo tài khoản trên trình duyệt, dùng ngày địa phương. Xóa dữ liệu trang sẽ xóa tiến độ này. Luật thưởng lượt khi Đảo chiều trong bàn hai người mặc định tắt.
+
+### Phố Đèn 1.3.3
+
+- Phòng mới chọn Phố Đèn mặc định. Chọn Cổ điển trước khi chia để dùng bộ 104 lá cũ. Phố Đèn có 120 lá, Hỗn chiến có 132. Siêu tốc có 7 giây mỗi lượt. Tự chọn cho phép tắt bốc tự do và bắt UNO. Khi tắt bắt, luật báo một lá dùng hình phạt tự động như Cổ điển.
+- Hô trước khi đánh hoặc trong 2 giây theo đồng hồ máy chủ. Cấm Khẩu khóa giây đầu. Bắt đúng phạt 2, bắt sai phạt 1. Các ván mới có giới hạn tổng số lượt bằng số ghế nhân 40, tối thiểu 100. Sau 10 lượt cảnh báo cuối, xếp các ghế còn lại theo số lá tăng dần.
+- Chat trực tiếp hiển thị trong trận. Nhấn Ẩn chat để thu gọn. Nói mở các câu nhanh. Ném hoặc chạm ảnh đối thủ để chọn hiệu ứng hoặc tắt tương tác. Mỗi lần ném cách nhau ít nhất 3 giây.
+- Giọng khi đánh dùng SpeechSynthesis tiếng Việt của trình duyệt, mặc định tắt. Không thu âm. Giọng Bạn thân chỉ phát trên thiết bị tự bật tùy chọn này trong bàn Bạn thân có mật khẩu. Máy thiếu giọng phù hợp vẫn hiển thị chữ.
+- Chợ Đêm dùng xu nhiệm vụ. Skin, khung, giọng, danh hiệu và các trang trí lưu trên trình duyệt theo hồ sơ. Không chuyển xu sang tài khoản khác. Dùng npm test để chạy lại các mô phỏng, xác thực SSO, phòng trực tuyến, giới hạn lượt và cơ chế bắt UNO.

@@ -148,7 +148,8 @@ function effects(s){
  }
  previous=s;previousRound=round;sourcePoint=null
 }
-function bubble(p,i){
+function bubble(p,i,target){
+ if(i>=6)return partyEvent(p,i,target)
  const el=$('#seat'+p)
  if(!el?.append)return
  const b=document.createElement('span')
@@ -164,5 +165,5 @@ function react(i){
 function intro(){
  decorate()
  $('#showcase').innerHTML=[{c:2,n:7},{c:0,n:'✦'},{c:1,n:5}].map((a,i)=>face(a).replace('--c:','--rot:'+(i-1)*22+'deg;--c:')).join('')
- $('#reactions').innerHTML=icons.map((emoji,i)=>'<button onclick="react('+i+')">'+emoji+'</button>').join('')
+ $('#reactions').innerHTML='<button onclick="partyMenu()">💬 Nói</button><button onclick="partyMenu(true)">🥚 Ném</button>'+icons.slice(0,3).map((emoji,i)=>'<button onclick="react('+i+')">'+emoji+'</button>').join('')
 }

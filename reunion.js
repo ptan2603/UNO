@@ -55,11 +55,11 @@ function openQuests(){
 function quickMatch(){
  if(session||!gtkMount)return
  $('#quick').disabled=true
- connect({op:'create',quick:true,name:player.name||'Khách '+Math.floor(1000+Math.random()*9000),avatar:player.icon,frame:player.frame})
+ connect({op:'create',quick:true,street:true,name:player.name||'Khách '+Math.floor(1000+Math.random()*9000),avatar:player.icon,frame:player.frame})
 }
 async function shareTable(){
  if(!navigator.share)return copyInvite(true)
- try{await navigator.share({title:'Sắc Đèn · Hội Ngộ',url:await inviteURL()})}
+ try{await navigator.share({title:'Sắc Đèn · Phố Đèn',url:await inviteURL()})}
  catch(e){if(e.name!=='AbortError')copyInvite(true)}
 }
 function updateFestival(s){
@@ -72,7 +72,7 @@ function updateFestival(s){
 if(typeof MutationObserver!=='undefined'&&document.documentElement){
  refreshFestival()
  $('#quick').hidden=!gtkMount
- for(const id of ['coach','assistCall','haptic','pace']){
+ for(const id of ['coach','assistCall','haptic','pace','noThrows']){
   const el=$('#'+id),key=profileScope+'sd.'+id
   try{
    if(id==='pace')el.value=localStorage.getItem(key)||'1'

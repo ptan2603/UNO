@@ -67,7 +67,7 @@ function openTableRules(){
  $('#rulesEditor').showModal()
 }
 function tableSummary(o){
- return [o.duel?'Đảo chiều thưởng lượt 1–1':'Luật chuẩn',o.rounds+' ván',o.seconds?o.seconds+' giây/lượt':'Không giới hạn giờ','BOT '+({easy:'dễ',normal:'thường',hard:'khó'})[o.level],o.rank?'Xếp hạng':'Thắng nhanh',o.multi?'Đánh nhóm':'Đánh đơn',o.call?'Báo một lá':'Không báo bài',o.stack?'Cộng dồn':'Không cộng dồn',o.instant?'Được đánh lá vừa bốc':'Bốc xong qua lượt'].join(' · ')
+ return [streetModes[o.mode],o.duel?'Đảo chiều thưởng lượt 1–1':'Luật chuẩn',o.rounds+' ván',o.seconds?o.seconds+' giây/lượt':'Không giới hạn giờ','BOT '+({easy:'dễ',normal:'thường',hard:'khó'})[o.level],o.rank?'Xếp hạng':'Thắng nhanh',o.multi?'Đánh nhóm':'Đánh đơn',o.call?'Báo một lá':'Không báo bài',o.stack?'Cộng dồn':'Không cộng dồn',o.instant?'Được đánh lá vừa bốc':'Bốc xong qua lượt'].join(' · ')
 }
 function closeLobbyDialogs(){
  for(const id of ['editRoom','rulesEditor','qrDialog'])$('#'+id).close()

@@ -19,7 +19,7 @@ function readCheckpoint(){
    !Number.isInteger(g.drawn)||g.drawn< -1||g.drawn>=g.hands[g.turn].length||
    ![data.remaining,data.elapsed,data.played,data.casts].every(natural))return null
   const cards=[g.topCard,...g.hands.flat(),...g.deck,...g.discard]
-  if(cards.length!==104||!cards.every(card))return null
+  if(cards.length!==(g.rules.mode==='chaos'?132:g.rules.mode&&g.rules.mode!=='classic'?120:104)||!cards.every(card))return null
   g.rules=settings(g.rules)
   delete g.lastAction
   return data
@@ -165,7 +165,7 @@ if(typeof window!=="undefined"&&document.addEventListener){
   if(key===last)return
   last=key
   const skill=s.lastAction?.kind==='play'&&skills[s.topCard.n]
-  const debt=s.debt?'Đỡ '+s.debt+' lá':''
+  const debt=Number.isInteger(s.hunt)?'Truy Sắc '+names[s.hunt]:s.debt?'Đỡ '+s.debt+' lá':''
   const mine=s.turn===s.me
   const prompt=mine&&$('#actions button[onclick="toggleCall()"]')&&!announced
   const line=s.done?(mine?'Bạn thắng ván này':who[s.turn]+' thắng ván này'):
