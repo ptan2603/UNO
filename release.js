@@ -1,4 +1,10 @@
 const descriptions={
+ '◇':'Trả hình phạt về người tấn công gần nhất, chỉ một lần mỗi chuỗi.',
+ '✿':'Tặng ngẫu nhiên một lá cho người khác. Cần ít nhất 3 lá kể cả lá này.',
+ '↻':'Mỗi người chuyền cả tay bài theo chiều đang chơi.',
+ '⌛':'Sau ba lần chuyển lượt, người nhận lượt bốc 4. Dùng Khiên trước khi nổ để gỡ.',
+ '◐':'Trong một vòng chỉ đánh lá số. Có thể bốc nếu không đánh được.',
+ '✧':'Sao chép lá trên cùng nếu là +2, +4, +6, Đảo chiều, Sao băng, Cấm lượt, Pháo Hội, Gió Hội, Tắt Đèn hoặc Pháo Hẹn Giờ.',
  '+4':'Bốc thêm 4. Có thể cộng dồn hoặc đỡ.',
  '+6':'Bốc thêm 6. Có thể cộng dồn hoặc đỡ.',
  '+?':'Chọn màu. Bốc đến khi gặp màu ấy, tối đa 8 lá. Khiên và Phản đòn vẫn dùng được.',

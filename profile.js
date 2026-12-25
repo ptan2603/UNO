@@ -103,7 +103,14 @@ function recordRound(s){
  all.run=rank===1?all.run+1:0
  if(rank===1)all.wins++
  all.best=Math.max(all.run,all.best)
- book.rows.unshift({counter:!!s.counters?.[s.me],friends:!!session&&roster?.bots?.filter(b=>!b).length>=2,mode,time:Date.now(),rank,points,size:who.length})
+ const history=s.journal||[]
+ const mine=history.filter(a=>a.p===s.me&&a.kind==='play')
+ const high=Math.max(7,...history.map(a=>a.counts[s.me]))
+ book.rows.unshift({match:s.matchId,rules:s.rules.mode,players:who.slice(),me:s.me,history,high,
+  skills:mine.filter(x=>skills[x.n]).map(x=>x.n),noWild:!mine.some(x=>['◈','+?'].includes(x.n)),
+  lastSkill:!!skills[mine.at(-1)?.n],blocks:s.counters?.[s.me]||0,caught:s.catches?.[s.me]||0,
+  comeback:history.some(a=>a.counts.some((n,k)=>k!==s.me&&n===1)),counter:!!s.counters?.[s.me],friends:!!session&&roster?.bots?.filter(b=>!b).length>=2,mode,time:Date.now(),rank,points,size:who.length})
+ if(book.rows[20])delete book.rows[20].history
  book.rows.length=Math.min(book.rows.length,100)
  book.seen.unshift(s.matchId)
  book.seen.length=Math.min(book.seen.length,2000)

@@ -35,6 +35,7 @@ function sortCards(mode){sortMode=sortMode===mode?'':mode;render()}
 function sortedHand(s){
  const arr=s.hand.map((a,i)=>({a,i}))
  const value=a=>typeof a.n==='number'?a.n:10+Object.keys(skills).indexOf(a.n)
+ if(sortMode==='ready')return arr.sort((a,b)=>Number(legal(s,b.a,b.i))-Number(legal(s,a.a,a.i)))
  if(sortMode)arr.sort(({a},{a:b})=>sortMode==='color'?a.c-b.c||value(a)-value(b):value(a)-value(b)||a.c-b.c)
  return arr
 }

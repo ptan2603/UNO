@@ -43,6 +43,39 @@ function advance(r,t){
   r.next=t+1050;r.rev++
  }
 }
+// Only completed games with separate signed portal seats can issue points.
+// The SQLite trigger commits results atomically with the winning room revision.
+function awards(r,t){
+ const g=r.g
+ if(!g?.done||g.teamTie||r.seats.some(x=>!x.portalId||x.bot)||new Set(r.seats.map(x=>x.portalId)).size!==r.seats.length)return []
+ return r.seats.map(({portalId:account,name},i)=>{
+  const won=Number(g.rules.mode==='teams'?i%2===g.finish[0]%2:i===g.finish[0])
+  return {account,name,ended:t,won,points:won?30:5}
+ })
+}
+async function league(db,identity,weekly){
+ const now=new Date(),year=now.getUTCFullYear(),month=now.getUTCMonth()
+ const start=weekly?Date.UTC(year,month,now.getUTCDate()-(now.getUTCDay()+6)%7):Date.UTC(year,month)
+ const query=`WITH games AS (
+ SELECT *,row_number() OVER(PARTITION BY account ORDER BY ended DESC,match) AS rn,
+ sum(1-won) OVER(PARTITION BY account ORDER BY ended DESC,match) AS losses
+ FROM lantern_results WHERE ended>=?
+ ), totals AS (
+ SELECT account,max(CASE WHEN rn=1 THEN nickname END) AS name,sum(points) AS pts,
+ count(*) AS played,sum(won) AS wins,sum(losses=0) AS streak FROM games GROUP BY account
+ ), board AS (
+ SELECT *,rank() OVER(ORDER BY pts DESC,wins DESC) AS pos FROM totals
+ )
+ SELECT json_group_array(json_object('name',name,'pts',pts,'wins',wins,'played',played,
+ 'pos',pos,'streak',streak,'me',account=?)) AS data
+ FROM (SELECT * FROM board WHERE pos<=50 OR account=? ORDER BY pos LIMIT 100)`
+ const id=identity?.id||''
+ const row=await db.prepare(query).bind(start,id,id).first()
+ const reward=identity&&await db.prepare('SELECT 1 AS ok FROM lantern_results WHERE account=? AND won=1 AND ended>=? AND ended<? LIMIT 1')
+  .bind(id,Date.UTC(year,month-1),Date.UTC(year,month)).first()
+ return {board:JSON.parse(row.data),reward:!!reward,start}
+}
+
 async function roomAPI(db,m,addr,identity){
  if(identity&&m&&typeof m==='object')m.name=identity.name
  checkMessage(m,check)
@@ -131,7 +164,7 @@ async function roomAPI(db,m,addr,identity){
      r.chat.push({name:p.name,text:m.text.trim(),id:++r.chatId})
      r.chat=r.chat.slice(-30)
     }else{
-     check(r.g&&Number.isInteger(i)&&i>=0&&i<34)
+     check(r.g&&Number.isInteger(i)&&i>=0&&i<37)
      if(i>=24){
       check(Number.isInteger(m.target)&&r.seats[m.target]&&m.target!==pos&&t-(p.thrown||0)>=3000,'Chờ 3 giây để ném tiếp.')
       p.thrown=t
@@ -168,6 +201,8 @@ async function roomAPI(db,m,addr,identity){
    }
   }
   if(changed||before!==r.rev){
+   if(r.g?.done)r.awards=awards(r,t)
+   else delete r.awards
    const write=quick&&creating?db.prepare('INSERT OR IGNORE INTO rooms(code,version,expires,data) SELECT ?,1,?,? WHERE NOT EXISTS ('+pendingSQL+')').bind(code,t+ttl,JSON.stringify(r),t,t-15000):
     creating?db.prepare('INSERT OR IGNORE INTO rooms(code,version,expires,data) VALUES(?,1,?,?)').bind(code,t+ttl,JSON.stringify(r)):
     remove?db.prepare('DELETE FROM rooms WHERE code=? AND version=?').bind(code,row.version):
@@ -230,6 +265,7 @@ export default {async fetch(request,env){
   let identity
   try{identity=await portal.identity(command?.portalTicket,env)}
   catch{return json({fatal:true,error:'Phiên portal không hợp lệ. Hãy mở lại game từ portal.'})}
+  if(command?.op==='league'){throttleEntry(request.headers.get('CF-Connecting-IP'),'join',check);return json(await league(env.DB,identity,command.week===true))}
   return json(await roomAPI(env.DB,command,request.headers.get('CF-Connecting-IP'),identity))
  }catch(e){if(!e.publicError)console.error(e.message);return json({error:e.publicError?e.message:'Lỗi đồng bộ phòng. Vui lòng thử lại.',fatal:!!e.fatal})}
 }}

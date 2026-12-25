@@ -7,7 +7,7 @@ const {lobbyFields,editTable,countdown}=require('./lobby-core')
 const scrypt=require('node:util').promisify(crypto.scrypt)
 const {pack,digest}=require('./network')
 const {checkMessage,throttleEntry,maySend}=require('./guard')
-const {page:html,assets}=pack(fs.readFileSync(__dirname+'/Sac-Den-1.3.3.html','utf8'))
+const {page:html,assets}=pack(fs.readFileSync(__dirname+'/Sac-Den-1.4.4.html','utf8'))
 for(const a of Object.values(assets)){a.data=Buffer.from(a.base64,'base64');delete a.base64}
 const raw=Buffer.from(html),gz=require('node:zlib').gzipSync(raw)
 function serve(req,res,body,type,tag,cache){
@@ -214,7 +214,7 @@ async function handle(ws,m){
    const message={event:'chat',item:r.chat.at(-1)}
    for(const seat of r.seats)if(seat.ws)send(seat.ws,message)
   }else{
-   ensure(r.g&&Number.isInteger(i)&&i>=0&&i<34)
+   ensure(r.g&&Number.isInteger(i)&&i>=0&&i<37)
    if(i>=24){
     ensure(Number.isInteger(m.target)&&r.seats[m.target]&&r.seats[m.target]!==p&&Date.now()-(p.thrown||0)>=3000)
     p.thrown=Date.now()

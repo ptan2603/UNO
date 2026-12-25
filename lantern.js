@@ -19,7 +19,7 @@ function readCheckpoint(){
    !Number.isInteger(g.drawn)||g.drawn< -1||g.drawn>=g.hands[g.turn].length||
    ![data.remaining,data.elapsed,data.played,data.casts].every(natural))return null
   const cards=[g.topCard,...g.hands.flat(),...g.deck,...g.discard]
-  if(cards.length!==(g.rules.mode==='chaos'?132:g.rules.mode&&g.rules.mode!=='classic'?120:104)||!cards.every(card))return null
+  if(cards.length!==(g.rules.expansion?6:0)+(g.rules.mode==='chaos'?132:g.rules.mode&&g.rules.mode!=='classic'?120:104)||!cards.every(card))return null
   g.rules=settings(g.rules)
   delete g.lastAction
   return data
@@ -73,6 +73,7 @@ if(typeof window!=="undefined"&&document.addEventListener){
  $('#muteOption').addEventListener('change',()=>{if(prefs.mute)speech?.cancel()})
  window.botDelay=()=>Number(tempo.value)
  window.duelNow=()=>{
+  if($('#localMode').value==='teams')$('#localMode').value='street'
   $('#setup input[name=opponents][value="1"]').checked=true
   $('#localRounds').value='1'
   start()
@@ -149,7 +150,7 @@ if(typeof window!=="undefined"&&document.addEventListener){
    if(casts>=3)stats.push('✦ Bậc thầy kỹ năng')
   }
   if(s.me>=0){
-   if(s.finish[0]===s.me)stats.push('🏆 Nhất bàn')
+   if(!s.teamTie&&roundRank(s,s.me)===1)stats.push('🏆 Nhất bàn')
    if(readBook().totals.all?.run>=3)stats.push('🔥 Chuỗi thắng')
    stats.push(journey())
   }
@@ -212,7 +213,7 @@ if(typeof window!=="undefined"&&document.addEventListener){
   if(!g||g.state!==state||!g.b.isConnected||g.b.disabled||selection.open)return
   const rect=$('#arena').getBoundingClientRect()
   const drop=g.drag&&e.clientY>=rect.top&&e.clientY<=rect.bottom&&e.clientX>=rect.left&&e.clientX<=rect.right
-  if(!blockClick||drop){blockClick=true;selectCard(g.i)}
+  if(!blockClick||drop){blockClick=true;if(!drop&&window.preview14?.(g.i))return;selectCard(g.i)}
  })
  hand.addEventListener('pointercancel',resetGesture)
  hand.addEventListener('click',e=>{if(blockClick&&e.detail){e.preventDefault();e.stopPropagation()}},true)

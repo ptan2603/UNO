@@ -87,6 +87,35 @@ try{
   return reply.packet||reply
  })
  console.log('Portal Worker + D1 OK')
+ // Drive the last move with signed players against a local SQLite fixture.
+ const command=async data=>(await call('/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})).json()
+ const users=await Promise.all(['An','Lan'].map(async displayName=>extract(await (await call('/play?token='+launch({sub:randomUUID(),displayName}))).text()).user))
+ const hostSeat=(await command({op:'create',portalTicket:users[0].ticket})).packet
+ const {code,key}=hostSeat
+ await command({op:'join',code,portalTicket:users[1].ticket})
+ const room=JSON.parse(db.prepare('SELECT data FROM rooms WHERE code=?').get(code).data)
+ const {default:engine}=await import('./engine.js')
+ const g=room.g=engine.deal(['An','Lan'],{mode:'grand'})
+ g.hands[0]=[{n:1,c:g.color}]
+ const put=()=>db.prepare('UPDATE rooms SET data=? WHERE code=?').run(JSON.stringify(room),code)
+ put()
+ const base={code,key,portalTicket:users[0].ticket}
+ const play=async()=>{
+  const rev=(await command({...base,op:'sync'})).packet.rev
+  const finish=await command({...base,op:'move',i:0,rev})
+  assert(finish.packet?.state.done,finish.error)
+  await command({...base,op:'sync'})
+ }
+ await play()
+ for(const week of [true,false]){
+  const {board}=await command({op:'league',week,portalTicket:users[0].ticket})
+  assert.deepEqual(board.map(p=>[p.me,p.pts,p.played,p.streak]),[[1,30,1,1],[0,5,1,0]])
+  assert(!JSON.stringify(board).includes(users[0].id))
+ }
+ room.seats[1].bot=true;g.matchId=randomUUID();put()
+ await play()
+ assert.equal(db.prepare('SELECT COUNT(*) n FROM lantern_results').get().n,2)
+ console.log('SSO league, weekly/monthly totals, sync idempotence and bot exclusion OK')
 }finally{
  for(const ws of clients)ws.close()
  server.close()
