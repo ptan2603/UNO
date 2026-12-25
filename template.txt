@@ -160,9 +160,11 @@ section{min-height:218px}footer{padding-top:12px}
 <button class=gold onclick="rules.close()">Đã hiểu</button></dialog>
 <script>
 /*qr*/
+const gtkMount=/*GTK_MOUNT*/''
 const portalBoot=/*PORTAL_BOOT*/null
 const portalUser=portalBoot?.user
 const profileScope=portalBoot?'portal.'+(portalUser?.id||'guest')+'.':''
 const seatStorageKey=profileScope+'sacden10'
-if(portalBoot)history.replaceState(null,'','/play')
+const invitedRoom=location.search&&new URLSearchParams(location.search).get('room')
+if(portalBoot)history.replaceState(null,'',gtkMount+'/play'+(/^[0-9A-F]{6}$/.test(invitedRoom)?'?room='+invitedRoom:''))
 const $=s=>document.querySelector(s),colors=['#ca2344','#00826c','#3655cd','#d95b0f'],marks=['♥','♣','♠','♦'],names=['Đỏ','Ngọc','Lam','Cam'];

@@ -5,6 +5,7 @@ function showPing(ms){
 }
 async function inviteURL(){
  const code=session.code
+ if(gtkMount)return location.origin+gtkMount+'/play?room='+code
  let base=location.origin
  if(['localhost','127.0.0.1'].includes(location.hostname)){
   const ips=await (await fetch('/lan')).json()

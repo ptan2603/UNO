@@ -336,7 +336,7 @@ net.addEventListener?.('close',()=>{if(!session)disconnect()})
 intro()
 loadPrefs()
 if(portalBoot&&window.parent!==window){
- window.parent.postMessage({channel:'zingme-gtk-sdk',id:'uno_'+crypto.randomUUID(),type:'READY',payload:{}},portalBoot.origin)
+ window.parent.postMessage({channel:'zingme-gtk-sdk',id:'uno_'+crypto.randomUUID(),type:'READY',payload:{}},gtkMount?location.origin:portalBoot.origin)
 }
 if(location.protocol!=='file:'&&navigator.onLine!==false){
  const inviteCode=new URLSearchParams(location.search).get('room')
