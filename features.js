@@ -77,12 +77,13 @@ function rankTable(s){
   const win=s.finish[0]%2
   const journal=s.journal||[]
   const tally=who.map((w,p)=>journal.filter(a=>a.p===p&&a.kind==='play').length)
+  const contribution=p=>tally[p]+2*(s.counters?.[p]||0)+2*(s.catches?.[p]||0)+(s.counts[p]===0?4:0)
   return [win,1-win].map((side,index)=>{
    const pair=[side,side+2]
-   const best=pair.reduce((a,b)=>tally[b]>tally[a]?b:a)
+   const best=pair.reduce((a,b)=>contribution(b)>contribution(a)?b:a)
    return '<div class="duo15"><strong>'+(s.teamTie?'Hòa':index?'🥈':'🥇')+' Đội '+(side?'B':'A')+' · '+s.scores[side]+' điểm</strong>'+
     pair.map(p=>'<div>'+who[p]+(p===best&&tally[p]?' ⭐':'')+' · '+s.counts[p]+' lá · '+tally[p]+' lượt đánh · '+(s.counters?.[p]||0)+' phản đòn</div>').join('')+'</div>'
-  }).join('')+'<small>⭐ Nhiều lượt đánh nhất đội</small>'
+  }).join('')+'<small>⭐ Đóng góp đội · Đánh +1, phản đòn hoặc bắt UNO +2, hết bài +4</small>'
  }
  const order=who.map((_,i)=>i).sort((a,b)=>s.scores[b]-s.scores[a]||(s.done?roundRank(s,a)-roundRank(s,b):0))
  return '<div class="standing labels"><span>Tổng hạng</span><span>Hạng ván</span><span>Còn lại</span><span>Điểm</span></div>'+order.map(i=>{

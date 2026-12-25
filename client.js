@@ -101,7 +101,7 @@ function render(){
  $('#tone').style.background=colors[s.color]
  paint('section',()=>'<label><button class="card back '+(draw?'target':'')+'" onclick="move(-1)" '+(draw?'':'disabled')+'>'+backDesign()+'</button>'+(hunt|| (s.debt?'Bốc phạt +'+s.debt:'Bốc bài · '+s.left))+'</label><label>'+face(s.topCard)+'Chồng đánh</label>',[s.topCard.c,s.topCard.n,draw,s.left,s.debt,hunt].join('|'))
  const hint=hunt?'Đỡ hoặc bốc '+hunt:s.debt?'Chống đỡ hoặc bốc '+s.debt+' lá':s.drawn>=0?'Đánh lá vừa bốc hoặc giữ lại':!playable?'Bốc một lá':draw?'Đánh hoặc bốc':'Bấm lá sáng để đánh'
- $('#message h2').textContent=s.done?who[s.turn]+' thắng!':(s.dir===1?'↻ ':'↺ ')+(s.bonus?'Lượt thưởng · ':'Lượt của ')+who[s.turn]+(active?' — '+hint:'…')
+ $('#message h2').textContent=s.done?(s.finish[0]===s.me?'Bạn thắng!':who[s.finish[0]]+' thắng!'):(s.dir===1?'↻ ':'↺ ')+(s.bonus?'Lượt thưởng · ':'Lượt của ')+who[s.turn]+(active?' — '+hint:'…')
  $('#log').textContent=s.msg+(s.debt?' → '+who[s.turn]+' đỡ hoặc bốc '+(hunt||s.debt):'')
  if(unoWaiting(s,Date.now()+offset))$('#message h2').textContent='Chờ '+who[s.uno.p]+' hô UNO!'
  if(s.remainingTurns<=10&&!s.done)$('#log').textContent='Còn '+s.remainingTurns+' lượt · '+$('#log').textContent
@@ -139,6 +139,7 @@ function render(){
  if(typeof lanternRender==='function')lanternRender(s)
  if(typeof render14==='function')render14(s,active)
  if(typeof render15==='function')render15(s,active)
+ if(typeof polish16==='function')polish16(s,active)
 }
 function selectCard(i){
  if(typeof confirm15==="function"&&confirm15(i))return
@@ -158,7 +159,7 @@ function commitCard15(i){
  const color=['◈','+?'].includes(n)
  if(!color&&(!pickTarget(n)||n==='×'&&(!state.rules.catchUno||!state.rules.call)||n==='⇄'&&state.hand.length===1))return move(i)
  $('#choice h1').textContent=color?'Chọn màu':skills[n]+' · Chọn người'
- $('#options').innerHTML=(color?names:who).map((label,k)=>!color&&(allyBlocked(state.rules,state.me,k,n)||k===state.me||!state.counts[k]||n==='×'&&(state.counts[k]!==2||state.lastSilence===k))?'':'<button style="background:'+(color?colors[k]:'#285061')+';color:white" onclick="move('+i+',{'+(color?'color':'target')+':'+k+'})">'+(color?label:(state.rules.mode==='teams'?(k%2===state.me%2?'🤝 Cùng đội · ':'🎯 Đối thủ · '):'')+label+' · '+state.counts[k]+' lá')+'</button>').join('')
+ $('#options').innerHTML=(color?names:who).map((label,k)=>!color&&(allyBlocked(state.rules,state.me,k,n)||k===state.me||!state.counts[k]||n==='×'&&(state.counts[k]!==2||state.lastSilence===k))?'':'<button style="background:'+(color?colors[k]:'#285061')+';color:white" onclick="move('+i+',{'+(color?'color':'target')+':'+k+'})">'+(color?label:(state.rules.mode==='teams'?(k%2===state.me%2?'🤝 Cùng đội · ':'🎯 Đối thủ · '):'')+label+' · '+state.counts[k]+' lá'+(n==='⇄'?' · Bạn nhận '+state.counts[k]+', trả '+(state.hand.length-1):''))+'</button>').join('')
  selection.showModal()
 }
 function move(i,o={}){
@@ -211,7 +212,7 @@ let socket=null,retryId,attempt=0,hostIndex=0,roster=null
 function linkStatus(lost){
  $('#linkState').hidden=!lost
  if(lost){
-  $('#linkText').textContent='Mất kết nối · Đang thử lại…'
+  $('#linkText').textContent='Đang nối lại'+(session?' · Bàn '+session.code:'')+' · Lần '+Math.max(1,attempt)
   $('#ping').hidden=true
  }else if(session)$('#ping').hidden=false
 }

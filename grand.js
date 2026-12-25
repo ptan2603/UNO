@@ -54,10 +54,7 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   previewState=s
   show(names[a.c]+' · '+skills[a.n])
   const box=node(body,'div','');box.innerHTML=face(a)
-  node(body,'p',descriptions[a.n])
-  let next=(s.me+s.dir+who.length)%who.length
-  while(!s.counts[next]&&next!==s.me)next=(next+s.dir+who.length)%who.length
-  node(body,'p',pickTarget(a.n)?'Chọn mục tiêu sau khi xác nhận.':damage[a.n]?'Người kế · '+who[next]+' có thể đỡ hoặc bốc '+Math.min(stormLimit(s.rules),s.debt+damage[a.n])+' lá.':a.n==='✧'?'Sao chép '+skills[echoSkill(s)]:'')
+  node(body,'p',effect16(s,a));node(body,'p',descriptions[a.n])
   btn('Đánh lá này',()=>{dialog.close();if(state===s)selectCard(i)}).className='gold'
   btn('Quay lại',()=>dialog.close())
   return true
@@ -116,16 +113,16 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   })
   if(s.debt){
    const hunt=Number.isInteger(s.hunt),cap=hunt?Math.min(huntCap(s.rules),attackLimit(s)):attackLimit(s)
-   const chain=(s.chain||[]).map(a=>who[a.p]+' '+a.n).join(' → ')
+   const chain=(s.chain||[]).slice(-3).map(a=>who[a.p]+' '+a.n).join(' → ')
    hints.push(chain+' → '+who[s.turn]+(hunt?' · đến '+names[s.hunt]+', tối đa '+cap+' lá':Number.isFinite(cap)?' · trần '+cap:''))
    if(active){
     const actions=new Map()
     s.hand.forEach((a,i)=>{if(legal(s,a,i)&&!actions.has(a.n))actions.set(a.n,i)})
-    if(actions.size)btn(actions.size===1?'Dùng '+skills[actions.keys().next().value]:actions.size+' cách đỡ',()=>{
+    if(actions.size)btn(actions.size===1?effect16(s,s.hand[actions.values().next().value]):actions.size+' cách đỡ',()=>{
      if(actions.size===1){selectCard(actions.values().next().value);return}
      previewState=s;show('Phản công')
      node(body,'p',hints.join(' · '))
-     for(const [n,i] of actions)btn(names[s.hand[i].c]+' '+skills[n]+(damage[n]?' → +'+Math.min(stormLimit(s.rules),s.debt+damage[n]):n==='⬡'?' · xóa phạt':n==='彡'?' → +'+Math.ceil(s.debt/2):n==='∩'?' · chuyển mục tiêu':' · trả đòn'),()=>{
+     for(const [n,i] of actions)btn(skills[n]+' · '+effect16(s,s.hand[i]),()=>{
       dialog.close();if(state===s)selectCard(i)
      })
     },bar)
@@ -154,10 +151,10 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   if(s.me>=0&&s.rules.mode==='lucky'&&!s.lucky?.[s.me]&&s.dry?.[s.me]&&active&&s.dry[s.me]<3)
    $('#log').textContent+=' · May mắn '+s.dry[s.me]+'/3'
   const valid=s.hand.filter((a,i)=>legal(s,a,i)).length
-  filter.hidden=!active||!valid
+  filter.hidden=!active||!valid||!!s.debt||s.done
   filter.textContent=(sortMode==='ready'?'Tất cả':'Đánh được '+valid)
   filter.classList.toggle('on',sortMode==='ready')
-  hand.classList.toggle('only14',active&&!!valid&&sortMode==='ready')
+  hand.classList.toggle('only14',!s.debt&&active&&!!valid&&sortMode==='ready')
   hand.classList.toggle('two14',!!prefs.double&&s.hand.length>7)
   hand.classList.toggle('marks14',!!prefs.marks)
   sortedHand(s).forEach(({a},k)=>{if(hand.children[k])hand.children[k].dataset.mark=marks[a.c]})
@@ -176,7 +173,7 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   if(s.done){
    if(s.rules.mode==='teams')$('#message h2').textContent=s.teamTie?'Hai đội hòa nhau':'Đội '+(s.finish[0]%2?'B':'A')+' thắng!'
    const again=$('#again')
-   if(s.stage>=s.rules.rounds)again.textContent=session?'Chơi lại cùng nhóm':'Phục thù'
+   if(s.stage>=s.rules.rounds)again.textContent=session?'Chơi lại cùng nhóm':s.teamTie?'Đấu lại':(s.rules.mode==='teams'?s.finish[0]%2===s.me%2:s.finish[0]===s.me)?'Chơi tiếp':'Phục thù'
    const rec=readBook().rows.find(row=>row.match===s.matchId)
    if(rec)btn('Xem lại & chia sẻ',()=>detail(rec),$('#actions'))
   }

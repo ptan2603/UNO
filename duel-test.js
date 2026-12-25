@@ -36,3 +36,14 @@ for(const balance of ['calm','tactic','fury'])for(let j=0;j<100;j++){
  assert(g.done)
 }
 console.log('Four trial cards, forecast privacy, team locks and 300 balanced games OK')
+g=start('+4',12)
+g.remainingTurns=98
+g.penaltyAt={0:101}
+const before=g.hands[0].length
+assert(play(g,seats,0,-1))
+assert.equal(g.hands[0].length-before,6)
+g=start('+4',12)
+g.remainingTurns=98;g.penaltyAt={0:103}
+assert(play(g,seats,0,-1))
+assert.equal(g.hands[0].length-before,12)
+console.log('Repeat penalty shield expires after one circuit OK')

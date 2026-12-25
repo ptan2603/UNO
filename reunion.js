@@ -53,10 +53,10 @@ function openQuests(){
  }
  if(!$('#collection').open)$('#collection').showModal()
 }
-function quickMatch(){
+function quickMatch(queueMode='street'){
  if(session||!gtkMount)return
  $('#quick').disabled=true
- connect({op:'create',quick:true,street:true,name:player.name||'Khách '+Math.floor(1000+Math.random()*9000),avatar:player.icon,frame:player.frame})
+ connect({op:'create',quick:true,queueMode,street:true,name:player.name||'Khách '+Math.floor(1000+Math.random()*9000),avatar:player.icon,frame:player.frame})
 }
 async function shareTable(){
  if(!navigator.share)return copyInvite(true)
@@ -102,7 +102,7 @@ if(typeof MutationObserver!=='undefined'&&document.documentElement){
   if(!session){if(socket?.readyState===3)$('#quick').disabled=false;return}
   if(state||!roster?.queued)return
   const seconds=Math.max(0,Math.floor((Date.now()+offset-roster.queued)/1000))
-  $('#elapsed').textContent=who.length===1?'Đang tìm đối thủ · '+seconds+' giây':'Chia bài sau '+Math.max(0,8-seconds)+' giây'
+  $('#elapsed').textContent=who.length===1?'Tìm đối thủ · '+(seconds<15?'có thể thêm máy sau '+(15-seconds)+' giây':'đã chờ '+seconds+' giây'):'Chia bài sau '+Math.max(0,8-seconds)+' giây'
   $('#fillBot').hidden=who.length!==1||seconds<15
  },300)
 }

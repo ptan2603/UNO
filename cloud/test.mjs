@@ -58,6 +58,15 @@ for(const {packet} of matches){
 }
 const alone=(await search('E')).packet
 assert.notEqual(alone.code,table)
+const grandQueue=(await call({op:'create',quick:true,queueMode:'grand',name:'Lan'})).packet
+assert.notEqual(grandQueue.code,alone.code)
+assert.equal(grandQueue.tableRules.mode,'grand')
+assert.equal((await call({op:'create',quick:true,queueMode:'grand',name:'An'})).packet.code,grandQueue.code)
+const firstPlayer=matches[0].packet
+const quip=i=>call({op:'emoji',i,code:table,key:firstPlayer.key})
+assert((await quip(53)).error)
+assert((await quip(57)).error)
+assert(!(await quip(54)).error)
 assert((await syncSeat(alone,'fill')).error)
 assert((await call({op:'join',code:alone.code,name:'F'})).error)
 db.prepare("UPDATE rooms SET data=json_set(data,'$.queued',?) WHERE code=?").run(Date.now()-16000,alone.code)

@@ -1,5 +1,5 @@
 const vm=require('node:vm'),assert=require('node:assert/strict')
-const html=require('node:fs').readFileSync(__dirname+'/Sac-Den-1.5.4.html','utf8')
+const html=require('node:fs').readFileSync(__dirname+'/Sac-Den-1.6.0.html','utf8')
 const els={}
 const ctx={document:{querySelector:k=>{
  if(!k.startsWith('#tools ')&&k.startsWith('#')&&!k.startsWith('#seat'))assert(html.includes('id='+k.slice(1).split(' ')[0])||html.includes('id="'+k.slice(1)+'"'),k)

@@ -27,7 +27,11 @@ function allyBlocked(r,p,k,n){
 }
 function huntCap(r){return r.balance==='calm'?5:8}
 function attackLimit(g){
- return g.rules.balance==='calm'&&g.lastPenalty===g.turn?4:stormLimit(g.rules)
+ const cap=stormLimit(g.rules)
+ if(g.rules.balance==='fury'||['classic','custom','chaos'].includes(g.rules.mode))return cap
+ const recent=g.penaltyAt?.[g.turn]
+ const repeat=recent!=null&&recent-g.remainingTurns<=(g.counts||g.hands).length
+ return repeat?Math.min(cap,g.rules.balance==='calm'?4:6):cap
 }
 function echoSkill(g){
  return ['+2','+4','+6','☾','✦','⊘','✹','↻','◐','⌛'].includes(g.topCard.n)?g.topCard.n:null
@@ -66,6 +70,16 @@ function deal(players,opts,last){
  shuffle(deck)
  const topCard=deck.splice(deck.findIndex(a=>typeof a.n==='number'),1)[0]
  const g={startedAt:Date.now(),matchId:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),stage:carry?last.stage+1:1,scores:carry?[...last.scores]:players.map(()=>0),finish:[],recent:[],deck,topCard,color:topCard.c,hands:players.map(()=>deck.splice(0,7)),discard:[],turn:0,dir:1,bonus:false,done:false,msg:'Ván mới · Mỗi người nhận 7 lá.',rules,debt:0,drawn:-1}
+ // Distribute existing defensive cards without changing deck size or the top card.
+ if(['street','teams','grand','lucky','rush'].includes(rules.mode)&&rules.balance!=='fury'){
+  const guard=a=>['⬡','↩','◉','◇'].includes(a.n)
+  for(const hand of shuffle(g.hands.slice())){
+   if(hand.some(guard))continue
+   const at=deck.findIndex(guard),slot=hand.findIndex(a=>typeof a.n==='number')
+   if(at>=0&&slot>=0){[hand[slot],deck[at]]=[deck[at],hand[slot]];shuffle(hand)}
+  }
+  shuffle(deck)
+ }
  resetTime(g)
  return g
 }
@@ -191,7 +205,7 @@ function play(g,players,p,i,o={}){
     delete g.thread
    }
   }
-  if(debt)g.lastPenalty=p
+  if(debt)(g.penaltyAt??={})[p]=g.remainingTurns??Math.max(100,size*40)
   g.lastAction={actor:p,kind:'draw',amount:n}
   g.msg=players[p]+' bốc '+n+' lá.'+(g.sharedNote?' '+g.sharedNote:'');delete g.sharedNote
   g.debt=0
@@ -275,7 +289,7 @@ function play(g,players,p,i,o={}){
    if(g.rules.catchUno){
     const now=Date.now(),locked=g.silent===p
     const called=!locked&&o.call===true
-    g.uno={p,id:(g.sequence=(g.sequence||0)+1),called,unlock:now+(locked?1000:0),catchAt:now+(locked?1400:650),until:now+2000}
+    g.uno={p,id:(g.sequence=(g.sequence||0)+1),called,unlock:now+(locked?1000:0),catchAt:now+(locked?1400:650),until:now+(g.networkGrace||0)+2000}
     g.msg+=called?' UNO!':locked?' Cấm Khẩu!':' Còn một lá!'
    }else if(o.call===true)g.msg+=' Đã báo một lá!'
    else g.msg+=' Quên báo, bốc phạt '+drawCards(g,g.hands[p],2)+' lá.'
@@ -354,7 +368,10 @@ function strategy(s,bot){
    if(s.rules.mode==='teams'){
     const mate=(turn+2)%4
     if(a.n==='⊘'&&counts[mate]<=2)v+=12
-    if(a.n==='⇄'&&counts[mate]>hand.length+2)v+=4
+    if(a.n==='⇄'&&counts[mate]<=2&&hand.length>3)v-=6
+    if(a.n==='⇄'&&hand.length<=3&&counts[mate]>hand.length+1)v+=8
+    if(a.n==='⬡'&&s.debt>=4)v+=6
+    if(['◎','❄'].includes(a.n)&&counts[target]===1)v+=5
     if(a.n==='✹'&&counts[mate]<=2)v-=12
    }
    if(bot==='Mai'&&number)v+=3
@@ -378,7 +395,15 @@ function strategy(s,bot){
   }
   if(v>score){score=v;i=k}
  })
- if(s.rules.mode==='teams'&&target%2===turn%2)target=next
+ if(s.rules.mode==='teams'){
+  const mate=(turn+2)%4,other=(turn+3)%4
+  target=counts[(turn+1)%4]<=counts[other]?(turn+1)%4:other
+  if(hand[i]?.n==='⇄'&&hand.length>1){
+   // Either take a smaller enemy hand or pass a near win to our partner.
+   if(hand.length<=3&&counts[mate]>hand.length+1)target=mate
+   else if(counts[target]>=hand.length-1)target=counts[mate]>=hand.length?mate:target
+  }
+ }
  if(hand[i]?.n==='×'){
   const eligible=(n,k)=>k!==turn&&n===2&&k!==s.lastSilence&&!allyBlocked(s.rules,turn,k,'×')
   target=counts.findIndex((n,k)=>eligible(n,k)&&(s.rules.mode!=='teams'||k%2!==turn%2))
