@@ -36,11 +36,13 @@ function fly(a,b,delay=0,card=null){
  document.body.append(e)
  const x=b[0]-a[0],y=b[1]-a[1]
  const animation=e.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,offset:.3,transform:'translate('+x*.3+'px,'+(y*.3-30)+'px) rotate(-14deg)'},{opacity:1,offset:.86},{opacity:0,transform:'translate('+x+'px,'+y+'px) scale(1.15)'}],{duration:340,delay,easing:'ease-out',fill:'both'})
+ animation.playbackRate=Number($("#pace")?.value)||1
  animation.onfinish=()=>e.remove()
 }
 const movingCards=new Set()
 function cardMotion(el,frames,options,remove=false){
  const anim=el.animate(frames,options)
+ anim.playbackRate=Number($("#pace")?.value)||1
  movingCards.add(anim)
  anim.oncancel=anim.onfinish=()=>{
   movingCards.delete(anim)
@@ -135,9 +137,10 @@ function effects(s){
   ;(won?[392,493,587,784,988]:[494,392,330]).forEach((n,j)=>tone(n,j*.11,.32))
   if(allowMotion())$('.outcome')?.animate?.([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],420)
   if(won&&allowMotion()){
-   for(let j=0;j<65;j++){
+   for(let j=0;j<24;j++){
     const dot=document.createElement('div')
     dot.style.cssText='position:fixed;pointer-events:none;top:-16px;left:'+Math.random()*100+'%;width:8px;height:13px;background:'+colors[j%4]+';z-index:9'
+    dot.style.cssText+=';border-radius:45%;box-shadow:0 0 10px #ffc45e;border-block:2px solid #ffd679'
     document.body.append(dot)
     dot.animate([{transform:'none'},{transform:'translate(55px,105vh) rotate(680deg)'}],{duration:1500+Math.random()*1500,delay:Math.random()*450}).onfinish=()=>dot.remove()
    }

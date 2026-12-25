@@ -67,13 +67,15 @@ function openTableRules(){
  $('#rulesEditor').showModal()
 }
 function tableSummary(o){
- return [o.rounds+' ván',o.seconds?o.seconds+' giây/lượt':'Không giới hạn giờ','BOT '+({easy:'dễ',normal:'thường',hard:'khó'})[o.level],o.rank?'Xếp hạng':'Thắng nhanh',o.multi?'Đánh nhóm':'Đánh đơn',o.call?'Báo một lá':'Không báo bài',o.stack?'Cộng dồn':'Không cộng dồn',o.instant?'Được đánh lá vừa bốc':'Bốc xong qua lượt'].join(' · ')
+ return [o.duel?'Đảo chiều thưởng lượt 1–1':'Luật chuẩn',o.rounds+' ván',o.seconds?o.seconds+' giây/lượt':'Không giới hạn giờ','BOT '+({easy:'dễ',normal:'thường',hard:'khó'})[o.level],o.rank?'Xếp hạng':'Thắng nhanh',o.multi?'Đánh nhóm':'Đánh đơn',o.call?'Báo một lá':'Không báo bài',o.stack?'Cộng dồn':'Không cộng dồn',o.instant?'Được đánh lá vừa bốc':'Bốc xong qua lượt'].join(' · ')
 }
 function closeLobbyDialogs(){
  for(const id of ['editRoom','rulesEditor','qrDialog'])$('#'+id).close()
 }
 function lobby(data){
- const host=data.me===data.host,wait=!!data.starts
+ const host=data.me===data.host&&!data.queued,wait=!!data.starts
+ $('#queueInfo').hidden=!data.queued
+ $('.invitePanel').hidden=!!data.queued
  if(wait)closeLobbyDialogs()
  if(!host){$('#editRoom').close();$('#rulesEditor').close()}
  $('#lobbyName').textContent=data.title
@@ -90,11 +92,12 @@ function lobby(data){
  $('#hostOps').hidden=!host||wait
  $('#lockBtn').textContent=data.locked?'Mở khóa':'Khóa phòng'
  $('#addBot').hidden=!host||wait||who.length>=data.limit
- $('#begin').hidden=data.me<0
+ $('#begin').hidden=data.me<0||!!data.queued
  const ok=who.length>=2&&data.ready.every(Boolean)&&!data.away.some(Boolean)
  $('#begin').disabled=wait?!host:host&&!ok
  $('#begin').textContent=wait?(host?'Hủy đếm ngược':'Đang chuẩn bị…'):host?(who.length<2?'Chờ thêm người':ok?'Chia bài':'Chờ xác nhận'):data.ready[data.me]?'Hủy sẵn sàng':'Sẵn sàng'
  $('#countIn').hidden=!wait
+ if(data.queued)$('#seatHint').textContent='Tự chia khi đủ 4 ghế hoặc sau 8 giây nếu có từ 2 người.'
  updateStart()
 }
 function handover(i){

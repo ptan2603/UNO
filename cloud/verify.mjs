@@ -11,7 +11,7 @@ const req=(path,opts={})=>app.fetch(new Request('https://example.org'+path,opts)
 const post=async (data,headers={})=>(await req('/game',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data)})).json()
 const html=await req('/')
 const source=await html.text()
-assert(source.includes('<title>Sắc Đèn 1.1.0 • Hội An</title>'))
+assert(source.includes('<title>Sắc Đèn 1.2.0 • Hội An</title>'))
 let bytes=gzipSync(source).length
 const files=[...new Set(source.match(/\/art\/[a-z0-9]+\.(?:webp|woff)/g))]
 assert.equal(files.length,3)

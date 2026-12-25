@@ -70,3 +70,7 @@
 #desk footer.crowded .card em,#desk footer.crowded .card i{display:none}
 #desk footer.crowded .card b{font-size:15px;text-shadow:1px 1px 2px #000}
 #desk footer button.card:enabled:hover{z-index:auto}
+
+#leaveDialog{max-width:min(90vw,390px);padding:22px}
+#leaveDialog button{min-height:44px;margin:4px}
+body:has(#desk:not([hidden])) header #leaveTable{display:inline-block;visibility:visible;background:#64293a;border-color:#ffae83;color:#fff0d6;min-height:36px}

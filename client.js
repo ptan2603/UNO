@@ -22,9 +22,11 @@ function chosenBotOption(name){
 }
 function preferences(prefix){
  const input=k=>$('#'+prefix+k)
- return {rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
+ return {duel:input("Duel").checked,rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
 }
 function goHome(){
+ $('#leaveDialog').close()
+ $('#leaveTable').textContent='Trang chủ'
  if(typeof lanternHome==="function")lanternHome()
  clearFlight()
  applyPlayer()
@@ -42,15 +44,19 @@ function goHome(){
  $('#chatToggle').textContent='Chat'
  $('#status').textContent=''
 }
+function exitNow(){
+ $('#leaveDialog').close()
+ if(session)requestGame('leave')
+ else goHome()
+}
 function homePage(){
- if(session&&!state){
-  const msg=session.me===hostIndex&&roster?.bots.some((bot,i)=>!bot&&i!==hostIndex)?'Rời phòng và chuyển quyền chủ phòng cho người chơi khác?':'Rời phòng và trở về trang chủ?'
-  if(confirm(msg))requestGame('leave')
-  return
- }
- if(state&&!state.done&&!confirm(session?'Rời ván đang chơi? Bạn sẽ mất quyền trở lại ghế này.':'Rời ván? Chỉ tiến độ đã bấm Lưu ván được giữ lại.'))return
- if(session)return requestGame("leave")
- goHome()
+ if(!session&&(!state||state.done))return goHome()
+ const online=!!session
+ $('#exitTitle').textContent=$('#confirmExit').textContent=online?'Rời phòng':'Rời ván'
+ $('#exitNote').textContent=!online?'Chỉ tiến độ đã lưu được giữ lại.':
+  state&&!state.done&&session.me>=0?'Máy sẽ thay bạn. Bạn sẽ không thể trở lại ghế này.':
+  session.me===hostIndex&&roster?.bots.some((b,i)=>!b&&i!==hostIndex)?'Quyền chủ phòng sẽ chuyển sang người khác.':'Trở về trang chủ Sắc Đèn?'
+ $('#leaveDialog').showModal()
 }
 function start(carry=false){
  $('#home').hidden=true
@@ -93,12 +99,16 @@ function render(){
  paint('section',()=>'<label><button class="card back '+(draw?'target':'')+'" onclick="move(-1)" '+(draw?'':'disabled')+'>'+backDesign()+'</button>'+(s.debt?'Bốc phạt +'+s.debt:'Bốc bài · '+s.left)+'</label><label>'+face(s.topCard)+'Chồng đánh</label>',[s.topCard.c,s.topCard.n,draw,s.left,s.debt].join('|'))
  const hint=s.debt?'Chống đỡ hoặc bốc '+s.debt+' lá':s.drawn>=0?'Đánh lá vừa bốc hoặc giữ lại':draw?'Bốc một lá':'Bấm lá sáng để đánh'
  $('#message h2').textContent=s.done?who[s.turn]+' thắng!':(s.dir===1?'↻ ':'↺ ')+(s.bonus?'Lượt thưởng · ':'Lượt của ')+who[s.turn]+(active?' — '+hint:'…')
- $('#log').textContent=s.msg
+ $('#log').textContent=s.msg+(s.debt?' → '+who[s.turn]+' đỡ hoặc bốc '+s.debt:'')
+ if(active&&!draw&&$('#coach').checked){
+  const pick=strategy(s).i
+  if(pick>=0)$('#log').textContent+=' · Gợi ý '+(skills[s.hand[pick].n]||s.hand[pick].n)+marks[s.hand[pick].c]
+ }
  $('#again').hidden=!s.done||!!session&&session.me!==hostIndex
  const canLeaveOne=s.rules.multi&&s.drawn<0&&s.hand.length>2&&s.hand.some((a,i)=>
   typeof a.n==='number'&&can(a,i)&&s.hand.filter(b=>b.n===a.n).length>=s.hand.length-1)
- const canSwapOne=s.hand.some((a,i)=>a.n==='⇄'&&can(a,i))&&s.counts.some((n,p)=>p!==s.me&&n===1)
- const mayCall=s.hand.length===2||canLeaveOne||canSwapOne
+ const canSwapOne=s.hand.length>1&&s.hand.some((a,i)=>a.n==='⇄'&&can(a,i))&&s.counts.some((n,p)=>p!==s.me&&n===1)
+ const mayCall=s.hand.length===2&&s.hand.some((a,i)=>a.n!=="⇄"&&can(a,i))||canLeaveOne||canSwapOne
  $('#actions').innerHTML=(active&&s.rules.call&&mayCall?'<button class="'+(announced?'on':'gold')+'" onclick="toggleCall()">'+(announced?'✓ Đã báo một lá':'⚑ Báo một lá')+'</button>':'')+(active&&s.drawn>=0?'<button onclick="move(-2)">Giữ lá vừa bốc</button>':'')
  $('#tools').hidden=false
  $('#tools button:first-child').hidden=$('#tools button:nth-child(2)').hidden=s.done||s.me<0
@@ -118,6 +128,7 @@ function render(){
  }
  updateClock()
  effects(s)
+ if(typeof updateFestival==='function')updateFestival(s)
  if(typeof lanternRender==='function')lanternRender(s)
 }
 function selectCard(i){
@@ -134,7 +145,8 @@ function selectCard(i){
 }
 function move(i,o={}){
  selection.close()
- o.call=announced
+ const leavesOne=i>=0&&(state.hand[i]?.n==='⇄'&&state.hand.length>1?state.counts[o.target]===1:state.hand.length-(o.group?.length||0)===2)
+ o.call=leavesOne&&(announced||!session&&!state.rules.rank&&$('#assistCall').checked)
  if(session)return requestGame('move',i,o)
  const p=game.turn
  if(expire(game,who)||play(game,who,p,i,o))afterMove(p)
@@ -267,6 +279,7 @@ function roomLabel(d){
  room.textContent='● '+d.title+' · '+d.code+' · '+who.length+'/'+d.limit+(d.me<0?' · Khán giả':d.me===hostIndex?' · Chủ phòng':'')+(d.audience?' · '+d.audience+' xem':'')
 }
 function applyPacket(d){
+ $('#leaveTable').textContent='Rời phòng'
  pending=false
  offset=d.now-Date.now()
  if(d.me>=0&&d.chat){chatLines=d.chat;updateChat(chatLines)}

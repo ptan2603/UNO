@@ -1,5 +1,5 @@
 const vm=require('node:vm'),assert=require('node:assert/strict')
-const html=require('node:fs').readFileSync(__dirname+'/Sac-Den-1.1.0.html','utf8')
+const html=require('node:fs').readFileSync(__dirname+'/Sac-Den-1.2.0.html','utf8')
 const els={}
 const ctx={document:{querySelector:k=>{
  if(!k.startsWith('#tools ')&&k.startsWith('#')&&!k.startsWith('#seat'))assert(html.includes('id='+k.slice(1).split(' ')[0])||html.includes('id="'+k.slice(1)+'"'),k)
@@ -87,10 +87,9 @@ applyPacket({...demo,rev:5,audience:1})
 assert($('#hallLabel').textContent.includes('1 ĐANG XEM'))
 let left=false
 requestGame=op=>{left=op==='leave'}
-globalThis.confirm=()=>false
-homePage();assert(!left)
-globalThis.confirm=()=>true
-homePage();assert(left)
+homePage();assert($('#leaveDialog').open&&!left)
+$('#leaveDialog').close();assert(!left)
+homePage();exitNow();assert(left&&!$('#leaveDialog').open)
 `,ctx)
 vm.runInNewContext(`
 const testMotions=[]
