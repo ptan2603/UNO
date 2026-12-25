@@ -12,9 +12,9 @@
 #desk.dropping .felt{outline:4px solid #ffda77}
 #desk #arena,#desk #arena.wide{height:clamp(285px,100dvh - 350px,560px)}
 #desk #tools:has(+ footer button:nth-child(6)):after{display:none}
-#desk footer,#desk footer:has(button:nth-child(6)){display:flex;justify-content:safe center;flex-wrap:nowrap;overflow-x:auto;gap:0;padding:15px 6px 10px;user-select:none;touch-action:pan-x pinch-zoom}
+#desk footer,#desk footer:has(button:nth-child(6)){display:flex;justify-content:safe center;flex-wrap:nowrap;overflow-x:auto;gap:var(--gap,5px);padding:15px 6px 10px;user-select:none;touch-action:pan-x pinch-zoom}
 #desk footer button.card{width:var(--cw,78px);flex:none;touch-action:pan-x pinch-zoom;-webkit-touch-callout:none}
-#desk footer button.card+button.card{margin-left:var(--gap,5px)}
+#desk footer button.card:active{scale:1}
 #desk footer button.card:is(:hover,:focus-visible){z-index:5}
 #desk footer button.card:disabled{pointer-events:auto}
 #actions button[onclick="toggleCall()"]{font-size:16px;min-height:42px;border:2px solid #ffe8ab}

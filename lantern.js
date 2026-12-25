@@ -224,16 +224,21 @@ if(typeof ResizeObserver!=='undefined'){
  function sizeHand(){
   const n=row.childElementCount
   if(!n||!row.clientWidth)return
-  const width=Math.min(84,Math.max(48,Math.floor(innerHeight*.094)))
-  const step=Math.max(36,Math.floor((row.clientWidth-18-width)/Math.max(1,n-1)))
+  const preferred=Math.min(84,Math.max(48,Math.floor(innerHeight*.094)))
+  // Leave room for the fan only when every card fits at its preferred size.
+  const room=row.clientWidth-12
+  const compact=n*preferred+(n-1)*7>room
+  const gap=compact?4:7
+  const fit=Math.floor((room-(n-1)*gap)/n)
+  const width=Math.min(preferred,Math.max(n<=7?44:60,fit))
   Array.from(row.children).forEach((card,i)=>{
-   const t=n<2||step<width-8?0:(2*i/(n-1)-1)
+   const t=n<2||compact?0:(2*i/(n-1)-1)
    card.style.rotate=(3*t)+'deg'
    card.style.top=(6*t*t)+'px'
   })
-  row.classList.toggle('crowded',step<width-5)
+  row.classList.toggle('crowded',width<60)
   row.style.setProperty('--cw',width+'px')
-  row.style.setProperty('--gap',Math.min(7,step-width)+'px')
+  row.style.setProperty('--gap',gap+'px')
  }
  new ResizeObserver(sizeHand).observe(row)
  new MutationObserver(sizeHand).observe(row,{childList:true})
