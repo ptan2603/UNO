@@ -43,8 +43,12 @@ section{min-height:218px}footer{padding-top:12px}
 <p><b>Android và máy tính</b> · Mở menu trình duyệt, chọn Cài ứng dụng hoặc Thêm vào màn hình chính nếu có.</p>
 <p id=offlineInfo></p><button class=gold onclick="$('#installHelp').close()">Đóng</button></dialog>
 <div class=sky aria-hidden=true><div id=lights></div></div>
-<header><button id=identity onclick="openPlayer()" title="Hồ sơ và thống kê">Hồ sơ</button><strong><img src="LOGO_DATA" alt="" width=32> Sắc Đèn</strong><div id=room hidden></div><span id=ping hidden></span><div><button hidden id=saveRound onclick="saveRoundNow()">Lưu ván</button> <button hidden id=saveSeat onclick="saveKey()">Mã ghế</button> <button hidden id=chatToggle onclick="chatPanel()">Chat</button> <button hidden id=fullscreen onclick="toggleScreen()">⛶ Toàn màn hình</button> <button id=optionsBtn onclick="$('#preferences').showModal()" aria-haspopup="dialog">⚙ Cài đặt</button> <button onclick="$('#rules').showModal();$('#rules').scrollTop=0">Luật chơi</button> <button onclick="homePage()">Trang chủ</button></div></header>
+<header><button id=identity onclick="openPlayer()" title="Hồ sơ và thống kê">Hồ sơ</button><strong><img src="LOGO_DATA" alt="" width=32> Sắc Đèn</strong><div id=room hidden></div><span id=ping hidden></span><div><button hidden id=saveRound onclick="saveRoundNow()">Lưu ván</button> <button hidden id=saveSeat onclick="saveKey()">Mã ghế</button> <button hidden id=chatToggle onclick="chatPanel()">Chat</button> <button hidden id=fullscreen onclick="toggleScreen()">⛶ Toàn màn hình</button> <button id=optionsBtn onclick="$('#preferences').showModal()" aria-haspopup="dialog">⚙ Cài đặt</button> <button onclick="$('#rules').showModal();$('#rules').scrollTop=0">Luật chơi</button> <button id=leaveTable onclick="homePage()">Trang chủ</button></div></header>
 <aside id=chatPane hidden><button onclick="chatPanel()">Đóng</button><b> Trò chuyện</b><div id=chatLog aria-live=polite></div><form onsubmit="event.preventDefault();submitChat()"><input id=chatInput maxlength=160 placeholder="Nhắn cho cả phòng" required><button class=gold>Gửi</button></form></aside><main><div id=linkState role=status hidden><span id=linkText></span> <button onclick="retryNow()">Kết nối lại</button></div><div id=status role=status></div>
+<dialog id=leaveDialog aria-labelledby=exitTitle>
+<h2 id=exitTitle>Rời phòng?</h2><p id=exitNote></p>
+<form method=dialog><button value=cancel>Ở lại</button> <button class=gold id=confirmExit type=button onclick="exitNow()">Rời phòng</button></form>
+</dialog>
 <div id=home>
 <small>HỘI AN <img src="LOGO_DATA" width=38 alt=""> ĐÊM HỘI HOA ĐĂNG</small>
 <div id=showcase aria-hidden=true></div>

@@ -721,6 +721,10 @@ body:has(#hall:not([hidden])) header #room,body:has(#hall:not([hidden])) header 
 #desk footer.crowded .card b{font-size:15px;text-shadow:1px 1px 2px #000}
 #desk footer button.card:enabled:hover{z-index:auto}
 
+#leaveDialog{max-width:min(90vw,390px);padding:22px}
+#leaveDialog button{min-height:44px;margin:4px}
+body:has(#desk:not([hidden])) header #leaveTable{display:inline-block;visibility:visible;background:#64293a;border-color:#ffae83;color:#fff0d6;min-height:36px}
+
 #linkState{margin:8px auto;padding:8px 14px;width:fit-content;max-width:96%;color:#ffecbd;background:#442235;border:1px solid #d98262;border-radius:16px;font-size:14px}
 #linkState button{padding:7px 12px;font-size:13px}
 </style>
@@ -735,8 +739,12 @@ body:has(#hall:not([hidden])) header #room,body:has(#hall:not([hidden])) header 
 <p><b>Android và máy tính</b> · Mở menu trình duyệt, chọn Cài ứng dụng hoặc Thêm vào màn hình chính nếu có.</p>
 <p id=offlineInfo></p><button class=gold onclick="$('#installHelp').close()">Đóng</button></dialog>
 <div class=sky aria-hidden=true><div id=lights></div></div>
-<header><button id=identity onclick="openPlayer()" title="Hồ sơ và thống kê">Hồ sơ</button><strong><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij4KPGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiZyI+PHN0b3Agc3RvcC1jb2xvcj0iIzI3NDE2OCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA2MTYzMCIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJyZWQiIGN5PSIuMzgiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmFjNTMiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZWY0NDQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTkwZTM4Ii8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiBmaWxsPSJ1cmwoI2JnKSIgcng9IjQ4Ii8+CjxnIHN0cm9rZT0iI2ZmZDY4YSIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIj4KPHBhdGggZD0iTTEyOCAwVjQ4TTEyOCAxODlWMjI1TTExOCAyMDdMMTE0IDIzNk0xMzggMjA3TDE0MiAyMzYiLz4KPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjExNyIgcng9IjkyIiByeT0iNzQiIGZpbGw9InVybCgjcmVkKSIvPgo8ZWxsaXBzZSBjeD0iMTI4IiBjeT0iMTE3IiByeD0iNjQiIHJ5PSI3NCIgb3BhY2l0eT0iLjciIHN0cm9rZS13aWR0aD0iMyIvPgo8ZWxsaXBzZSBjeD0iMTI4IiBjeT0iMTE3IiByeD0iMzMiIHJ5PSI3NCIgb3BhY2l0eT0iLjUiIHN0cm9rZS13aWR0aD0iMiIvPgo8cGF0aCBkPSJNMTAwIDQySDE1Nk0xMDAgMTkySDE1NiIgc3Ryb2tlLXdpZHRoPSIxMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgo8cGF0aCBmaWxsPSIjZmZmNmM2IiBkPSJNMTI4IDU4UTEzNiAxMDggMTgzIDExN1ExMzYgMTI2IDEyOCAxNzZRMTIwIDEyNiA3MyAxMTdRMTIwIDEwOCAxMjggNThNNTggMjRRNjAgMzkgNzMgNDFRNjAgNDQgNTggNThRNTYgNDQgNDMgNDFRNTYgMzkgNTggMjRNMjA3IDE4NlEyMDkgMjAxIDIyMiAyMDNRMjA5IDIwNiAyMDcgMjIwUTIwNSAyMDYgMTkyIDIwM1EyMDUgMjAxIDIwNyAxODYiLz4KPC9zdmc+Cg==" alt="" width=32> Sắc Đèn</strong><div id=room hidden></div><span id=ping hidden></span><div><button hidden id=saveRound onclick="saveRoundNow()">Lưu ván</button> <button hidden id=saveSeat onclick="saveKey()">Mã ghế</button> <button hidden id=chatToggle onclick="chatPanel()">Chat</button> <button hidden id=fullscreen onclick="toggleScreen()">⛶ Toàn màn hình</button> <button id=optionsBtn onclick="$('#preferences').showModal()" aria-haspopup="dialog">⚙ Cài đặt</button> <button onclick="$('#rules').showModal();$('#rules').scrollTop=0">Luật chơi</button> <button onclick="homePage()">Trang chủ</button></div></header>
+<header><button id=identity onclick="openPlayer()" title="Hồ sơ và thống kê">Hồ sơ</button><strong><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij4KPGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiZyI+PHN0b3Agc3RvcC1jb2xvcj0iIzI3NDE2OCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA2MTYzMCIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJyZWQiIGN5PSIuMzgiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmFjNTMiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZWY0NDQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTkwZTM4Ii8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiBmaWxsPSJ1cmwoI2JnKSIgcng9IjQ4Ii8+CjxnIHN0cm9rZT0iI2ZmZDY4YSIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIj4KPHBhdGggZD0iTTEyOCAwVjQ4TTEyOCAxODlWMjI1TTExOCAyMDdMMTE0IDIzNk0xMzggMjA3TDE0MiAyMzYiLz4KPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjExNyIgcng9IjkyIiByeT0iNzQiIGZpbGw9InVybCgjcmVkKSIvPgo8ZWxsaXBzZSBjeD0iMTI4IiBjeT0iMTE3IiByeD0iNjQiIHJ5PSI3NCIgb3BhY2l0eT0iLjciIHN0cm9rZS13aWR0aD0iMyIvPgo8ZWxsaXBzZSBjeD0iMTI4IiBjeT0iMTE3IiByeD0iMzMiIHJ5PSI3NCIgb3BhY2l0eT0iLjUiIHN0cm9rZS13aWR0aD0iMiIvPgo8cGF0aCBkPSJNMTAwIDQySDE1Nk0xMDAgMTkySDE1NiIgc3Ryb2tlLXdpZHRoPSIxMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgo8cGF0aCBmaWxsPSIjZmZmNmM2IiBkPSJNMTI4IDU4UTEzNiAxMDggMTgzIDExN1ExMzYgMTI2IDEyOCAxNzZRMTIwIDEyNiA3MyAxMTdRMTIwIDEwOCAxMjggNThNNTggMjRRNjAgMzkgNzMgNDFRNjAgNDQgNTggNThRNTYgNDQgNDMgNDFRNTYgMzkgNTggMjRNMjA3IDE4NlEyMDkgMjAxIDIyMiAyMDNRMjA5IDIwNiAyMDcgMjIwUTIwNSAyMDYgMTkyIDIwM1EyMDUgMjAxIDIwNyAxODYiLz4KPC9zdmc+Cg==" alt="" width=32> Sắc Đèn</strong><div id=room hidden></div><span id=ping hidden></span><div><button hidden id=saveRound onclick="saveRoundNow()">Lưu ván</button> <button hidden id=saveSeat onclick="saveKey()">Mã ghế</button> <button hidden id=chatToggle onclick="chatPanel()">Chat</button> <button hidden id=fullscreen onclick="toggleScreen()">⛶ Toàn màn hình</button> <button id=optionsBtn onclick="$('#preferences').showModal()" aria-haspopup="dialog">⚙ Cài đặt</button> <button onclick="$('#rules').showModal();$('#rules').scrollTop=0">Luật chơi</button> <button id=leaveTable onclick="homePage()">Trang chủ</button></div></header>
 <aside id=chatPane hidden><button onclick="chatPanel()">Đóng</button><b> Trò chuyện</b><div id=chatLog aria-live=polite></div><form onsubmit="event.preventDefault();submitChat()"><input id=chatInput maxlength=160 placeholder="Nhắn cho cả phòng" required><button class=gold>Gửi</button></form></aside><main><div id=linkState role=status hidden><span id=linkText></span> <button onclick="retryNow()">Kết nối lại</button></div><div id=status role=status></div>
+<dialog id=leaveDialog aria-labelledby=exitTitle>
+<h2 id=exitTitle>Rời phòng?</h2><p id=exitNote></p>
+<form method=dialog><button value=cancel>Ở lại</button> <button class=gold id=confirmExit type=button onclick="exitNow()">Rời phòng</button></form>
+</dialog>
 <div id=home>
 <small>HỘI AN <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij4KPGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiZyI+PHN0b3Agc3RvcC1jb2xvcj0iIzI3NDE2OCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA2MTYzMCIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJyZWQiIGN5PSIuMzgiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmFjNTMiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZWY0NDQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTkwZTM4Ii8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiBmaWxsPSJ1cmwoI2JnKSIgcng9IjQ4Ii8+CjxnIHN0cm9rZT0iI2ZmZDY4YSIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIj4KPHBhdGggZD0iTTEyOCAwVjQ4TTEyOCAxODlWMjI1TTExOCAyMDdMMTE0IDIzNk0xMzggMjA3TDE0MiAyMzYiLz4KPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjExNyIgcng9IjkyIiByeT0iNzQiIGZpbGw9InVybCgjcmVkKSIvPgo8ZWxsaXBzZSBjeD0iMTI4IiBjeT0iMTE3IiByeD0iNjQiIHJ5PSI3NCIgb3BhY2l0eT0iLjciIHN0cm9rZS13aWR0aD0iMyIvPgo8ZWxsaXBzZSBjeD0iMTI4IiBjeT0iMTE3IiByeD0iMzMiIHJ5PSI3NCIgb3BhY2l0eT0iLjUiIHN0cm9rZS13aWR0aD0iMiIvPgo8cGF0aCBkPSJNMTAwIDQySDE1Nk0xMDAgMTkySDE1NiIgc3Ryb2tlLXdpZHRoPSIxMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgo8cGF0aCBmaWxsPSIjZmZmNmM2IiBkPSJNMTI4IDU4UTEzNiAxMDggMTgzIDExN1ExMzYgMTI2IDEyOCAxNzZRMTIwIDEyNiA3MyAxMTdRMTIwIDEwOCAxMjggNThNNTggMjRRNjAgMzkgNzMgNDFRNjAgNDQgNTggNThRNTYgNDQgNDMgNDFRNTYgMzkgNTggMjRNMjA3IDE4NlEyMDkgMjAxIDIyMiAyMDNRMjA5IDIwNiAyMDcgMjIwUTIwNSAyMDYgMTkyIDIwM1EyMDUgMjAxIDIwNyAxODYiLz4KPC9zdmc+Cg==" width=38 alt=""> ĐÊM HỘI HOA ĐĂNG</small>
 <div id=showcase aria-hidden=true></div>
@@ -3082,6 +3090,8 @@ function preferences(prefix){
  return {rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
 }
 function goHome(){
+ $('#leaveDialog').close()
+ $('#leaveTable').textContent='Trang chủ'
  if(typeof lanternHome==="function")lanternHome()
  clearFlight()
  applyPlayer()
@@ -3099,15 +3109,19 @@ function goHome(){
  $('#chatToggle').textContent='Chat'
  $('#status').textContent=''
 }
+function exitNow(){
+ $('#leaveDialog').close()
+ if(session)requestGame('leave')
+ else goHome()
+}
 function homePage(){
- if(session&&!state){
-  const msg=session.me===hostIndex&&roster?.bots.some((bot,i)=>!bot&&i!==hostIndex)?'Rời phòng và chuyển quyền chủ phòng cho người chơi khác?':'Rời phòng và trở về trang chủ?'
-  if(confirm(msg))requestGame('leave')
-  return
- }
- if(state&&!state.done&&!confirm(session?'Rời ván đang chơi? Bạn sẽ mất quyền trở lại ghế này.':'Rời ván? Chỉ tiến độ đã bấm Lưu ván được giữ lại.'))return
- if(session)return requestGame("leave")
- goHome()
+ if(!session&&(!state||state.done))return goHome()
+ const online=!!session
+ $('#exitTitle').textContent=$('#confirmExit').textContent=online?'Rời phòng':'Rời ván'
+ $('#exitNote').textContent=!online?'Chỉ tiến độ đã lưu được giữ lại.':
+  state&&!state.done&&session.me>=0?'Máy sẽ thay bạn. Bạn sẽ không thể trở lại ghế này.':
+  session.me===hostIndex&&roster?.bots.some((b,i)=>!b&&i!==hostIndex)?'Quyền chủ phòng sẽ chuyển sang người khác.':'Trở về trang chủ Sắc Đèn?'
+ $('#leaveDialog').showModal()
 }
 function start(carry=false){
  $('#home').hidden=true
@@ -3324,6 +3338,7 @@ function roomLabel(d){
  room.textContent='● '+d.title+' · '+d.code+' · '+who.length+'/'+d.limit+(d.me<0?' · Khán giả':d.me===hostIndex?' · Chủ phòng':'')+(d.audience?' · '+d.audience+' xem':'')
 }
 function applyPacket(d){
+ $('#leaveTable').textContent='Rời phòng'
  pending=false
  offset=d.now-Date.now()
  if(d.me>=0&&d.chat){chatLines=d.chat;updateChat(chatLines)}

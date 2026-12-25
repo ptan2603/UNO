@@ -87,10 +87,9 @@ applyPacket({...demo,rev:5,audience:1})
 assert($('#hallLabel').textContent.includes('1 ĐANG XEM'))
 let left=false
 requestGame=op=>{left=op==='leave'}
-globalThis.confirm=()=>false
-homePage();assert(!left)
-globalThis.confirm=()=>true
-homePage();assert(left)
+homePage();assert($('#leaveDialog').open&&!left)
+$('#leaveDialog').close();assert(!left)
+homePage();exitNow();assert(left&&!$('#leaveDialog').open)
 `,ctx)
 vm.runInNewContext(`
 const testMotions=[]

@@ -14,7 +14,15 @@ function connect(first){
   const cmd=JSON.parse(text)
   if(cmd.op==='ping')return
   if(closed)return
-  if(cmd.op==='leave')queue.length=0
+  if(cmd.op==='leave'){
+   // Release the seat independently of an outstanding sync or a reconnect.
+   const body=JSON.stringify({...session,op:'leave',portalTicket:portalUser?.ticket})
+   fetch(gtkMount+'/game',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true})
+    .then(res=>res.json()).then(data=>{if(!data.left)throw Error()})
+    .catch(()=>{if(!session&&!state)showError('Đã thoát trên thiết bị. Chưa xác nhận được việc trả ghế.')})
+   goHome()
+   return
+  }
   else if(attempt||queue.length>=5){
    if(cmd.op==='move')pending=false
    showError('Đợi kết nối ổn định rồi thử lại.');return

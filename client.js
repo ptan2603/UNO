@@ -25,6 +25,8 @@ function preferences(prefix){
  return {rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
 }
 function goHome(){
+ $('#leaveDialog').close()
+ $('#leaveTable').textContent='Trang chủ'
  if(typeof lanternHome==="function")lanternHome()
  clearFlight()
  applyPlayer()
@@ -42,15 +44,19 @@ function goHome(){
  $('#chatToggle').textContent='Chat'
  $('#status').textContent=''
 }
+function exitNow(){
+ $('#leaveDialog').close()
+ if(session)requestGame('leave')
+ else goHome()
+}
 function homePage(){
- if(session&&!state){
-  const msg=session.me===hostIndex&&roster?.bots.some((bot,i)=>!bot&&i!==hostIndex)?'Rời phòng và chuyển quyền chủ phòng cho người chơi khác?':'Rời phòng và trở về trang chủ?'
-  if(confirm(msg))requestGame('leave')
-  return
- }
- if(state&&!state.done&&!confirm(session?'Rời ván đang chơi? Bạn sẽ mất quyền trở lại ghế này.':'Rời ván? Chỉ tiến độ đã bấm Lưu ván được giữ lại.'))return
- if(session)return requestGame("leave")
- goHome()
+ if(!session&&(!state||state.done))return goHome()
+ const online=!!session
+ $('#exitTitle').textContent=$('#confirmExit').textContent=online?'Rời phòng':'Rời ván'
+ $('#exitNote').textContent=!online?'Chỉ tiến độ đã lưu được giữ lại.':
+  state&&!state.done&&session.me>=0?'Máy sẽ thay bạn. Bạn sẽ không thể trở lại ghế này.':
+  session.me===hostIndex&&roster?.bots.some((b,i)=>!b&&i!==hostIndex)?'Quyền chủ phòng sẽ chuyển sang người khác.':'Trở về trang chủ Sắc Đèn?'
+ $('#leaveDialog').showModal()
 }
 function start(carry=false){
  $('#home').hidden=true
@@ -267,6 +273,7 @@ function roomLabel(d){
  room.textContent='● '+d.title+' · '+d.code+' · '+who.length+'/'+d.limit+(d.me<0?' · Khán giả':d.me===hostIndex?' · Chủ phòng':'')+(d.audience?' · '+d.audience+' xem':'')
 }
 function applyPacket(d){
+ $('#leaveTable').textContent='Rời phòng'
  pending=false
  offset=d.now-Date.now()
  if(d.me>=0&&d.chat){chatLines=d.chat;updateChat(chatLines)}
