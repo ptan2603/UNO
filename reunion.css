@@ -1,0 +1,48 @@
+#missions p{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #ffd47a38;padding:6px 0;margin:4px 0;text-align:left}
+#missions button,#queueInfo button{color:#ffdd95;min-width:94px}
+#queueInfo{padding:12px;color:#ffda87}
+.roseBack .card.back{background:radial-gradient(#cc5064,#500d35)!important}
+.moonBack .card.back{background:radial-gradient(#28b19f,#09263b)!important;box-shadow:0 0 12px #85f1dc}
+#home .menu{gap:7px}
+#home .menu button{padding-block:11px}
+dialog{max-height:92dvh;overflow:auto}
+#desk:has(#scoreBox[hidden]) #info,#desk:has(#scoreBox[hidden]) #handTips{display:none}
+#desk:has(#scoreBox[hidden]) #lastCard{position:absolute;z-index:4;top:12%;right:3%;pointer-events:none}
+#desk #actions,#desk #actions:empty{display:flex;align-items:center;justify-content:center;height:46px;margin:0;gap:4px}
+#desk #actions button,#desk #actions button[onclick]{padding:7px 10px;font-size:14px;min-height:36px}
+#desk #actions .gold:after{content:none}
+#desk #message{height:64px;padding:2px;margin:0;overflow:auto}
+#desk #message h2,#desk #log{margin:2px auto;line-height:1.25}
+#desk #tools{margin:2px auto}
+#desk #tools button{padding:6px 9px}
+#desk footer button.card:active{scale:1.1;z-index:6}
+#desk footer{padding-bottom:max(9px,env(safe-area-inset-bottom))}
+#desk #arena,#desk #arena.wide{height:clamp(230px,100dvh - 379px,570px);min-height:0}
+#desk #reactions{margin:0 auto}
+#desk #reactions button{padding:3px 7px}
+@media(max-width:720px),(max-height:720px){
+ #desk #arena,#desk #arena.wide{height:clamp(218px,100dvh - 345px,500px)}
+ #desk #message h2{font-size:15px}
+ #desk #log{font-size:12px}
+ #desk #tools button{padding:6px}
+ #desk #message{height:55px}
+ #desk #actions{height:40px}
+ #desk #arena section{min-height:0}
+ #desk #arena .portrait{width:30px}
+ #desk #arena .tag{font-size:10px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #desk #arena,#desk #arena.wide{height:calc(100dvh - 90px)}
+ #desk #message{height:54px}
+ #desk #actions,#desk #actions:empty{height:38px}
+}
+/* Reserve header space even when ping, host label or help text wraps. */
+@media(min-height:511px){
+ #desk #arena,#desk #arena.wide{height:clamp(210px,100dvh - var(--headH,60px) - 335px - env(safe-area-inset-bottom),570px)}
+ #desk #actions,#desk #actions:empty{height:44px;min-height:44px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ body:has(#desk:not([hidden])) header #ping,body:has(#desk:not([hidden])) header #room{display:none}
+ #desk #arena,#desk #arena.wide{height:calc(100dvh - var(--headH,60px) - 18px)}
+}
+body:has(#desk:not([hidden])) header button{min-height:36px;min-width:32px}

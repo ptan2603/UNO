@@ -43,3 +43,24 @@ for(let i=0;i<700&&!d.state.done;i++){
 assert(d.state.done)
 assert.deepEqual((await send(0,'resume')).packet.state.scores,d.state.scores)
 console.log('Cloud OK: private room, 8 seats, spectator, chat, concurrent moves, finish, resume')
+
+// Concurrent queue entries must agree on a single table and keep hands private.
+const search=name=>call({op:'create',quick:true,name})
+const matches=await Promise.all(['A','B','C','D'].map(search))
+const table=matches[0].packet.code
+assert(matches.every(x=>x.packet?.code===table))
+assert.equal(new Set(matches.map(x=>x.packet.key)).size,4)
+const syncSeat=async(packet,op='sync')=>call({op,rev:op==="fill"?packet.rev:undefined,code:packet.code,key:packet.key})
+for(const {packet} of matches){
+ const snap=(await syncSeat(packet)).packet
+ assert.equal(snap.state.hand.length,7)
+ assert(!snap.state.hands)
+}
+const alone=(await search('E')).packet
+assert.notEqual(alone.code,table)
+assert((await syncSeat(alone,'fill')).error)
+assert((await call({op:'join',code:alone.code,name:'F'})).error)
+db.prepare("UPDATE rooms SET data=json_set(data,'$.queued',?) WHERE code=?").run(Date.now()-16000,alone.code)
+assert.deepEqual((await syncSeat(alone,'fill')).packet.bots,[false,true])
+assert((await syncSeat(alone,'leave')).left)
+console.log('Quick match, isolation, opt-in bot, exit OK')

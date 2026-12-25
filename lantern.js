@@ -160,21 +160,12 @@ if(typeof window!=="undefined"&&document.addEventListener){
   save.hidden=!!session||s.done
   $('#handTips').hidden=s.done||s.me<0
   desk.classList.toggle('myTurn',!s.done&&s.me===s.turn)
-  const flash=$('#skillFlash')
   const key=JSON.stringify([s.matchId,s.turn,s.done,s.msg,s.left,s.recent,s.counts,s.drawn])
   if(s.done)results(s)
   if(key===last)return
   last=key
   const skill=s.lastAction?.kind==='play'&&skills[s.topCard.n]
   const debt=s.debt?'Đỡ '+s.debt+' lá':''
-  flash.hidden=s.done||!skill&&!debt
-  flash.textContent=[skill,debt].filter(Boolean).join(' · ')
-  flash.style.background=colors[s.color]
-  clearTimeout(flashTimer)
-  if(!flash.hidden){
-   if(allowMotion())flash.animate([{transform:'scale(.8)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:220})
-   if(!debt)flashTimer=setTimeout(()=>flash.hidden=true,1250)
-  }
   const mine=s.turn===s.me
   const prompt=mine&&$('#actions button[onclick="toggleCall()"]')&&!announced
   const line=s.done?(mine?'Bạn thắng ván này':who[s.turn]+' thắng ván này'):
@@ -233,7 +224,7 @@ if(typeof ResizeObserver!=='undefined'){
  function sizeHand(){
   const n=row.childElementCount
   if(!n||!row.clientWidth)return
-  const width=Math.min(84,Math.max(56,Math.floor(innerHeight*.098)))
+  const width=Math.min(84,Math.max(48,Math.floor(innerHeight*.094)))
   const step=Math.max(36,Math.floor((row.clientWidth-18-width)/Math.max(1,n-1)))
   Array.from(row.children).forEach((card,i)=>{
    const t=n<2||step<width-8?0:(2*i/(n-1)-1)

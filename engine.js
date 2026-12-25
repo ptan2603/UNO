@@ -19,7 +19,7 @@ function shuffle(a){
 }
 const skills={'☾':'Đảo chiều','✦':'Sao băng','⊘':'Cấm lượt','+2':'Bão bài','◈':'Đổi màu','⬡':'Khiên','↩':'Phản đòn','⇄':'Hoán đổi'}
 function settings(o={}){
- return {multi:o?.multi===true,rank:o?.rank===true,rounds:[1,3,5].includes(o?.rounds)?o.rounds:1,level:['easy','hard'].includes(o?.level)?o.level:'normal',seconds:[0,15,30].includes(o?.seconds)?o.seconds:15,stack:o?.stack!==false,call:o?.call!==false,instant:o?.instant!==false}
+ return {duel:o?.duel===true,multi:o?.multi===true,rank:o?.rank===true,rounds:[1,3,5].includes(o?.rounds)?o.rounds:1,level:['easy','hard'].includes(o?.level)?o.level:'normal',seconds:[0,15,30].includes(o?.seconds)?o.seconds:15,stack:o?.stack!==false,call:o?.call!==false,instant:o?.instant!==false}
 }
 function resetTime(g){g.deadline=g.rules.seconds?Date.now()+1000*g.rules.seconds:0}
 function deal(players,opts,last){
@@ -47,6 +47,9 @@ function drawCards(g,h,n){
  return k
 }
 // -1 draws or accepts a storm, -2 passes after a playable draw.
+function rememberPlay(g){
+ g.trail=[g.msg,...(g.trail||[])].slice(0,3)
+}
 function play(g,players,p,i,o={}){
  if(!o||g.done||g.turn!==p||!Number.isInteger(i))return false
  const h=g.hands[p],size=players.length
@@ -65,7 +68,7 @@ function play(g,players,p,i,o={}){
   g.msg=players[p]+' bốc '+n+' lá.'
   g.debt=0
   if(!debt&&n&&g.rules.instant&&legal(g,h.at(-1),h.length-1)){
-   g.drawn=h.length-1
+   g.drawn=h.length-1;rememberPlay(g)
    return true
   }
  }else{
@@ -87,7 +90,13 @@ function play(g,players,p,i,o={}){
   g.color=a.n==='◈'?o.color:a.c
   g.msg=players[p]+' đánh '+(group.length?played.length+' lá số ':'')+(skills[a.n]||a.n)+' '+['♥','♣','♠','♦'][a.c]+'.'
   if(a.n==='☾'||a.n==='↩'&&g.debt)g.dir*=-1
-  if(a.n==='⊘')steps=2
+  const duel=size===2&&g.rules.duel
+  if(a.n==='⊘'&&(!duel||!g.bonus))steps=2
+  if(a.n==='↩'&&g.debt){
+   g.counters??=players.map(()=>0)
+   g.counters[p]++
+   g.msg=players[p]+' phản +'+g.debt+'.'
+  }
   if(a.n==='+2')g.debt+=2
   if(a.n==='⬡')g.debt=0
   if(swap){
@@ -95,7 +104,9 @@ function play(g,players,p,i,o={}){
    g.hands[o.target]=h
    g.msg=players[p]+' đổi bài với '+players[o.target]+'.'
   }
-  extra=!g.bonus&&a.n==='✦'
+  extra=!g.bonus&&(a.n==='✦'||duel&&a.n==='☾')
+  if(duel&&steps===2){steps=1;extra=true}
+  if(extra)g.msg+=' Đánh tiếp.'
   if(g.rules.call&&g.hands[p].length===1){
    if(o.call===true)g.msg+=' Đã báo một lá!'
    else g.msg+=' Quên báo, bốc phạt '+drawCards(g,g.hands[p],2)+' lá.'
@@ -123,6 +134,7 @@ function play(g,players,p,i,o={}){
   g.turn=g.finish[0]
  }
  else resetTime(g)
+ rememberPlay(g)
  return true
 }
 function view(g,p){
@@ -140,15 +152,19 @@ function strategy(s,bot){
   if(!legal(s,a,k))return
   let v=freq[a.c]+Math.random()
   if(['⊘','+2'].includes(a.n))v+=counts[next]<=2?10:2
-  if(a.n==='✦'&&!s.bonus)v+=4
+  if((a.n==='✦'||a.n==='☾'&&s.rules.duel&&counts.length===2)&&!s.bonus)v+=4
   if(a.n==='◈')v-=2
   if(a.n==='⇄'&&hand.length>1)v+=3*(hand.length-1-counts[target])
   if(s.debt&&a.n==='↩')v+=6
   if(bot){
    const number=typeof a.n==='number'
    if(bot==='Mai'&&number)v+=3
-   if(bot==='An'&&!number&&!s.debt&&counts[next]>2&&hand.length>3)v-=5
-   if(bot==='Bảo'&&['⊘','+2'].includes(a.n))v+=5
+   if(bot==='An'&&['⊘','+2'].includes(a.n))v+=5
+   if(bot==='Bảo'&&!s.debt&&['⬡','↩'].includes(a.n))v-=6
+   if(bot==='Linh'&&s.recent){
+    const seen=s.recent.filter(c=>c.p===next).slice(0,3)
+    v-=seen.filter(c=>c.c===a.c).length*2
+   }
    if(bot==='Lan'&&!s.debt&&['⬡','↩'].includes(a.n))v-=5
    if(bot==='Hà')v+=freq[a.c]*2
    if(bot==='Khoa'&&a.n==='✦'&&!s.bonus)v+=5

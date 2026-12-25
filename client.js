@@ -22,7 +22,7 @@ function chosenBotOption(name){
 }
 function preferences(prefix){
  const input=k=>$('#'+prefix+k)
- return {rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
+ return {duel:input("Duel").checked,rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
 }
 function goHome(){
  $('#leaveDialog').close()
@@ -99,12 +99,16 @@ function render(){
  paint('section',()=>'<label><button class="card back '+(draw?'target':'')+'" onclick="move(-1)" '+(draw?'':'disabled')+'>'+backDesign()+'</button>'+(s.debt?'Bốc phạt +'+s.debt:'Bốc bài · '+s.left)+'</label><label>'+face(s.topCard)+'Chồng đánh</label>',[s.topCard.c,s.topCard.n,draw,s.left,s.debt].join('|'))
  const hint=s.debt?'Chống đỡ hoặc bốc '+s.debt+' lá':s.drawn>=0?'Đánh lá vừa bốc hoặc giữ lại':draw?'Bốc một lá':'Bấm lá sáng để đánh'
  $('#message h2').textContent=s.done?who[s.turn]+' thắng!':(s.dir===1?'↻ ':'↺ ')+(s.bonus?'Lượt thưởng · ':'Lượt của ')+who[s.turn]+(active?' — '+hint:'…')
- $('#log').textContent=s.msg
+ $('#log').textContent=s.msg+(s.debt?' → '+who[s.turn]+' đỡ hoặc bốc '+s.debt:'')
+ if(active&&!draw&&$('#coach').checked){
+  const pick=strategy(s).i
+  if(pick>=0)$('#log').textContent+=' · Gợi ý '+(skills[s.hand[pick].n]||s.hand[pick].n)+marks[s.hand[pick].c]
+ }
  $('#again').hidden=!s.done||!!session&&session.me!==hostIndex
  const canLeaveOne=s.rules.multi&&s.drawn<0&&s.hand.length>2&&s.hand.some((a,i)=>
   typeof a.n==='number'&&can(a,i)&&s.hand.filter(b=>b.n===a.n).length>=s.hand.length-1)
- const canSwapOne=s.hand.some((a,i)=>a.n==='⇄'&&can(a,i))&&s.counts.some((n,p)=>p!==s.me&&n===1)
- const mayCall=s.hand.length===2||canLeaveOne||canSwapOne
+ const canSwapOne=s.hand.length>1&&s.hand.some((a,i)=>a.n==='⇄'&&can(a,i))&&s.counts.some((n,p)=>p!==s.me&&n===1)
+ const mayCall=s.hand.length===2&&s.hand.some((a,i)=>a.n!=="⇄"&&can(a,i))||canLeaveOne||canSwapOne
  $('#actions').innerHTML=(active&&s.rules.call&&mayCall?'<button class="'+(announced?'on':'gold')+'" onclick="toggleCall()">'+(announced?'✓ Đã báo một lá':'⚑ Báo một lá')+'</button>':'')+(active&&s.drawn>=0?'<button onclick="move(-2)">Giữ lá vừa bốc</button>':'')
  $('#tools').hidden=false
  $('#tools button:first-child').hidden=$('#tools button:nth-child(2)').hidden=s.done||s.me<0
@@ -124,6 +128,7 @@ function render(){
  }
  updateClock()
  effects(s)
+ if(typeof updateFestival==='function')updateFestival(s)
  if(typeof lanternRender==='function')lanternRender(s)
 }
 function selectCard(i){
@@ -140,7 +145,8 @@ function selectCard(i){
 }
 function move(i,o={}){
  selection.close()
- o.call=announced
+ const leavesOne=i>=0&&(state.hand[i]?.n==='⇄'&&state.hand.length>1?state.counts[o.target]===1:state.hand.length-(o.group?.length||0)===2)
+ o.call=leavesOne&&(announced||!session&&!state.rules.rank&&$('#assistCall').checked)
  if(session)return requestGame('move',i,o)
  const p=game.turn
  if(expire(game,who)||play(game,who,p,i,o))afterMove(p)

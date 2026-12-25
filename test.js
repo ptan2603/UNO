@@ -101,3 +101,17 @@ for(let n=1;n<=4;n++){
  prior=g
 }
 console.log('Groups, rankings and series reset OK')
+
+for(const duel of [false,true]){
+ const names=['Mai','An']
+ const g=deal(names,{duel})
+ g.color=0
+ g.hands[0]=[card('☾'),card('⊘'),card(1),card(2)]
+ assert(play(g,names,0,0))
+ assert.equal(g.turn,duel?0:1)
+ if(duel){
+  assert(play(g,names,0,0))
+  assert.equal(g.turn,1)
+ }
+}
+console.log('Optional duel reverse and bonus cap OK')

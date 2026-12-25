@@ -51,3 +51,11 @@ node cloud/build.mjs --gtk /workspace/zingme-gtk
 Lệnh cuối tạo `services/sac-den/worker.mjs` và ảnh, phông chữ dưới `public/sac-den/art` trong portal. Commit các tệp này cùng nhau. Chạy `node --import tsx --test tests/sac-den-docker.test.ts` ở repo portal. Bản nhúng dùng cùng engine, bộ xác thực và giao thức đồng bộ phòng với bản Worker. Không đăng ký service worker ở gốc tên miền portal. Đường dẫn mời là `/sac-den/play?room=...`.
 
 Bản cũ tiếp tục sử dụng D1 của Sites. Bàn mới dùng SQLite trong volume riêng. Mã phòng và dữ liệu trình duyệt của hai miền độc lập. Đừng xóa hoặc đổi khóa SSO của bản cũ khi vẫn cần truy cập lịch sử và ghế cũ.
+
+### Hội Ngộ 1.2
+
+Trong bản Docker, Ghép nhanh dùng SQLite và chọn bàn đang chờ với tối đa bốn ghế. Bàn tự chia khi đủ bốn người hoặc khi có từ hai người sau tám giây. Người chơi một mình có thể yêu cầu máy sau 15 giây. Các phòng mã riêng vẫn độc lập. Bản HTML ngoại tuyến và máy chủ WebSocket độc lập không mở hàng chờ Docker.
+
+Nút Rời phòng dùng hộp thoại trong game. Khi rời bàn đang chơi, máy tiếp quản ghế sau khi máy chủ xác nhận. Khi mất mạng, trò chơi vẫn xóa ghế lưu tại tab và thông báo nếu chưa xác nhận được trên máy chủ. Mở lại trang để nhận bản mới.
+
+Nhiệm vụ, xu và lưng bài lưu theo tài khoản trên trình duyệt, dùng ngày địa phương. Xóa dữ liệu trang sẽ xóa tiến độ này. Luật thưởng lượt khi Đảo chiều trong bàn hai người mặc định tắt.

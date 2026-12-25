@@ -76,7 +76,7 @@ function savePlayer(){
 }
 function soloNames(count=3){
  const name=player.name||'Bạn'
- return [name,...['Mai','An','Bảo','Lan','Hà','Khoa','Minh','Linh'].filter(n=>n!==name).slice(0,count)]
+ return [name,...['Mai','An','Bảo','Linh','Hà','Khoa','Minh','Lan'].filter(n=>n!==name).slice(0,count)]
 }
 const historyKey=profileScope+'sd.results.v1'
 let memoryBook={rows:[],totals:{},seen:[]}
@@ -103,7 +103,7 @@ function recordRound(s){
  all.run=rank===1?all.run+1:0
  if(rank===1)all.wins++
  all.best=Math.max(all.run,all.best)
- book.rows.unshift({mode,time:Date.now(),rank,points,size:who.length})
+ book.rows.unshift({counter:!!s.counters?.[s.me],friends:!!session&&roster?.bots?.filter(b=>!b).length>=2,mode,time:Date.now(),rank,points,size:who.length})
  book.rows.length=Math.min(book.rows.length,100)
  book.seen.unshift(s.matchId)
  book.seen.length=Math.min(book.seen.length,2000)

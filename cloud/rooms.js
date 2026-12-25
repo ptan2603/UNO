@@ -12,7 +12,7 @@ const online=(p,t)=>!p.bot&&t-p.time<20000
 const all=r=>[...r.seats,...r.watchers]
 function packet(r,p,now,initial){
  const me=r.seats.indexOf(p)
- return {...lobbyFields(r),now,me,code:r.code,rev:r.rev,title:r.title,limit:r.limit,host:r.seats.findIndex(x=>x.id===r.host),round:r.round,
+ return {...lobbyFields(r),queued:r.queued||0,now,me,code:r.code,rev:r.rev,title:r.title,limit:r.limit,host:r.seats.findIndex(x=>x.id===r.host),round:r.round,
   key:initial?p.key:undefined,who:people(r),ready:r.seats.map(x=>x.ready),avatars:r.seats.map(x=>x.avatar),
   away:r.seats.map(x=>!x.bot&&!online(x,now)),bots:r.seats.map(x=>x.bot),audience:r.watchers.filter(x=>online(x,now)).length,
   state:r.g?view(r.g,me):null}
@@ -28,6 +28,13 @@ function prune(r,t){
  if(status!==r.status){r.status=status;r.rev++}
 }
 function advance(r,t){
+ if(r.queued&&!r.g){
+  const live=r.seats.filter(x=>x.bot||online(x,t))
+  if(live.length!==r.seats.length){r.seats=live;r.rev++}
+  if(live.length>=2&&(live.length===4||t-r.queued>=8000||live.some(x=>x.bot))){
+   r.g=deal(people(r),settings());r.round++;r.rev++;r.next=t+1050
+  }
+ }
  if(countdown(r,t,x=>online(x,t)))r.rev++
  if(!r.g||r.g.done)return
  const p=r.seats[r.g.turn]
@@ -40,27 +47,43 @@ async function roomAPI(db,m,addr,identity){
  checkMessage(m,check)
  throttleEntry(addr,m.op,check)
  const {op,i}=m
- check(['create','join','watch','resume','sync','start','move','leave','cancelStart','lock','manage','rules','transfer','ready','remove','bot','emoji','chat'].includes(op))
+ check(['fill','create','join','watch','resume','sync','start','move','leave','cancelStart','lock','manage','rules','transfer','ready','remove','bot','emoji','chat'].includes(op))
  if(addr)check(allowRequest('all/'+addr,160,1000),'Quá nhiều yêu cầu. Vui lòng chờ.')
- const creating=op==='create',joining=op==='join'||op==='watch',watch=op==='watch'
+ const quick=op==='create'&&m.quick===true
+ const watch=op==='watch'
+ let creating=op==='create',joining=op==='join'||watch
  const opening=creating||joining||op==='resume'
  const pass=m.password??''
  check(typeof pass==='string'&&pass.length<=48)
  if(creating||joining)check(typeof m.name==='string'&&/^[-\p{L}\p{M}\d_ ]{1,16}$/u.test(m.name)&&m.name.trim(),'Nhập tên từ 1 đến 16 ký tự.')
- const code=creating?crypto.randomUUID().slice(0,6).toUpperCase():m.code
+ let code=creating?crypto.randomUUID().slice(0,6).toUpperCase():m.code
  check(typeof code==='string'&&/^[A-F0-9]{6}$/.test(code),'Cần mã phòng gồm 6 ký tự.')
  if(creating)await db.prepare('DELETE FROM rooms WHERE code IN (SELECT code FROM rooms WHERE expires <= ? ORDER BY expires LIMIT 100)').bind(Date.now()).run()
+ // A guarded INSERT prevents simultaneous searches from opening separate empty tables.
+ const pendingSQL=`SELECT code FROM rooms WHERE expires>? AND json_extract(data,'$.queued')>0
+  AND json_extract(data,'$.g') IS NULL AND json_array_length(data,'$.seats')<4
+  AND json_extract(data,'$.seats[0].time')>? ORDER BY json_extract(data,'$.queued') LIMIT 1`
  let derived,salt
  for(let retry=0;retry<6;retry++){
+  if(quick){
+   const now=Date.now()
+   const waiting=await db.prepare(pendingSQL).bind(now,now-15000).first()
+   joining=!!waiting;creating=!joining
+   code=waiting?.code||crypto.randomUUID().slice(0,6).toUpperCase()
+  }
   const row=creating?null:await db.prepare('SELECT version,data FROM rooms WHERE code=? AND expires>?').bind(code,Date.now()).first()
   const t=Date.now()
+  if(quick&&joining&&!row)continue
   if(!creating&&!row)fail('Phòng đã đóng hoặc mã chưa đúng.',!joining)
   const r=row?JSON.parse(row.data):{code,seats:[],watchers:[],rev:0,round:0,chat:[],chatId:0,emojiId:0,icons:[],salt:crypto.randomUUID(),next:0}
+  if(quick&&joining&&(!r.queued||r.g||r.seats.length>=4))continue
+  if(!quick&&r.queued&&joining)fail('Bàn ghép nhanh chỉ nhận người qua hàng chờ.')
   let p,changed=creating,remove=false,error
   if(creating){
    r.title=m.title||'Đêm Hội An'
    check(typeof r.title==='string'&&r.title.length<=32)
    r.limit=Number.isInteger(m.limit)&&m.limit>=2&&m.limit<=8?m.limit:8
+   if(quick){r.title='Hội Ngộ';r.limit=4;r.queued=t;check(!pass)}
    r.secret=pass?await hash(pass,r.salt):null
   }
   if(creating||joining){
@@ -74,8 +97,10 @@ async function roomAPI(db,m,addr,identity){
    prune(r,t)
    if(joining&&!r.seats.some(x=>!x.bot))fail('Phòng đã đóng.')
    check(watch?r.watchers.length<12:!r.g&&r.seats.length<r.limit,'Bàn đã đầy hoặc đã bắt đầu. Bạn có thể xem trận.')
+   if(quick&&identity)check(!r.seats.some(x=>x.portalId===identity.id),'Bạn đã ở hàng chờ.')
+   if(quick&&people(r).includes(m.name))m.name='Khách '+crypto.randomUUID().slice(0,6)
    check(!all(r).some(x=>x.name===m.name),'Tên đã được dùng.')
-   p={id:crypto.randomUUID(),portalId:identity?.id,name:m.name,key:crypto.randomUUID(),frame:[0,1,2,3].includes(m.frame)?m.frame:0,avatar:[0,1,2,3,4,5,6,7].includes(m.avatar)?m.avatar:0,ready:creating,time:t,bot:false,watch}
+   p={id:crypto.randomUUID(),portalId:identity?.id,name:m.name,key:crypto.randomUUID(),frame:[0,1,2,3].includes(m.frame)?m.frame:0,avatar:[0,1,2,3,4,5,6,7].includes(m.avatar)?m.avatar:0,ready:creating||quick,time:t,bot:false,watch}
    if(creating)r.host=p.id
    ;(watch?r.watchers:r.seats).push(p)
    changed=true
@@ -111,7 +136,11 @@ async function roomAPI(db,m,addr,identity){
     p.sent=t
    }else if(m.rev!==r.rev)error='Bàn vừa thay đổi. Hãy chọn lại.'
    else{
-    if(!r.g&&await editTable(r,p,m,host,x=>online(x,t),check,async password=>{
+    if(r.queued&&!r.g){
+     check(op==='fill'&&host&&r.seats.length===1&&t-r.queued>=15000,'Đang tìm đối thủ.')
+     r.seats.push({id:crypto.randomUUID(),name:p.name==='Mai'?'An':'Mai',avatar:2,ready:true,bot:true})
+     advance(r,t)
+    }else if(!r.g&&await editTable(r,p,m,host,x=>online(x,t),check,async password=>{
      const salt=crypto.randomUUID()
      return {salt,secret:await hash(password,salt)}
     },()=>true,true)){
@@ -133,11 +162,12 @@ async function roomAPI(db,m,addr,identity){
    }
   }
   if(changed||before!==r.rev){
-   const write=creating?db.prepare('INSERT OR IGNORE INTO rooms(code,version,expires,data) VALUES(?,1,?,?)').bind(code,t+ttl,JSON.stringify(r)):
+   const write=quick&&creating?db.prepare('INSERT OR IGNORE INTO rooms(code,version,expires,data) SELECT ?,1,?,? WHERE NOT EXISTS ('+pendingSQL+')').bind(code,t+ttl,JSON.stringify(r),t,t-15000):
+    creating?db.prepare('INSERT OR IGNORE INTO rooms(code,version,expires,data) VALUES(?,1,?,?)').bind(code,t+ttl,JSON.stringify(r)):
     remove?db.prepare('DELETE FROM rooms WHERE code=? AND version=?').bind(code,row.version):
     db.prepare('UPDATE rooms SET version=version+1,data=?,expires=? WHERE code=? AND version=?').bind(JSON.stringify(r),t+ttl,code,row.version)
    const result=await write.run()
-   if(!result.meta.changes){if(creating)fail('Hãy tạo phòng lại.');continue}
+   if(!result.meta.changes){if(creating&&!quick)fail('Hãy tạo phòng lại.');continue}
   }
   if(op==='leave')return {left:true}
   const audience=r.watchers.filter(x=>online(x,t)).length

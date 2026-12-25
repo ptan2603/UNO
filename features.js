@@ -62,6 +62,13 @@ function reportRows(title,html){
  $('#report').showModal()
 }
 function openLog(){
+ if(state.trail?.length){
+  reportRows('Ba lượt gần nhất','<div id="trail"></div>')
+  for(const msg of state.trail){
+   const line=document.createElement('p');line.textContent=msg;$('#trail').append(line)
+  }
+  return
+ }
  reportRows('Lá vừa đánh',state.recent.map(c=>'<div class=line>'+who[c.p]+'<b style="padding:5px 10px;color:white;border-radius:9px;background:'+colors[c.c]+'">'+marks[c.c]+' '+(skills[c.n]||c.n)+'</b></div>').join('')||'Chưa ai đánh bài.')
 }
 function rankTable(s){
