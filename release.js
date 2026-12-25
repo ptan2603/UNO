@@ -61,7 +61,7 @@ if(typeof window!=='undefined'&&window.addEventListener){
   window.addEventListener('load',hideSplash,{once:true})
   setTimeout(hideSplash,2500)
  }
- if(location.protocol!=='file:'&&window.isSecureContext){
+ if(!gtkMount&&location.protocol!=='file:'&&window.isSecureContext){
   $('#installGame').hidden=window.matchMedia('(display-mode: standalone)').matches||!!navigator.standalone
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e})
   window.addEventListener('appinstalled',()=>{$('#installGame').hidden=true;installEvent=null})

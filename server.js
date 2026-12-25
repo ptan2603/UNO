@@ -7,7 +7,7 @@ const {lobbyFields,editTable,countdown}=require('./lobby-core')
 const scrypt=require('node:util').promisify(crypto.scrypt)
 const {pack,digest}=require('./network')
 const {checkMessage,throttleEntry,maySend}=require('./guard')
-const {page:html,assets}=pack(fs.readFileSync(__dirname+'/Sac-Den-1.0.3.html','utf8'))
+const {page:html,assets}=pack(fs.readFileSync(__dirname+'/Sac-Den-1.1.0.html','utf8'))
 for(const a of Object.values(assets)){a.data=Buffer.from(a.base64,'base64');delete a.base64}
 const raw=Buffer.from(html),gz=require('node:zlib').gzipSync(raw)
 function serve(req,res,body,type,tag,cache){

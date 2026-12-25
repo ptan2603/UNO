@@ -1,0 +1,72 @@
+#journey,#handTips,#botHint,#voiceInfo{display:block;color:#ffdfab;font-size:12px;margin:6px auto;line-height:1.45}
+#podium,.tempo,#voicePanel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:10px auto}
+#podium b{color:#ffe29b;border-bottom:2px solid #c88746;padding:8px;overflow-wrap:anywhere}
+#podium b:first-child{font-size:20px}
+#voicePanel{padding:12px;background:#102944;border:1px solid #ffdfab44;border-radius:14px}
+#voicePanel input[type=range]{width:100px}
+#voiceInfo{width:100%}
+#peek,#notice,#skillFlash{pointer-events:none;background:#091934f7;color:#fff3d4;border:2px solid #ffc878;border-radius:16px;font-size:14px;box-shadow:0 5px 20px #0007;position:fixed;inset:auto 0 30%;margin:auto;max-width:min(85vw,350px);width:fit-content;z-index:101;padding:12px 18px}
+#notice{bottom:auto;top:14%}
+#skillFlash{position:absolute;bottom:17%;font-weight:bold;text-shadow:0 1px 4px #000;padding:5px 12px;font-size:13px}
+#desk.myTurn #message h2{color:#ffdd86}
+#desk.dropping .felt{outline:4px solid #ffda77}
+#desk #arena,#desk #arena.wide{height:clamp(285px,100dvh - 350px,560px)}
+#desk #tools:has(+ footer button:nth-child(6)):after{display:none}
+#desk footer,#desk footer:has(button:nth-child(6)){display:flex;justify-content:safe center;flex-wrap:nowrap;overflow-x:auto;gap:0;padding:15px 6px 10px;user-select:none;touch-action:pan-x pinch-zoom}
+#desk footer button.card{width:var(--cw,78px);flex:none;touch-action:pan-x pinch-zoom;-webkit-touch-callout:none}
+#desk footer button.card+button.card{margin-left:var(--gap,5px)}
+#desk footer button.card:is(:hover,:focus-visible){z-index:5}
+#desk footer button.card:disabled{pointer-events:auto}
+#actions button[onclick="toggleCall()"]{font-size:16px;min-height:42px;border:2px solid #ffe8ab}
+#actions .gold:after{content:' · Trước khi đánh';font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.lowMotion) #actions .gold,html:not(.lowMotion) #clock.urgent{animation:glowCall .75s alternate infinite}
+}
+@keyframes glowCall{to{box-shadow:0 0 16px #ffb044}}
+@media(max-width:720px),(max-height:720px){
+ body:has(#desk:not([hidden])) header strong{display:none}
+ body:has(#desk:not([hidden])) header{padding:4px;gap:3px;min-height:38px}
+ body:has(#desk:not([hidden])) header button{padding:7px 6px;font-size:11px;min-height:32px}
+ #desk #arena,#desk #arena.wide{height:clamp(270px,100dvh - 315px,425px)}
+ #desk #arena .mini{display:none}
+ #desk #arena .portrait{width:36px}
+ #desk #arena section .card,#desk #arena.wide section .card{width:clamp(43px,9dvh,63px)}
+ #desk #message{padding:4px 0;margin:0}
+ #desk #message h2,#desk #log{margin:3px auto}
+ #desk #tools{gap:4px;margin:3px auto}
+ #desk #tools button{padding:7px;font-size:12px}
+ #desk #actions:empty{display:none}
+ #desk #bar{margin-bottom:4px}
+ #desk #direction{margin:2px auto;font-size:13px}
+ #handTips{margin:0 auto}
+ #home{padding-top:12px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #desk:not([hidden]):has(#scoreBox[hidden]){display:grid;grid-template-columns:53% 47%;align-content:start;align-items:center}
+ #desk #arena,#desk #arena.wide{grid-row:1/9;height:calc(100dvh - 85px);min-height:245px}
+ #desk #arena .portrait{width:28px}
+ #desk #arena .tag{font-size:10px}
+ #desk #info,#desk #reactions,#handTips{display:none}
+ #desk footer{width:100%;box-sizing:border-box}
+}
+#home .homeExtras{flex-wrap:wrap;gap:6px;margin:5px auto}
+#home .homeExtras button{padding:9px 12px}
+@media(max-height:480px) and (min-width:620px){
+ #home #journey{grid-column:1;grid-row:5}
+ #home #journey+.homeExtras{grid-column:2;grid-row:5}
+}
+@media(max-width:410px){
+ body:has(#desk:not([hidden])) header #fullscreen{font-size:0}
+ body:has(#desk:not([hidden])) header #fullscreen:after{content:'⛶';font-size:16px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #desk #arena,#desk #arena.wide{width:100%;margin:0}
+ #desk #center{width:57%}
+ #desk #arena section{flex-wrap:nowrap;gap:12px}
+ #desk #bar span,#desk section label{font-size:11px;padding:2px}
+ #desk #arena .seat{width:23%}
+}
+#desk footer button.card:disabled{opacity:1;filter:saturate(.58) brightness(.69)}
+#desk footer.crowded .card em,#desk footer.crowded .card i{display:none}
+#desk footer.crowded .card b{font-size:15px;text-shadow:1px 1px 2px #000}
+#desk footer button.card:enabled:hover{z-index:auto}

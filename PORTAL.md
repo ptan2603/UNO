@@ -37,3 +37,17 @@ Node giữ danh sách token đã dùng trong bộ nhớ đến khi token hết h
 - Mở game trong portal khi chưa đăng nhập để chơi khách. Đăng nhập rồi mở lại để kiểm tra tên từ portal và sự kiện `READY`. Tạo phòng, ngắt mạng rồi kết nối lại bằng cùng danh tính. Tên hiển thị không chứng minh danh tính vì khách cũng được đặt tên.
 - Token sai, hết hạn hoặc đã dùng trả HTTP 401. Game xóa token khỏi thanh địa chỉ sau khi mở và giữ vé phiên trong bộ nhớ trang. Tải lại URL đã xóa token sẽ mở chế độ khách. Mở lại từ portal để nhận phiên mới.
 - Đăng xuất portal chưa thu hồi phiên game đã cấp. Đóng trang game khi dùng thiết bị chung. Tích hợp này chỉ xử lý khởi chạy và báo sẵn sàng, chưa đồng bộ điểm hay thành tích.
+
+### Bản nhúng Docker của ZingMe GTK
+
+Dùng Node 24 tại thư mục gốc UNO. Trỏ đối số cuối tới thư mục gốc của bản checkout zingme-gtk.
+
+```sh
+npm ci
+npm test
+node cloud/build.mjs --gtk /workspace/zingme-gtk
+```
+
+Lệnh cuối tạo `services/sac-den/worker.mjs` và ảnh, phông chữ dưới `public/sac-den/art` trong portal. Commit các tệp này cùng nhau. Chạy `node --import tsx --test tests/sac-den-docker.test.ts` ở repo portal. Bản nhúng dùng cùng engine, bộ xác thực và giao thức đồng bộ phòng với bản Worker. Không đăng ký service worker ở gốc tên miền portal. Đường dẫn mời là `/sac-den/play?room=...`.
+
+Bản cũ tiếp tục sử dụng D1 của Sites. Bàn mới dùng SQLite trong volume riêng. Mã phòng và dữ liệu trình duyệt của hai miền độc lập. Đừng xóa hoặc đổi khóa SSO của bản cũ khi vẫn cần truy cập lịch sử và ghế cũ.

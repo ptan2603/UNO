@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
-const {assets,page}=require('./network').pack(fs.readFileSync('Sac-Den-1.0.3.html','utf8'))
+const {assets,page}=require('./network').pack(fs.readFileSync('Sac-Den-1.1.0.html','utf8'))
 const handlers={},origin='https://example.org',stored=new Map()
 const self={location:{origin},addEventListener(k,f){handlers[k]=f}}
 const caches={
