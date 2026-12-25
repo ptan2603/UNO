@@ -62,7 +62,7 @@ function connect(first){
    }else if(data.chat)updateChat(data.chat)
    chatId=data.chatId;emojiId=data.emojiId
    if(data.audience!==lastAudience&&roster){lastAudience=roster.audience=data.audience;roomLabel(roster)}
-   for(const icon of data.icons||[])bubble(icon.seat,icon.i)
+   for(const icon of data.icons||[])bubble(icon.seat,icon.i,icon.target)
    if(data.notice)showError(data.notice)
   }catch{
    if(closed||socket!==channel)return
@@ -74,7 +74,7 @@ function connect(first){
   }finally{
    if(cmd.op==='move')pending=false
    busy=false
-   if(!closed)timerId=setTimeout(cycle,queue.length&&!attempt?0:attempt?Math.min(6000,700*2**Math.min(4,attempt-1))+Math.random()*250:document.hidden?4000:roster?.starts?300:state&&!state.done?900:1600)
+   if(!closed)timerId=setTimeout(cycle,queue.length&&!attempt?0:attempt?Math.min(6000,700*2**Math.min(4,attempt-1))+Math.random()*250:document.hidden?4000:roster?.starts?300:state&&!state.done?state.counts.includes(2)||state.uno&&state.uno.until>Date.now()+offset?350:900:1600)
   }
  }
  send(JSON.stringify(first))

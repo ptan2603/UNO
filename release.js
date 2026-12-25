@@ -1,4 +1,14 @@
 const descriptions={
+ '+4':'Bốc thêm 4. Có thể cộng dồn hoặc đỡ.',
+ '+6':'Bốc thêm 6. Có thể cộng dồn hoặc đỡ.',
+ '+?':'Chọn màu. Bốc đến khi gặp màu ấy, tối đa 8 lá. Khiên và Phản đòn vẫn dùng được.',
+ '×':'Chọn đối thủ còn 2 lá để khóa giây hô UNO đầu tiên ở lượt kế. Đánh Khiên hợp lệ để giải. Khi tắt bắt UNO, lá này cấm lượt.',
+ '◎':'Chọn đối thủ bốc ngay 2 lá.',
+ '⟳':'Chuyển các tay bài còn chơi theo chiều hiện tại.',
+ '✹':'Mỗi đối thủ còn chơi bốc 1 lá.',
+ '❄':'Đối thủ được chọn không dùng kỹ năng trong lượt tiếp.',
+ '◉':'Phản đòn phạt về phía ngược lại.',
+ '✉':'Khi có ít nhất 3 lá, tặng lá cuối tay gốc cho người được chọn.',
  '☾':'Đảo hướng vòng chơi. Người vừa đi trước bạn sẽ đến lượt.',
  '✦':'Đánh được ở mọi lượt thường. Màu in trên lá trở thành màu hiện tại và bạn được đi thêm lượt.',
  '⊘':'Bỏ qua lượt của người kế tiếp.',
@@ -13,7 +23,7 @@ const lessons=[
  ['Ghép màu hoặc số','Trên bàn là 7 đỏ. Chọn lá cùng màu hoặc cùng số.',7,[{c:1,n:4},{c:2,n:7},{c:0,n:5}],'Bạn có thể đánh 7 lam hoặc 5 đỏ.'],
  ['Bốc khi bí','Trên bàn là 5 đỏ. Nếu không ghép được lá nào, hãy bốc một lá.',5,[{c:1,n:3},{c:2,n:6}],'Nếu bàn cho phép, bạn có thể đánh ngay lá vừa bốc.'],
  ['Chặn Bão bài','Bạn đang bị phạt +2. Chọn lá có thể xóa phạt.', '+2',[{c:0,n:9},{c:1,n:'⬡'},{c:2,n:2}],'Khiên đỡ được cả chồng phạt dù khác màu.'],
- ['Báo một lá','Luật báo bài đang bật. Hãy báo trước, rồi đánh lá hợp lệ.',9,[{c:0,n:3},{c:3,n:5}],'Bạn còn đúng một lá và đã báo đúng lúc. Quên báo sẽ bị phạt 2 lá.']
+ ['Báo một lá','Luật báo bài đang bật. Hãy báo trước, rồi đánh lá hợp lệ.',9,[{c:0,n:3},{c:3,n:5}],'Bạn còn đúng một lá và đã báo đúng lúc. Quên báo có thể bị bắt và phạt 2 lá.']
 ]
 let stepIndex=0,calledOnce=false,lessonDone=false
 function learn(i=0){

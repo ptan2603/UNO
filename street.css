@@ -1,0 +1,66 @@
+/* Phố Đèn · chợ, bàn chơi và lớp giao tiếp */
+#streetShop,#party{width:min(94vw,520px);padding:20px 16px;color:#fff2cd}
+#streetShop h1,#party h2{margin:4px auto 12px;color:#ffdc94;font-family:Lora,Georgia,serif}
+#wares strong{display:block;font-size:13px;letter-spacing:.04em;margin:12px auto 5px;color:#ffe6b6}
+#wares>div{padding:0 0 9px;border-bottom:1px solid #fac27e33}
+#wares button:not(.card),#partyList button{padding:9px 12px;margin:3px;font-size:13px;min-height:38px}
+#partyList button{font-size:16px}
+#samples{display:flex;justify-content:center;gap:7px;padding:7px}
+#samples button.card{width:min(16vw,70px);opacity:1;filter:none}
+body[data-skin="1"] button.card:not(.back){background:radial-gradient(ellipse at 25% 25%,#ffffff44,transparent 50%),repeating-radial-gradient(circle at 50% 105%,transparent 0 6px,#fff2 7px 8px),var(--c);border:3px double #e0ffef;border-radius:15px}
+body[data-skin="1"] .card:not(.back) svg{rotate:-18deg}
+body[data-skin="1"] .card:not(.back) svg text{transform:rotate(18deg);transform-origin:center}
+body[data-skin="2"] button.card:not(.back){background:linear-gradient(125deg,#080b26 32%,var(--c),#081631 78%);border:2px solid var(--c);box-shadow:inset 0 0 12px var(--c),0 0 5px var(--c)}
+body[data-skin="2"] .card svg{filter:drop-shadow(0 0 4px white)}
+body[data-skin="3"] button.card:not(.back){background:linear-gradient(155deg,var(--c) 26%,#ffefcf 27% 72%,var(--c) 73%);border-radius:4px;border:2px solid #342431}
+body[data-skin="4"] button.card:not(.back){background:conic-gradient(from 45deg,var(--c),#20161d,var(--c),#33180a,var(--c));border:4px double #ffe397}
+body[data-halo="1"] .myBadge .portrait{outline:2px dashed #ff9ac0}
+body[data-halo="2"] .myBadge .portrait{box-shadow:0 0 15px 3px #56ffcc}
+.myBadge[data-title]:not([data-title=""]) .tag:before{content:attr(data-title) ' · ';color:#ffdc78}
+body[data-scene="1"] #arena .felt{background:radial-gradient(#754896,#191434)}
+body[data-scene="2"] #arena .felt{background:radial-gradient(#2576a8,#0a243e)}
+body[data-win="1"] #podium{background:radial-gradient(#af6c2f,#462d1a);border:2px solid #ffe095;border-radius:20px}
+#desk #reactions button{font-size:16px;min-height:32px}
+#desk #reactions button:nth-child(-n+2){border:1px solid #ffcf7959;background:#11233c;font-size:13px;margin:0 3px}
+#streetSocial{background:#09192ee8;border:1px solid #ffcf784d;border-radius:14px;text-align:left;padding:10px}
+#streetSocial:not([hidden]){display:flex;flex-direction:column;gap:6px}
+#streetSocial form{display:flex;gap:5px;align-items:center}
+#liveText{min-width:0;flex:1;font-size:16px;padding:7px;margin:0;width:auto}
+#streetSocial button{padding:8px 12px;font-size:13px}
+#feed{overflow:auto;flex:1;overflow-wrap:anywhere;font-size:14px;line-height:1.5;white-space:pre-wrap}
+#feed b{color:#ffdc9b}
+#feed:empty:before{content:'Chào cả bàn bằng một tin nhắn!';color:#b1c6d6}
+.quip{position:absolute;top:25%;left:50%;translate:-50% -95%;width:max-content;max-width:160px;background:#fff2d4;color:#371e1b;border:2px solid #f7bb61;border-radius:14px;padding:6px 10px;box-shadow:0 5px 16px #09122575;line-height:1.25;font:bold 13px system-ui;overflow-wrap:anywhere;pointer-events:none;z-index:12}
+.north .quip,.nw .quip,.ne .quip{top:70%;translate:-50% 0}
+.seat:has(.quip){z-index:10}
+.toss{position:fixed;top:-18px;left:-18px;pointer-events:none;z-index:90;font-size:35px}
+#desk .unoRace{background:#8e2138;color:#fff4cb;border:2px solid #ffc959;font-weight:bold}
+#desk #actions button{font-size:13px}
+@media(min-width:1050px){
+ body.atTable main{padding-right:286px;max-width:1500px}
+ .atTable #streetSocial{position:fixed;right:14px;top:max(12vh,100px);bottom:22px;width:265px}
+ #streetSocial:before{content:'Trò chuyện';font:18px Lora,Georgia;color:#ffda90;padding:5px 0;border-bottom:1px solid #ffcf7833}
+}
+@media(max-width:1049px){
+ #streetSocial{padding:2px 6px;width:100%;border:0;gap:2px}
+ #streetSocial:not([hidden]){gap:2px}
+ #feed{flex:0 0 32px;font-size:12px;line-height:16px;transition:opacity .4s}
+ #feed.faded:not(:hover){opacity:.67}
+ #liveText{height:32px}
+ #streetSocial button{padding:5px 10px}
+ .atTable #desk #arena,.atTable #desk #arena.wide{height:clamp(207px,100dvh - var(--headH,85px) - 390px - env(safe-area-inset-bottom),550px)}
+ .atTable #desk #message{height:53px}
+ .atTable #desk #tools{margin:0 auto}
+ .atTable #desk #reactions button{min-height:28px}
+ .atTable #desk #arena section .card{width:clamp(38px,7.4dvh,62px)}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .atTable #desk #arena,.atTable #desk #arena.wide{height:calc(100dvh - var(--headH,50px) - 18px)}
+ #streetSocial{grid-column:2}
+ #feed{flex-basis:16px}
+ #desk #actions,#desk #actions:empty{height:35px}
+}
+@media(max-width:450px){
+ #desk #actions button[onclick],#desk #actions .unoRace{font-size:12px;padding:6px}
+ .atTable #desk #message h2{font-size:14px}
+}

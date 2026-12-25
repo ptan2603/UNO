@@ -22,9 +22,10 @@ function chosenBotOption(name){
 }
 function preferences(prefix){
  const input=k=>$('#'+prefix+k)
- return {duel:input("Duel").checked,rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
+ return {mode:input('Mode').value,free:input('Free').checked,catchUno:input('CatchUno').checked,numberEnd:input('NumberEnd').checked,noWild:input('NoWild').checked,strict:input('Strict').checked,duel:input("Duel").checked,rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
 }
 function goHome(){
+ if(typeof streetClose==='function')streetClose()
  $('#leaveDialog').close()
  $('#leaveTable').textContent='Trang chủ'
  if(typeof lanternHome==="function")lanternHome()
@@ -90,17 +91,22 @@ function render(){
  const s=state
  if(!s)return
  seats(s)
- const active=!s.done&&s.me===s.turn
+ const active=!s.done&&s.me===s.turn&&!unoWaiting(s,Date.now()+offset)
  const can=(a,i)=>legal(s,a,i)
- const draw=active&&(s.debt>0||!s.hand.some(can))
+ const playable=s.hand.some(can)
+ const draw=active&&s.drawn<0&&(s.rules.free||s.debt>0||!playable)
+ const hunt=Number.isInteger(s.hunt)?'Đến '+names[s.hunt]+' · ≤8':''
  $('#arena').style?.setProperty?.('--turn-color',colors[s.color])
- $('#tone').textContent=marks[s.color]+' '+names[s.color]
+ $('#tone').textContent=names[s.color]
  $('#tone').style.background=colors[s.color]
- paint('section',()=>'<label><button class="card back '+(draw?'target':'')+'" onclick="move(-1)" '+(draw?'':'disabled')+'>'+backDesign()+'</button>'+(s.debt?'Bốc phạt +'+s.debt:'Bốc bài · '+s.left)+'</label><label>'+face(s.topCard)+'Chồng đánh</label>',[s.topCard.c,s.topCard.n,draw,s.left,s.debt].join('|'))
- const hint=s.debt?'Chống đỡ hoặc bốc '+s.debt+' lá':s.drawn>=0?'Đánh lá vừa bốc hoặc giữ lại':draw?'Bốc một lá':'Bấm lá sáng để đánh'
+ paint('section',()=>'<label><button class="card back '+(draw?'target':'')+'" onclick="move(-1)" '+(draw?'':'disabled')+'>'+backDesign()+'</button>'+(hunt|| (s.debt?'Bốc phạt +'+s.debt:'Bốc bài · '+s.left))+'</label><label>'+face(s.topCard)+'Chồng đánh</label>',[s.topCard.c,s.topCard.n,draw,s.left,s.debt,hunt].join('|'))
+ const hint=hunt?'Đỡ hoặc bốc '+hunt:s.debt?'Chống đỡ hoặc bốc '+s.debt+' lá':s.drawn>=0?'Đánh lá vừa bốc hoặc giữ lại':!playable?'Bốc một lá':draw?'Đánh hoặc bốc':'Bấm lá sáng để đánh'
  $('#message h2').textContent=s.done?who[s.turn]+' thắng!':(s.dir===1?'↻ ':'↺ ')+(s.bonus?'Lượt thưởng · ':'Lượt của ')+who[s.turn]+(active?' — '+hint:'…')
- $('#log').textContent=s.msg+(s.debt?' → '+who[s.turn]+' đỡ hoặc bốc '+s.debt:'')
- if(active&&!draw&&$('#coach').checked){
+ $('#log').textContent=s.msg+(s.debt?' → '+who[s.turn]+' đỡ hoặc bốc '+(hunt||s.debt):'')
+ if(unoWaiting(s,Date.now()+offset))$('#message h2').textContent='Chờ '+who[s.uno.p]+' hô UNO!'
+ if(s.remainingTurns<=10&&!s.done)$('#log').textContent='Còn '+s.remainingTurns+' lượt · '+$('#log').textContent
+ if(s.frozen===s.me&&active)$('#log').textContent='❄ Khóa kỹ năng · '+$('#log').textContent
+ if(active&&playable&&$('#coach').checked){
   const pick=strategy(s).i
   if(pick>=0)$('#log').textContent+=' · Gợi ý '+(skills[s.hand[pick].n]||s.hand[pick].n)+marks[s.hand[pick].c]
  }
@@ -108,8 +114,8 @@ function render(){
  const canLeaveOne=s.rules.multi&&s.drawn<0&&s.hand.length>2&&s.hand.some((a,i)=>
   typeof a.n==='number'&&can(a,i)&&s.hand.filter(b=>b.n===a.n).length>=s.hand.length-1)
  const canSwapOne=s.hand.length>1&&s.hand.some((a,i)=>a.n==='⇄'&&can(a,i))&&s.counts.some((n,p)=>p!==s.me&&n===1)
- const mayCall=s.hand.length===2&&s.hand.some((a,i)=>a.n!=="⇄"&&can(a,i))||canLeaveOne||canSwapOne
- $('#actions').innerHTML=(active&&s.rules.call&&mayCall?'<button class="'+(announced?'on':'gold')+'" onclick="toggleCall()">'+(announced?'✓ Đã báo một lá':'⚑ Báo một lá')+'</button>':'')+(active&&s.drawn>=0?'<button onclick="move(-2)">Giữ lá vừa bốc</button>':'')
+ const mayCall=s.hand.some((a,i)=>a.n==='✉'&&s.hand.length===3&&can(a,i))||s.hand.some((a,i)=>a.n==='⟳'&&can(a,i)&&s.counts.includes(1))||s.hand.length===2&&s.hand.some((a,i)=>a.n!=="⇄"&&can(a,i))||canLeaveOne||canSwapOne
+ $('#actions').innerHTML=(active&&(s.silent!==s.me||s.hand.some((a,i)=>a.n==='⬡'&&can(a,i)))&&s.rules.call&&mayCall?'<button class="'+(announced?'on':'gold')+'" onclick="toggleCall()">'+(announced?'✓ Đã báo một lá':'⚑ UNO!')+'</button>':'')+(active&&s.drawn>=0?'<button onclick="move(-2)">Giữ lá vừa bốc</button>':'')
  $('#tools').hidden=false
  $('#tools button:first-child').hidden=$('#tools button:nth-child(2)').hidden=s.done||s.me<0
  $('#tools button:first-child').className=sortMode==='color'?'on':''
@@ -120,14 +126,15 @@ function render(){
  $('#scoreBox').innerHTML=s.done?roundResult(s):''
  $('#again').textContent=s.stage<s.rules.rounds?'Ván tiếp theo':'Chơi lại'
  $('#reactions').hidden=s.me<0||s.done
- paint('footer',()=>sortedHand(s).map(({a,i})=>face(a,active&&can(a,i)?'selectCard('+i+')':'')).join(''),JSON.stringify([s.hand,sortMode,active,active&&s.color,active&&s.topCard.n,s.debt,s.drawn]))
+ paint('footer',()=>sortedHand(s).map(({a,i})=>face(a,active&&can(a,i)?'selectCard('+i+')':'')).join(''),JSON.stringify([s.hand,sortMode,active,active&&s.color,active&&s.topCard.n,s.debt,s.drawn,s.counts,s.frozen,s.lastSilence]))
  $('#info').textContent=['Ván '+s.stage+'/'+s.rules.rounds,s.rules.rank?'Xếp hạng':'Thắng nhanh',s.rules.multi?'Đánh nhóm':'Đánh đơn',s.rules.call?'Báo một lá':'Tắt báo bài',s.rules.stack?'Cộng dồn':'Không cộng dồn',s.rules.instant?'Được đánh lá vừa bốc':'Bốc xong qua lượt'].join('  ·  ')
  if(s.done){
   const result=who.map((w,i)=>w+' · '+s.counts[i]).join('　')
-  $('#log').textContent='Bài còn lại　'+result
+  $('#log').textContent=(s.sunset?'Hết lượt · ':'')+'Bài còn lại　'+result
  }
  updateClock()
  effects(s)
+ if(typeof streetRender==='function')streetRender(s)
  if(typeof updateFestival==='function')updateFestival(s)
  if(typeof lanternRender==='function')lanternRender(s)
 }
@@ -137,16 +144,16 @@ function selectCard(i){
  if(state.rules.multi&&state.drawn<0&&typeof n==='number'&&state.hand.filter(a=>a.n===n).length>1){
   bundle=[i];groupDialog();return
  }
- const color=n==='◈'
- if(!color&&(n!=='⇄'||state.hand.length===1))return move(i)
- $('#choice h1').textContent=color?'Chọn màu':'Đổi bài với ai?'
- $('#options').innerHTML=(color?names:who).map((label,k)=>!color&&(k===state.me||!state.counts[k])?'':'<button style="background:'+(color?colors[k]:'#285061')+';color:white" onclick="move('+i+',{'+(color?'color':'target')+':'+k+'})">'+label+'</button>').join('')
+ const color=['◈','+?'].includes(n)
+ if(!color&&(!pickTarget(n)||n==='×'&&(!state.rules.catchUno||!state.rules.call)||n==='⇄'&&state.hand.length===1))return move(i)
+ $('#choice h1').textContent=color?'Chọn màu':skills[n]+' · Chọn người'
+ $('#options').innerHTML=(color?names:who).map((label,k)=>!color&&(k===state.me||!state.counts[k]||n==='×'&&(state.counts[k]!==2||state.lastSilence===k))?'':'<button style="background:'+(color?colors[k]:'#285061')+';color:white" onclick="move('+i+',{'+(color?'color':'target')+':'+k+'})">'+label+'</button>').join('')
  selection.showModal()
 }
 function move(i,o={}){
  selection.close()
  const leavesOne=i>=0&&(state.hand[i]?.n==='⇄'&&state.hand.length>1?state.counts[o.target]===1:state.hand.length-(o.group?.length||0)===2)
- o.call=leavesOne&&(announced||!session&&!state.rules.rank&&$('#assistCall').checked)
+ o.call=(leavesOne||['✉','⟳'].includes(state.hand[i]?.n))&&(announced||!session&&!state.rules.rank&&$('#assistCall').checked)
  if(session)return requestGame('move',i,o)
  const p=game.turn
  if(expire(game,who)||play(game,who,p,i,o))afterMove(p)
@@ -161,7 +168,7 @@ function afterMove(p){
  queueBot()
 }
 function queueBot(){
- if(!game.done&&game.turn)timer=setTimeout(()=>{
+ if(!game.done&&!unoWaiting(game)&&game.turn)timer=setTimeout(()=>{
   const prev=game.turn
   autoMove(game,who)
   afterMove(prev)
@@ -179,6 +186,7 @@ function updateClock(){
  $('#clock').style.color=sec<=5?'#ff947e':'#ffdf9e'
 }
 setInterval(()=>{
+ if(!session&&state&&settleUno(game,who)){afterMove(game.turn);return}
  if(!state||state.done||!state.deadline)return
  if(!session&&(net.open||$('#setup').open))return
  if(!document.hidden)updateClock()
@@ -228,7 +236,7 @@ function connect(first){
  ws.onmessage=e=>{
   if(socket!==ws)return
   const d=JSON.parse(e.data)
-  if(d.event==='emoji'){bubble(d.seat,d.i);return}
+  if(d.event==='emoji'){bubble(d.seat,d.i,d.target);return}
   if(d.event==='chat'){
    chatLines.push(d.item)
    if(chatLines.length>30)chatLines.shift()
@@ -262,7 +270,7 @@ function connect(first){
 function requestGame(op,i,extra={}){
  if(['create','join','watch'].includes(op)){
   warn.textContent=''
-  connect({op,avatar,frame:player.frame,title:$('#roomTitle').value.trim(),limit:+$('#limit').value,password:$('#roomPass').value,name:$('#nickname').value.trim(),code:$('#code').value.trim().toUpperCase()})
+  connect({op,street:true,avatar,frame:player.frame,title:$('#roomTitle').value.trim(),limit:+$('#limit').value,password:$('#roomPass').value,name:$('#nickname').value.trim(),code:$('#code').value.trim().toUpperCase()})
   return
  }
  if(socket?.readyState!==1){
@@ -327,15 +335,17 @@ function applyPacket(d){
 }
 function updateChat(chat){
  $('#chatToggle').hidden=false
+ if(typeof liveChat==='function')liveChat(chat)
  const log=$('#chatLog')
  const text=chat.map(c=>c.name+' › '+c.text).join('\n')
  if(text!==log.textContent){
-  if($('#chatPane').hidden)$('#chatToggle').textContent='Chat •'
+  if($('#chatPane').hidden&&(!state||$('#streetSocial').hidden))$('#chatToggle').textContent='Chat •'
   log.textContent=text
   log.scrollTop=log.scrollHeight
  }
 }
 function chatPanel(){
+ if(session&&state&&!state.done&&typeof toggleFeed==='function')return toggleFeed()
  const pane=$('#chatPane')
  pane.hidden=!pane.hidden
  $('#chatToggle').textContent='Chat'

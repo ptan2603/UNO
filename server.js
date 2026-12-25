@@ -2,12 +2,12 @@
 const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:fs')
 const portal=require('./portal')
 const {WebSocketServer}=require('ws')
-const {deal,play,view,expire,autoMove}=require('./engine')
+const {settleUno,settings,deal,play,view,expire,autoMove}=require('./engine')
 const {lobbyFields,editTable,countdown}=require('./lobby-core')
 const scrypt=require('node:util').promisify(crypto.scrypt)
 const {pack,digest}=require('./network')
 const {checkMessage,throttleEntry,maySend}=require('./guard')
-const {page:html,assets}=pack(fs.readFileSync(__dirname+'/Sac-Den-1.2.0.html','utf8'))
+const {page:html,assets}=pack(fs.readFileSync(__dirname+'/Sac-Den-1.3.3.html','utf8'))
 for(const a of Object.values(assets)){a.data=Buffer.from(a.base64,'base64');delete a.base64}
 const raw=Buffer.from(html),gz=require('node:zlib').gzipSync(raw)
 function serve(req,res,body,type,tag,cache){
@@ -124,6 +124,7 @@ function tick(r){
  }
  if(countdown(r,now,x=>x.ws))changed=true
  if(r.g&&!r.g.done){
+  if(settleUno(r.g,names(r),now))changed=true
   const p=r.seats[r.g.turn]
   if((r.g.deadline&&now>=r.g.deadline&&expire(r.g,names(r)))||((p.bot||p.sub)&&now>=r.nextBot&&autoMove(r.g,names(r)))){
    r.nextBot=now+1050;changed=true
@@ -177,7 +178,7 @@ async function handle(ws,m){
    const secret=password?await derive(password,salt):null
    if(ws.readyState!==1)return
    ensure(!rooms.has(code)&&rooms.size<500,'Hãy thử tạo lại phòng.')
-   r={code,title,limit,salt,secret,watchers:[],seats:[],rev:0,round:0,chat:[]}
+   r={tableRules:m.street===true?settings({mode:"street"}):undefined,code,title,limit,salt,secret,watchers:[],seats:[],rev:0,round:0,chat:[]}
    rooms.set(code,r)
   }
   const watch=op==='watch'
@@ -213,8 +214,12 @@ async function handle(ws,m){
    const message={event:'chat',item:r.chat.at(-1)}
    for(const seat of r.seats)if(seat.ws)send(seat.ws,message)
   }else{
-   ensure(r.g&&Number.isInteger(i)&&i>=0&&i<6)
-   const message={event:'emoji',seat:r.seats.indexOf(p),i}
+   ensure(r.g&&Number.isInteger(i)&&i>=0&&i<34)
+   if(i>=24){
+    ensure(Number.isInteger(m.target)&&r.seats[m.target]&&r.seats[m.target]!==p&&Date.now()-(p.thrown||0)>=3000)
+    p.thrown=Date.now()
+   }
+   const message={event:'emoji',target:i>=24?m.target:undefined,seat:r.seats.indexOf(p),i}
    for(const seat of [...r.seats,...r.watchers])if(seat.ws)send(seat.ws,message)
   }
   p.sent=Date.now();return

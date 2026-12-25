@@ -32,12 +32,12 @@ const symbols={
  '◈':'<g stroke="#fff3ce" stroke-width="2"><path fill="#ce2746" d="M50 17L83 50H50Z"/><path fill="#eb7a14" d="M83 50L50 83V50Z"/><path fill="#2759c7" d="M50 83L17 50H50Z"/><path fill="#008873" d="M17 50L50 17V50Z"/></g>'
 }
 function medal(a){
- const glyph=symbols[a.n]||'<text x="50" y="'+(a.n==='+2'?64:71)+'" font-family="Georgia,serif" font-weight="bold" font-size="'+(a.n==='+2'?43:65)+'" text-anchor="middle">'+a.n+'</text>'
+ const glyph=symbols[a.n]||'<text x="50" y="'+(String(a.n).length>1?64:71)+'" font-family="Georgia,serif" font-weight="bold" font-size="'+(String(a.n).length>1?43:65)+'" text-anchor="middle">'+a.n+'</text>'
  return '<svg aria-hidden="true" viewBox="0 0 100 100"><g stroke="#ffde89" fill="none" stroke-width="1.1"><path d="M50 -24V12M50 88V118"/><ellipse cx="50" cy="50" rx="47" ry="40"/></g><ellipse cx="50" cy="50" rx="44" ry="37" fill="#fff1c7" stroke="#ffce75" stroke-width="2"/><g stroke="#dc983c" stroke-width="1" opacity=".52" fill="none"><ellipse cx="50" cy="50" rx="35" ry="37"/><ellipse cx="50" cy="50" rx="20" ry="37"/></g><path d="M36 10H64M36 90H64" stroke="#ffda84" stroke-linecap="round" stroke-width="5"/><g fill="var(--c)">'+glyph+'</g></svg>'
 }
 function face(a,action='',cls=''){
  const name=skills[a.n]||a.n
- return '<button aria-label="'+names[a.c]+' '+name+'" title="'+name+' · '+names[a.c]+'" class="card '+cls+'" style="--c:'+colors[a.c]+'" '+(action?'onclick="'+action+'"':'disabled')+'><b>'+a.n+'</b>'+medal(a)+(skills[a.n]?'<em>'+name+'</em>':'')+'<i>'+marks[a.c]+'</i></button>'
+ return '<button aria-label="'+names[a.c]+' '+name+'" title="'+name+' · '+names[a.c]+'" class="card '+cls+'" style="--c:'+colors[a.c]+'" '+(action?'onclick="'+action+'"':'disabled')+'><b>'+a.n+'</b>'+medal(a)+(skills[a.n]?'<em>'+name+'</em>':'')+'</button>'
 }
 function decorate(){
  $('#motifs').innerHTML=backDesign()+backDesign()
@@ -52,10 +52,10 @@ function castSpell(s,actor){
  const box=$('#spell')
  box.innerHTML='<span>'+n+'　'+skills[n]+'</span>'
  box.animate([{opacity:0,transform:'translateY(12px) scale(.75)'},{opacity:1,offset:.18,transform:'none'},{opacity:1,offset:.72},{opacity:0,transform:'translateY(-20px)'}],{duration:1080,fill:'forwards'})
- let victim=n==='+2'?s.turn:actor
+ let victim=s.lastAction?.target??(s.debt?s.turn:actor)
  if(n==='⊘'){do{victim=(victim+s.dir+who.length)%who.length}while(!s.counts[victim]&&victim!==actor)}
  const seat=$('#seat'+victim+' .portrait')
- if(n==='⊘'||n==='+2')seat?.animate([{translate:'0'},{translate:'6px'},{translate:'-6px'},{translate:'0'}],{duration:170,iterations:3})
+ if(n==='⊘'||s.debt||s.lastAction?.target!=null)seat?.animate([{translate:'0'},{translate:'6px'},{translate:'-6px'},{translate:'0'}],{duration:170,iterations:3})
  else if(n==='⬡'||n==='✦')seat?.animate([{boxShadow:'0 0 0 0 #fff4ad'},{boxShadow:'0 0 0 25px #ffd57400'}],{duration:560,iterations:2})
  else if(n==='◈')$('#tone').animate([{scale:'1'},{scale:'1.45'},{scale:'1'}],650)
  else if(n==='⇄')$('footer').animate([{translate:'0'},{translate:'0 16px',opacity:.35},{translate:'0'}],500)
