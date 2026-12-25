@@ -22,7 +22,7 @@ function chosenBotOption(name){
 }
 function preferences(prefix){
  const input=k=>$('#'+prefix+k)
- return {expansion:!!input('Expansion')?.checked,mode:input('Mode').value,free:input('Free').checked,catchUno:input('CatchUno').checked,numberEnd:input('NumberEnd').checked,noWild:input('NoWild').checked,strict:input('Strict').checked,duel:input("Duel").checked,rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
+ return {balance:input('Balance')?.value,trial:!!input('Trial')?.checked,friendly:!!input('Friendly')?.checked,expansion:!!input('Expansion')?.checked,mode:input('Mode').value,free:input('Free').checked,catchUno:input('CatchUno').checked,numberEnd:input('NumberEnd').checked,noWild:input('NoWild').checked,strict:input('Strict').checked,duel:input("Duel").checked,rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
 }
 function goHome(){
  if(typeof streetClose==='function')streetClose()
@@ -95,7 +95,7 @@ function render(){
  const can=(a,i)=>legal(s,a,i)
  const playable=s.hand.some(can)
  const draw=active&&s.drawn<0&&(s.rules.free||s.debt>0||!playable)
- const hunt=Number.isInteger(s.hunt)?'Đến '+names[s.hunt]+' · ≤8':''
+ const hunt=Number.isInteger(s.hunt)?'Đến '+names[s.hunt]+' · tối đa '+Math.min(huntCap(s.rules),attackLimit(s)):''
  $('#arena').style?.setProperty?.('--turn-color',colors[s.color])
  $('#tone').textContent=names[s.color]
  $('#tone').style.background=colors[s.color]
@@ -115,7 +115,7 @@ function render(){
   typeof a.n==='number'&&can(a,i)&&s.hand.filter(b=>b.n===a.n).length>=s.hand.length-1)
  const canSwapOne=s.hand.length>1&&s.hand.some((a,i)=>a.n==='⇄'&&can(a,i))&&s.counts.some((n,p)=>p!==s.me&&n===1)
  const mayCall=s.hand.some((a,i)=>['✉','✿'].includes(a.n)&&s.hand.length===3&&can(a,i))||s.hand.some((a,i)=>['⟳','↻','✧'].includes(a.n)&&can(a,i)&&s.counts.includes(1))||s.hand.length===2&&s.hand.some((a,i)=>a.n!=="⇄"&&can(a,i))||canLeaveOne||canSwapOne
- $('#actions').innerHTML=(active&&(s.silent!==s.me||s.hand.some((a,i)=>a.n==='⬡'&&can(a,i)))&&s.rules.call&&mayCall?'<button class="'+(announced?'on':'gold')+'" onclick="toggleCall()">'+(announced?'✓ Đã báo một lá':'⚑ UNO!')+'</button>':'')+(active&&s.drawn>=0?'<button onclick="move(-2)">Giữ lá vừa bốc</button>':'')
+ $('#actions').innerHTML=(active&&(s.silent!==s.me||s.hand.some((a,i)=>a.n==='⬡'&&can(a,i)))&&s.rules.call&&mayCall?'<button class="'+(announced?'on':'gold')+'" onclick="toggleCall()">'+(announced?'✓ Đã báo một lá':(s.hand.length>2&&canSwapOne?'Báo trước khi đổi':'Hô UNO!'))+'</button>':'')+(active&&s.drawn>=0?'<button onclick="move(-2)">Giữ lá vừa bốc</button>':'')
  $('#tools').hidden=false
  $('#tools button:first-child').hidden=$('#tools button:nth-child(2)').hidden=s.done||s.me<0
  $('#tools button:first-child').className=sortMode==='color'?'on':''
@@ -126,7 +126,7 @@ function render(){
  $('#scoreBox').innerHTML=s.done?roundResult(s):''
  $('#again').textContent=s.stage<s.rules.rounds?'Ván tiếp theo':'Chơi lại'
  $('#reactions').hidden=s.me<0||s.done
- paint('footer',()=>sortedHand(s).map(({a,i})=>face(a,active&&can(a,i)?'selectCard('+i+')':'')).join(''),JSON.stringify([s.hand,sortMode,active,active&&s.color,active&&s.topCard.n,s.debt,s.drawn,s.counts,s.frozen,s.lastSilence,s.dark,s.mirrored]))
+ paint('footer',()=>sortedHand(s).map(({a,i})=>face(a,active&&can(a,i)?'selectCard('+i+')':'')).join(''),JSON.stringify([s.hand,sortMode,active,active&&s.color,active&&s.topCard.n,s.debt,s.drawn,s.counts,s.frozen,s.lastSilence,s.dark,s.mirrored,s.redirected,s.deckSize]))
  $('#info').textContent=['Ván '+s.stage+'/'+s.rules.rounds,s.rules.rank?'Xếp hạng':'Thắng nhanh',s.rules.multi?'Đánh nhóm':'Đánh đơn',s.rules.call?'Báo một lá':'Tắt báo bài',s.rules.stack?'Cộng dồn':'Không cộng dồn',s.rules.instant?'Được đánh lá vừa bốc':'Bốc xong qua lượt'].join('  ·  ')
  if(s.done){
   const result=who.map((w,i)=>w+' · '+s.counts[i]).join('　')
@@ -138,17 +138,27 @@ function render(){
  if(typeof updateFestival==='function')updateFestival(s)
  if(typeof lanternRender==='function')lanternRender(s)
  if(typeof render14==='function')render14(s,active)
+ if(typeof render15==='function')render15(s,active)
 }
 function selectCard(i){
+ if(typeof confirm15==="function"&&confirm15(i))return
+ return commitCard15(i)
+}
+function commitCard15(i){
  sourcePoint=point(document.querySelectorAll?.('footer .card')[sortedHand(state).findIndex(c=>c.i===i)])
  const n=state.hand[i].n
+ if(n==='◉?'){
+  $('#choice h1').textContent='Tiên Tri · Chọn lá trên cùng'
+  $('#options').innerHTML=(state.forecast||[]).map((a,k)=>face(a,'move('+i+',{peek:'+k+'})')).join('')
+  selection.showModal();return
+ }
  if(state.rules.multi&&state.drawn<0&&typeof n==='number'&&state.hand.filter(a=>a.n===n).length>1){
   bundle=[i];groupDialog();return
  }
  const color=['◈','+?'].includes(n)
  if(!color&&(!pickTarget(n)||n==='×'&&(!state.rules.catchUno||!state.rules.call)||n==='⇄'&&state.hand.length===1))return move(i)
  $('#choice h1').textContent=color?'Chọn màu':skills[n]+' · Chọn người'
- $('#options').innerHTML=(color?names:who).map((label,k)=>!color&&(k===state.me||!state.counts[k]||n==='×'&&(state.counts[k]!==2||state.lastSilence===k))?'':'<button style="background:'+(color?colors[k]:'#285061')+';color:white" onclick="move('+i+',{'+(color?'color':'target')+':'+k+'})">'+label+'</button>').join('')
+ $('#options').innerHTML=(color?names:who).map((label,k)=>!color&&(allyBlocked(state.rules,state.me,k,n)||k===state.me||!state.counts[k]||n==='×'&&(state.counts[k]!==2||state.lastSilence===k))?'':'<button style="background:'+(color?colors[k]:'#285061')+';color:white" onclick="move('+i+',{'+(color?'color':'target')+':'+k+'})">'+(color?label:(state.rules.mode==='teams'?(k%2===state.me%2?'🤝 Cùng đội · ':'🎯 Đối thủ · '):'')+label+' · '+state.counts[k]+' lá')+'</button>').join('')
  selection.showModal()
 }
 function move(i,o={}){
@@ -271,7 +281,7 @@ function connect(first){
 function requestGame(op,i,extra={}){
  if(['create','join','watch'].includes(op)){
   warn.textContent=''
-  connect({op,street:true,avatar,frame:player.frame,title:$('#roomTitle').value.trim(),limit:+$('#limit').value,password:$('#roomPass').value,name:$('#nickname').value.trim(),code:$('#code').value.trim().toUpperCase()})
+  connect({op,listed:!!$('#listed15')?.checked,watchable:!!$('#watch15')?.checked,street:true,avatar,frame:player.frame,title:$('#roomTitle').value.trim(),limit:+$('#limit').value,password:$('#roomPass').value,name:$('#nickname').value.trim(),code:$('#code').value.trim().toUpperCase()})
   return
  }
  if(socket?.readyState!==1){
@@ -311,6 +321,7 @@ function applyPacket(d){
  session={code:d.code,key:d.key||session?.key,me:d.me}
  if(persist)try{sessionStorage.setItem(seatStorageKey,JSON.stringify(session))}catch{}
  revision=d.rev;who=d.who;hostIndex=d.host;roster=d
+ if(typeof signals15==="function")signals15(d)
  const sameTurn=state&&d.state&&state.turn===d.state.turn&&state.deadline===d.state.deadline&&state.me===d.state.me&&state.msg===d.state.msg&&state.left===d.state.left&&JSON.stringify(state.hand)===JSON.stringify(d.state.hand)&&!d.state.done
  state=d.state
  if(!sameTurn){

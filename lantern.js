@@ -19,7 +19,7 @@ function readCheckpoint(){
    !Number.isInteger(g.drawn)||g.drawn< -1||g.drawn>=g.hands[g.turn].length||
    ![data.remaining,data.elapsed,data.played,data.casts].every(natural))return null
   const cards=[g.topCard,...g.hands.flat(),...g.deck,...g.discard]
-  if(cards.length!==(g.rules.expansion?6:0)+(g.rules.mode==='chaos'?132:g.rules.mode&&g.rules.mode!=='classic'?120:104)||!cards.every(card))return null
+  if(cards.length!==(g.rules.trial?4:0)+(g.rules.expansion?6:0)+(g.rules.mode==='chaos'?132:g.rules.mode&&g.rules.mode!=='classic'?120:104)||!cards.every(card))return null
   g.rules=settings(g.rules)
   delete g.lastAction
   return data
@@ -191,6 +191,7 @@ if(typeof window!=="undefined"&&document.addEventListener){
   hand.setPointerCapture(e.pointerId)
   g.hold=setTimeout(()=>{
    blockClick=true
+   if(window.pinMode15){window.pin15(a);return}
    peek.textContent=names[a.c]+' · '+(skills[a.n]||a.n)+' — '+(descriptions[a.n]||'Đánh cùng màu hoặc cùng số.')
    peek.style.borderColor=colors[a.c]
    peek.hidden=false
@@ -225,13 +226,13 @@ if(typeof ResizeObserver!=='undefined'){
  function sizeHand(){
   const n=row.childElementCount
   if(!n||!row.clientWidth)return
-  const preferred=Math.min(84,Math.max(48,Math.floor(innerHeight*.094)))
+  const preferred=Math.min(96,Math.max(48,Math.floor(innerHeight*.094*(window.zoom15||1))))
   // Leave room for the fan only when every card fits at its preferred size.
   const room=row.clientWidth-12
   const compact=n*preferred+(n-1)*7>room
   const gap=compact?4:7
   const fit=Math.floor((room-(n-1)*gap)/n)
-  const width=Math.min(preferred,Math.max(n<=7?44:60,fit))
+  const width=Math.min(preferred,Math.max(window.zoom15>1?preferred:n<=7?44:60,fit))
   Array.from(row.children).forEach((card,i)=>{
    const t=n<2||compact?0:(2*i/(n-1)-1)
    card.style.rotate=(3*t)+'deg'
@@ -241,6 +242,7 @@ if(typeof ResizeObserver!=='undefined'){
   row.style.setProperty('--cw',width+'px')
   row.style.setProperty('--gap',gap+'px')
  }
+ window.sizeHand15=sizeHand
  new ResizeObserver(sizeHand).observe(row)
  new MutationObserver(sizeHand).observe(row,{childList:true})
 }

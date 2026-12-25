@@ -116,6 +116,43 @@ try{
  await play()
  assert.equal(db.prepare('SELECT COUNT(*) n FROM lantern_results').get().n,2)
  console.log('SSO league, weekly/monthly totals, sync idempotence and bot exclusion OK')
+ const service=(op,data={},account=users[0])=>command({op,portalTicket:account.ticket,...data})
+ assert.equal((await service('rank15')).board[0].rating,1024)
+ assert.equal((await service('travel',{claim:true})).credit,100)
+ assert.equal((await service('travel',{claim:true})).credit,0)
+ assert.equal((await service('syncProfile',{data:'{}',revision:0})).revision,1)
+ assert((await service('syncProfile',{data:'{}',revision:0})).error)
+ assert.equal((await service('syncProfile',{},users[1])).revision,0)
+ const listed=await service('create',{listed:true})
+ assert((await service('browse')).rooms.some(x=>x.code===listed.packet.code))
+ const more=await Promise.all(Array.from({length:6},async(_,i)=>extract(await (await call('/play?token='+launch({sub:randomUUID(),displayName:'Test '+i}))).text()).user))
+ const players=[...users,...more]
+ let cup=await service('cup',{action:'create',team:true,size:8})
+ const id=cup.id
+ for(const user of players.slice(1))cup=await service('cup',{action:'register',id},user)
+ assert.equal(cup.rounds[0].length,2)
+ const table=cup.rounds[0][0].code
+ await service('cup',{id,action:'table',code:table})
+ assert((await service('join',{code:table},players[4])).error)
+ const seated=[]
+ for(const user of players.slice(0,4)){
+  const {packet,error}=await service('join',{code:table},user)
+  assert(packet,error);seated.push(packet)
+ }
+ const match=JSON.parse(db.prepare('SELECT data FROM rooms WHERE code=?').get(table).data)
+ assert.equal(match.seats[0].ready,true)
+ match.g=engine.deal(match.seats.map(p=>p.name),match.tableRules)
+ match.g.hands[0]=[{n:2,c:match.g.color}]
+ db.prepare('UPDATE rooms SET data=? WHERE code=?').run(JSON.stringify(match),table)
+ const tableOp=(k,op,args={})=>service(op,{code:table,key:seated[k].key,...args},players[k])
+ const signal=await tableOp(0,'signal',{text:'Cần đỏ',rev:match.rev})
+ assert(signal.packet,signal.error)
+ assert.equal((await tableOp(1,'sync')).packet.signals.length,1)
+ assert.equal((await tableOp(2,'sync')).packet.signals.length,0)
+ const win=await tableOp(0,'move',{rev:signal.packet.rev,i:0})
+ assert(win.packet?.state.done,win.error)
+ assert.equal((await service('cup',{id})).rounds[0][0].winner,0)
+ console.log('Ratings, claim idempotence, cloud conflict, lobby, Cup pairings, private signals and result OK')
 }finally{
  for(const ws of clients)ws.close()
  server.close()

@@ -1,5 +1,5 @@
 const vm=require('node:vm'),assert=require('node:assert/strict')
-const html=require('node:fs').readFileSync(__dirname+'/Sac-Den-1.4.4.html','utf8')
+const html=require('node:fs').readFileSync(__dirname+'/Sac-Den-1.5.4.html','utf8')
 const els={}
 const ctx={document:{querySelector:k=>{
  if(!k.startsWith('#tools ')&&k.startsWith('#')&&!k.startsWith('#seat'))assert(html.includes('id='+k.slice(1).split(' ')[0])||html.includes('id="'+k.slice(1)+'"'),k)
@@ -64,7 +64,7 @@ assert(html.includes('data:font/woff;base64,'+require('node:fs').readFileSync(__
 console.log('Typography, turn alerts, last card and results OK')
 vm.runInNewContext(`
 const originalGame=game
-assert.equal(Object.keys(descriptions).length,24)
+assert.equal(Object.keys(descriptions).length,28)
 for(const [i,wrong,right] of [[0,0,1],[1,0,-1],[2,0,1],[3,0,0]]){
  learn(i);practice(wrong);assert(!lessonDone)
  if(i===3)practice(-2)

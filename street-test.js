@@ -44,6 +44,8 @@ assert(play(g,seats,0,0))
 assert(!play(g,seats,1,0))
 assert(play(g,seats,0,-3,{windowId:g.uno.id}))
 g.uno.catchAt=0
+assert(!play(g,seats,1,-3,{windowId:g.uno.id}))
+g.rules.strict=true
 assert(play(g,seats,1,-3,{windowId:g.uno.id}))
 assert.equal(g.hands[1].length,3)
 let count=0,max=0

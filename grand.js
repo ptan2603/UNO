@@ -42,6 +42,7 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
  window.options14=()=>{
   show('Tay bài')
   toggles()
+  if(window.hand15)hand15(body)
   btn('Lịch sử',()=>{dialog.close();openLog()})
   btn('Điểm',()=>{dialog.close();standings()})
   node(body,'p','Giữ lá để đọc kỹ năng. Chạm vào số lá hợp lệ để lọc, chạm lại để hiện toàn bộ.')
@@ -106,6 +107,7 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   if(s.done)return
   if(luckyReady(s)&&active)btn('Đổi 2 lá',()=>exchange(s),bar)
   const hints=[]
+  if(s.thread)hints.push('Tơ Hồng · '+s.thread.pair.map(k=>who[k]).join(' ↔ ')+' · '+s.thread.remaining+' lượt')
   if(s.firework)hints.push('🧨 '+s.firework+' lượt')
   if(s.dark)hints.push('Tắt đèn · '+s.dark)
   if(s.rules.mode==='teams')who.forEach((_,i)=>{
@@ -113,16 +115,17 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
    if(tag)tag.dataset.team=i%2?'B':'A'
   })
   if(s.debt){
-   const cap=stormLimit(s.rules)
+   const hunt=Number.isInteger(s.hunt),cap=hunt?Math.min(huntCap(s.rules),attackLimit(s)):attackLimit(s)
    const chain=(s.chain||[]).map(a=>who[a.p]+' '+a.n).join(' → ')
-   hints.push(chain+(Number.isFinite(cap)?' · trần '+cap:''))
+   hints.push(chain+' → '+who[s.turn]+(hunt?' · đến '+names[s.hunt]+', tối đa '+cap+' lá':Number.isFinite(cap)?' · trần '+cap:''))
    if(active){
     const actions=new Map()
     s.hand.forEach((a,i)=>{if(legal(s,a,i)&&!actions.has(a.n))actions.set(a.n,i)})
-    if(actions.size)btn('Đỡ · '+actions.size,()=>{
+    if(actions.size)btn(actions.size===1?'Dùng '+skills[actions.keys().next().value]:actions.size+' cách đỡ',()=>{
+     if(actions.size===1){selectCard(actions.values().next().value);return}
      previewState=s;show('Phản công')
      node(body,'p',hints.join(' · '))
-     for(const [n,i] of actions)btn(names[s.hand[i].c]+' '+skills[n]+(damage[n]?' → +'+Math.min(cap,s.debt+damage[n]):''),()=>{
+     for(const [n,i] of actions)btn(names[s.hand[i].c]+' '+skills[n]+(damage[n]?' → +'+Math.min(stormLimit(s.rules),s.debt+damage[n]):n==='⬡'?' · xóa phạt':n==='彡'?' → +'+Math.ceil(s.debt/2):n==='∩'?' · chuyển mục tiêu':' · trả đòn'),()=>{
       dialog.close();if(state===s)selectCard(i)
      })
     },bar)

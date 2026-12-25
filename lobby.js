@@ -68,7 +68,7 @@ function openTableRules(){
  $('#rulesEditor').showModal()
 }
 function tableSummary(o){
- return [streetModes[o.mode]+(o.expansion?' + Đại Hội':''),o.duel?'Đảo chiều thưởng lượt 1–1':'Luật chuẩn',o.rounds+' ván',o.seconds?o.seconds+' giây/lượt':'Không giới hạn giờ','BOT '+({easy:'dễ',normal:'thường',hard:'khó'})[o.level],o.rank?'Xếp hạng':'Thắng nhanh',o.multi?'Đánh nhóm':'Đánh đơn',o.call?'Báo một lá':'Không báo bài',o.stack?'Cộng dồn':'Không cộng dồn',o.instant?'Được đánh lá vừa bốc':'Bốc xong qua lượt'].join(' · ')
+ return [streetModes[o.mode]+(o.trial?' · 4 lá thử nghiệm':'')+(o.friendly?' · Có thể đánh đồng đội':'')+(o.expansion?' + Đại Hội':''),o.duel?'Đảo chiều thưởng lượt 1–1':'Luật chuẩn',o.rounds+' ván',o.seconds?o.seconds+' giây/lượt':'Không giới hạn giờ','BOT '+({easy:'dễ',normal:'thường',hard:'khó'})[o.level],o.rank?'Xếp hạng':'Thắng nhanh',o.multi?'Đánh nhóm':'Đánh đơn',o.call?'Báo một lá':'Không báo bài',o.stack?'Cộng dồn':'Không cộng dồn',o.instant?'Được đánh lá vừa bốc':'Bốc xong qua lượt'].join(' · ')
 }
 function closeLobbyDialogs(){
  for(const id of ['editRoom','rulesEditor','qrDialog'])$('#'+id).close()
@@ -87,14 +87,15 @@ function lobby(data){
  $('#roster').innerHTML=who.map((w,i)=>{
   const bot=data.bots[i],away=data.away[i],owner=i===data.host
   const label=bot?'BOT':away?'Mất mạng':owner?'Chủ phòng':data.ready[i]?'✓ Sẵn sàng':'Chờ xác nhận'
-  const actions=host&&!owner&&!wait?(!bot&&!away?'<button onclick="handover('+i+')">Trao quyền</button>':'')+'<button onclick="requestGame(\'remove\','+i+')">Gỡ</button>':''
+  const actions=!data.cup&&host&&!owner&&!wait?(!bot&&!away?'<button onclick="handover('+i+')">Trao quyền</button>':'')+'<button onclick="requestGame(\'remove\','+i+')">Gỡ</button>':''
   return '<article>'+portrait(data.avatars[i],data.frames?.[i])+'<div class=seatText><b>'+w+(i===data.me?' (Bạn)':'')+'</b><span class="'+(away||!data.ready[i]?'notReady':'')+'">'+label+'</span></div>'+actions+'</article>'
  }).join('')
  $('#hostOps').hidden=!host||wait
  $('#lockBtn').textContent=data.locked?'Mở khóa':'Khóa phòng'
  $('#addBot').hidden=!host||wait||who.length>=data.limit
  $('#begin').hidden=data.me<0||!!data.queued
- const ok=who.length>=2&&data.ready.every(Boolean)&&!data.away.some(Boolean)
+ if(typeof seats15==='function')seats15(data,host,wait)
+ const ok=(!data.cup||who.length===data.limit)&&(data.tableRules?.mode!=='teams'||who.length===4)&&who.length>=2&&data.ready.every(Boolean)&&!data.away.some(Boolean)
  $('#begin').disabled=wait?!host:host&&!ok
  $('#begin').textContent=wait?(host?'Hủy đếm ngược':'Đang chuẩn bị…'):host?(who.length<2?'Chờ thêm người':ok?'Chia bài':'Chờ xác nhận'):data.ready[data.me]?'Hủy sẵn sàng':'Sẵn sàng'
  $('#countIn').hidden=!wait
