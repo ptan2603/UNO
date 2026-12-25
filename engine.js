@@ -20,21 +20,31 @@ function shuffle(a){
 const skills={'☾':'Đảo chiều','✦':'Sao băng','⊘':'Cấm lượt','+2':'Bão bài','◈':'Đổi màu','⬡':'Khiên','↩':'Phản đòn','⇄':'Hoán đổi'}
 const streetCards={'+4':'Hỏa Long','+6':'Đại Hồng Thủy','+?':'Truy Sắc','×':'Cấm Khẩu','◎':'Chỉ Điểm','⟳':'Vòng Xoáy','✹':'Pháo Hội','❄':'Đóng Băng','◉':'Gương Thần','✉':'Lì Xì'}
 const grandCards={'◇':'Gương Hội An','✿':'Lì Xì Hội','↻':'Gió Hội','⌛':'Pháo Hẹn Giờ','◐':'Tắt Đèn','✧':'Mặt Nạ'}
-Object.assign(skills,streetCards,grandCards)
+const trialCards={'∩':'Nam Châm','彡':'Quạt Ba Tiêu','◉?':'Tiên Tri','∞':'Tơ Hồng'}
+Object.assign(skills,streetCards,grandCards,trialCards)
+function allyBlocked(r,p,k,n){
+ return r.mode==='teams'&&!r.friendly&&p%2===k%2&&['◎','❄','×','∩','∞'].includes(n)
+}
+function huntCap(r){return r.balance==='calm'?5:8}
+function attackLimit(g){
+ return g.rules.balance==='calm'&&g.lastPenalty===g.turn?4:stormLimit(g.rules)
+}
 function echoSkill(g){
  return ['+2','+4','+6','☾','✦','⊘','✹','↻','◐','⌛'].includes(g.topCard.n)?g.topCard.n:null
 }
-function stormLimit(r){return r.mode==='classic'?Infinity:r.mode==='grand'?24:r.mode==='chaos'?20:12}
+function stormLimit(r){return r.balance==='calm'?8:r.balance==='tactic'?12:r.balance==='fury'?24:r.mode==='classic'?Infinity:r.mode==='grand'?24:r.mode==='chaos'?20:12}
 function luckyReady(g){
  return g.rules.mode==='lucky'&&!g.done&&!g.debt&&g.drawn<0&&g.dry?.[g.turn]>=3&&!g.lucky?.[g.turn]&&(g.hand||g.hands[g.turn]).length>=2
 }
 const streetModes={grand:'Đại chiến',teams:'Đồng đội 2v2',lucky:'May mắn',classic:'Cổ điển',street:'Phố Đèn',chaos:'Hỗn chiến',rush:'Siêu tốc',friends:'Bạn thân',custom:'Tự chọn'}
 const damage={'+2':2,'+4':4,'+6':6}
-const pickTarget=n=>['⇄','◎','×','❄','✉','✿'].includes(n)
+const pickTarget=n=>['⇄','◎','×','❄','✉','✿','∩','∞'].includes(n)
 function settings(o={}){
  const mode=typeof o?.mode==='string'&&Object.hasOwn(streetModes,o.mode)?o.mode:'classic'
  const custom=mode==='custom',modern=mode!=='classic'
- return {mode,expansion:modern&&(o.expansion===true||mode==='grand'),free:modern&&(!custom||o.free!==false),catchUno:modern&&(!custom||o.catchUno!==false),
+ return {mode,trial:modern&&o.trial===true,friendly:mode==='teams'&&o.friendly===true,
+  balance:modern&&['calm','tactic','fury'].includes(o.balance)?o.balance:'default',
+  expansion:modern&&(o.expansion===true||mode==='grand'),free:modern&&(!custom||o.free!==false),catchUno:modern&&(!custom||o.catchUno!==false),
   numberEnd:modern&&o.numberEnd===true,noWild:modern&&o.noWild===true,strict:modern&&o.strict===true,
   duel:o?.duel===true,multi:o?.multi===true,rank:mode!=='teams'&&o?.rank===true,rounds:[1,3,5].includes(o?.rounds)?o.rounds:1,level:['easy','hard'].includes(o?.level)?o.level:'normal',seconds:mode==='rush'?7:[0,15,30].includes(o?.seconds)?o.seconds:15,stack:o?.stack!==false,call:o?.call!==false,instant:o?.instant!==false}
 }
@@ -49,12 +59,13 @@ function deal(players,opts,last){
   const extras=['+4','+4','+4','+4','+6','+6','+?','+?','+?','×','◎','⟳','✹','❄','◉','✉']
   if(rules.mode==='chaos')extras.push(...Object.keys(streetCards),'+4','+6')
   if(rules.expansion)extras.push(...Object.keys(grandCards))
+  if(rules.trial)extras.push(...Object.keys(trialCards))
   const shift=shuffle([0,1,2,3])[0]
   extras.forEach((n,i)=>deck.push({n,c:(i+shift)%4}))
  }
  shuffle(deck)
  const topCard=deck.splice(deck.findIndex(a=>typeof a.n==='number'),1)[0]
- const g={matchId:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),stage:carry?last.stage+1:1,scores:carry?[...last.scores]:players.map(()=>0),finish:[],recent:[],deck,topCard,color:topCard.c,hands:players.map(()=>deck.splice(0,7)),discard:[],turn:0,dir:1,bonus:false,done:false,msg:'Ván mới · Mỗi người nhận 7 lá.',rules,debt:0,drawn:-1}
+ const g={startedAt:Date.now(),matchId:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),stage:carry?last.stage+1:1,scores:carry?[...last.scores]:players.map(()=>0),finish:[],recent:[],deck,topCard,color:topCard.c,hands:players.map(()=>deck.splice(0,7)),discard:[],turn:0,dir:1,bonus:false,done:false,msg:'Ván mới · Mỗi người nhận 7 lá.',rules,debt:0,drawn:-1}
  resetTime(g)
  return g
 }
@@ -65,9 +76,12 @@ function legal(g,a,i){
  if(g.frozen!=null&&g.frozen===g.turn&&skills[a.n])return false
  if(g.dark&&skills[a.n])return false
  if(a.n==='✧'&&!echoSkill(g))return false
+ if(a.n==='∩')return !!g.debt&&!g.redirected
+ if(a.n==='彡')return g.debt>1&&!Number.isInteger(g.hunt)
+ if(a.n==='◉?'&&!(g.deck?.length??g.deckSize))return false
  if(a.n==='◇')return !!g.debt&&!g.mirrored
  if(g.debt)return ['⬡','↩','◉'].includes(a.n)||(!Number.isInteger(g.hunt)&&g.rules.stack&&!!damage[a.n])
- if(a.n==='×'&&g.rules.catchUno&&g.rules.call&&!counts.some((n,k)=>n===2&&k!==g.turn&&k!==g.lastSilence))return false
+ if(a.n==='×'&&g.rules.catchUno&&g.rules.call&&!counts.some((n,k)=>n===2&&k!==g.turn&&k!==g.lastSilence&&!allyBlocked(g.rules,g.turn,k,'×')))return false
  if(['✉','✿'].includes(a.n)&&hand.length<3)return false
  return a.c===g.color||a.n===g.topCard.n||a.n==='✦'||a.n==='◈'
 }
@@ -106,6 +120,7 @@ function settleUno(g,players,t=Date.now()){
 }
 function unoAction(g,players,p,o){
  const u=g.uno,now=Date.now()
+ if(u?.called&&!g.rules.strict&&g.rules.mode!=='custom')return false
  if(!u||now>=u.until||!g.hands[p]?.length||g.hands[u.p].length!==1||o.windowId!==u.id)return false
  if(p===u.p){
   if(u.called||now<u.unlock)return false
@@ -156,16 +171,29 @@ function play(g,players,p,i,o={}){
    g.dry??=[]
    g.dry[p]=!g.debt&&!h.some((a,k)=>legal(g,a,k))?(g.dry[p]||0)+1:0
   }
+  if(!g.debt&&!h.some((a,k)=>legal(g,a,k)))g.forced=(g.forced||0)+1
   const debt=g.debt
-  g.chain=[];g.mirrored=false
+  g.chain=[];g.mirrored=false;g.redirected=false
   clearWindow()
   let n=0
   if(Number.isInteger(g.hunt)){
-   while(n<8&&drawCards(g,h,1)){n++;if(h.at(-1).c===g.hunt)break}
+   while(n<Math.min(huntCap(g.rules),attackLimit(g))&&drawCards(g,h,1)){n++;if(h.at(-1).c===g.hunt)break}
    delete g.hunt
-  }else n=drawCards(g,h,debt||1)
+  }else{
+   const amount=Math.min(debt||1,attackLimit(g))
+   const link=g.thread
+   const shared=debt&&link&&link.pair.includes(p)?link.pair.find(k=>k!==p):-1
+   const part=shared>=0&&g.hands[shared].length?Math.min(4,Math.floor(amount/2)):0
+   n=drawCards(g,h,amount-part)
+   if(part){
+    const count=drawCards(g,g.hands[shared],part)
+    g.sharedNote=players[shared]+' chia '+count+' lá.'
+    delete g.thread
+   }
+  }
+  if(debt)g.lastPenalty=p
   g.lastAction={actor:p,kind:'draw',amount:n}
-  g.msg=players[p]+' bốc '+n+' lá.'
+  g.msg=players[p]+' bốc '+n+' lá.'+(g.sharedNote?' '+g.sharedNote:'');delete g.sharedNote
   g.debt=0
   if(!debt&&n&&g.rules.instant&&legal(g,h.at(-1),h.length-1)){
    g.drawn=h.length-1;rememberPlay(g)
@@ -177,6 +205,8 @@ function play(g,players,p,i,o={}){
   const swap=a.n==='⇄'&&h.length>1
   const aimed=swap||pickTarget(a.n)&&a.n!=='⇄'&&(a.n!=='×'||g.rules.catchUno&&g.rules.call)
   if(aimed&&(!Number.isInteger(o.target)||o.target===p||!g.hands[o.target]?.length))return false
+  if(aimed&&allyBlocked(g.rules,p,o.target,a.n))return false
+  if(a.n==='◉?'&&(!Number.isInteger(o.peek)||o.peek<0||o.peek>=Math.min(3,g.deck.length)))return false
   if(aimed&&a.n==='×'&&(g.hands[o.target].length!==2||o.target===g.lastSilence))return false
   if(['◈','+?'].includes(a.n)&&![0,1,2,3].includes(o.color))return false
   clearWindow()
@@ -195,6 +225,10 @@ function play(g,players,p,i,o={}){
   g.color=['◈','+?'].includes(a.n)?o.color:a.c
   g.msg=players[p]+' đánh '+(group.length?played.length+' lá số ':'')+(skills[a.n]||a.n)+' '+['đỏ','ngọc','lam','cam'][a.c]+'.'
   if(copy){a={...a,n:copy};g.msg+=' → '+skills[copy]}
+  if(a.n==='∩'){reflect=o.target;g.redirected=true}
+  if(a.n==='彡')g.debt=Math.ceil(g.debt/2)
+  if(a.n==='∞')g.thread={pair:[p,o.target],remaining:size+1}
+  if(a.n==='◉?')g.deck.push(...g.deck.splice(-1-o.peek,1))
   if(a.n==='◇'){
    reflect=g.chain?.at(-1)?.p??-1
    g.mirrored=true
@@ -214,7 +248,7 @@ function play(g,players,p,i,o={}){
   if(a.n==='⬡'){delete g.firework;g.debt=0;delete g.hunt;if(g.silent===p)delete g.silent}
   if(a.n==='+?'){g.hunt=o.color;g.debt=1}
   if(g.debt)(g.chain??=[]).push({p,n:a.n})
-  else {g.chain=[];g.mirrored=false}
+  else {g.chain=[];g.mirrored=false;g.redirected=false}
   if(a.n==='✿')g.hands[o.target].push(...h.splice(Math.floor(Math.random()*h.length),1))
   if(a.n!=='×'&&g.lastSilence===p)delete g.lastSilence
   if(a.n==='×'&&!aimed)steps=2
@@ -247,6 +281,7 @@ function play(g,players,p,i,o={}){
    else g.msg+=' Quên báo, bốc phạt '+drawCards(g,g.hands[p],2)+' lá.'
   }
  }
+ if(g.thread&&!--g.thread.remaining)delete g.thread
  if(g.dark)g.dark--
  if(g.frozen===p)delete g.frozen
  if(g.silent===p)delete g.silent
@@ -295,6 +330,8 @@ function play(g,players,p,i,o={}){
 function view(g,p){
  const {hands,deck,discard,journal,...rest}=g
  if(g.done)rest.journal=journal
+ if(!g.done&&p===g.turn&&hands[p].some((a,i)=>a.n==='◉?'&&legal(g,a,i)))rest.forecast=deck.slice(-3).reverse()
+ rest.deckSize=deck.length
  return {...rest,drawn:p===g.turn?g.drawn:-1,hand:hands[p]||[],counts:hands.map(h=>h.length),left:deck.length||discard.length,me:p}
 }
 function strategy(s,bot){
@@ -314,6 +351,12 @@ function strategy(s,bot){
   if(s.debt&&a.n==='↩')v+=6
   if(bot){
    const number=typeof a.n==='number'
+   if(s.rules.mode==='teams'){
+    const mate=(turn+2)%4
+    if(a.n==='⊘'&&counts[mate]<=2)v+=12
+    if(a.n==='⇄'&&counts[mate]>hand.length+2)v+=4
+    if(a.n==='✹'&&counts[mate]<=2)v-=12
+   }
    if(bot==='Mai'&&number)v+=3
    if(bot==='An'&&['⊘','+2','+4','+6','+?','◎'].includes(a.n))v+=5
    if(bot==='Bảo'&&!s.debt&&['⬡','↩'].includes(a.n))v-=6
@@ -337,13 +380,13 @@ function strategy(s,bot){
  })
  if(s.rules.mode==='teams'&&target%2===turn%2)target=next
  if(hand[i]?.n==='×'){
-  const eligible=(n,k)=>k!==turn&&n===2&&k!==s.lastSilence
+  const eligible=(n,k)=>k!==turn&&n===2&&k!==s.lastSilence&&!allyBlocked(s.rules,turn,k,'×')
   target=counts.findIndex((n,k)=>eligible(n,k)&&(s.rules.mode!=='teams'||k%2!==turn%2))
   if(target<0)target=counts.findIndex(eligible)
  }
  const group=s.rules.multi&&s.rules.level!=='easy'&&s.drawn<0&&typeof hand[i]?.n==='number'?hand.map((_,k)=>k).filter(k=>k!==i&&hand[k].n===hand[i].n):[]
  const call=!s.rules.catchUno||Math.random()>=({easy:.35,normal:.15,hard:0}[s.rules.level]||0)
- return {i,group,target,color:freq.indexOf(Math.max(...freq)),call}
+ return {i,group,target,peek:0,color:freq.indexOf(Math.max(...freq)),call}
 }
 function autoMove(g,players){
  settleUno(g,players)

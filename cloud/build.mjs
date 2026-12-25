@@ -4,7 +4,7 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 process.chdir(path.dirname(fileURLToPath(import.meta.url)))
 const read=p=>fs.readFileSync(p,'utf8')
-const html=read('../Sac-Den-1.4.4.html')
+const html=read('../Sac-Den-1.5.4.html')
 // GTK shares an origin with the portal. Keep every request under the game mount.
 const gtk=process.argv[2]==='--gtk'
 const mount=gtk?'/sac-den':''
@@ -22,7 +22,7 @@ if(gtk){
  }
  fs.mkdirSync(path.join(out,'services/sac-den'),{recursive:true})
 }
-const script="const page="+JSON.stringify(page)+",assets="+JSON.stringify(assets)+",pageTag="+JSON.stringify(pageTag)+";\n"+read('../portal.js').split('if (typeof module')[0]+read('../guard.js').split('module.exports=')[0]+read('../engine.js').split('if(typeof module')[0]+read('../lobby-core.js').split('\n').slice(1,-2).join('\n')+'\n'+read('rooms.js')
+const script="const page="+JSON.stringify(page)+",assets="+JSON.stringify(assets)+",pageTag="+JSON.stringify(pageTag)+";\n"+read('../portal.js').split('if (typeof module')[0]+read('../guard.js').split('module.exports=')[0]+read('../engine.js').split('if(typeof module')[0]+read('../lobby-core.js').split('\n').slice(1,-2).join('\n')+'\n'+read('duel.js')+'\n'+read('rooms.js')
 if(gtk){
  const banner='// Generated from ptan2603/UNO by cloud/build.mjs --gtk. Do not edit.\n'
  fs.writeFileSync(path.join(process.argv[3],'services/sac-den/worker.mjs'),banner+'export const schema='+JSON.stringify(read('schema.sql'))+';\n'+script)

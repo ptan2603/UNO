@@ -1,4 +1,8 @@
 const descriptions={
+ '∩':'Chuyển đòn sang một người khác, một lần mỗi chuỗi.',
+ '彡':'Giảm một nửa số lá phạt, làm tròn lên, rồi chuyển cho người kế.',
+ '◉?':'Chọn lá đặt trên cùng từ tối đa ba lá đầu chồng bốc. Chỉ bạn thấy các lá này.',
+ '∞':'Liên kết bạn và mục tiêu trong một vòng. Chia một nửa lần bốc cộng dồn đầu tiên, tối đa bốn lá.',
  '◇':'Trả hình phạt về người tấn công gần nhất, chỉ một lần mỗi chuỗi.',
  '✿':'Tặng ngẫu nhiên một lá cho người khác. Cần ít nhất 3 lá kể cả lá này.',
  '↻':'Mỗi người chuyền cả tay bài theo chiều đang chơi.',

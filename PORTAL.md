@@ -74,3 +74,13 @@ Nhiệm vụ, xu và lưng bài lưu theo tài khoản trên trình duyệt, dù
 - Nút Đánh được lọc bài. Nút ••• mở tùy chọn hai hàng, xem trước, ký hiệu màu và rung. Chợ Đêm có tám bộ chủ đề. Giọng đọc sử dụng giọng tiếng Việt của hệ điều hành. Nhật ký lưu tối đa 20 bản diễn biến công khai trên trình duyệt, không lưu tay bài đối phương.
 - Trên Docker GTK, schema SQLite được nạp khi mở cơ sở dữ liệu. Với D1 riêng cần áp dụng cloud/schema.sql trước khi nâng worker. Không xóa bảng phòng hay phiên. Trigger lantern_finish ghi một hàng cho mỗi tài khoản theo khóa ván và tài khoản, chỉ khi phòng chuyển từ đang chơi sang đã kết thúc. Chỉ tính phòng toàn người dùng SSO riêng biệt, không có máy, không hòa đội. Bảng tuần (từ thứ Hai) và tháng dùng UTC. Thắng 30 điểm, còn lại 5 điểm, tăng một bậc mỗi 100 điểm. Khung thưởng dựa trên ít nhất một trận thắng ở tháng trước. Máy chủ WebSocket độc lập không cung cấp bảng mùa.
 - Chạy npm test, python hand-test.py và python grand-ui-test.py (Playwright với Chromium). Đóng gói bằng node cloud/build.mjs --gtk /đường/dẫn/tuyệt/đối/zingme-gtk sau khi chạy node build.js.
+
+### Hội An Kỳ Đấu 1.5.4
+
+- 1.5.0 làm rõ chuỗi cộng và Truy Sắc, vòng thời gian UNO, ghế cùng đội, tín hiệu riêng, MVP, ghim và xác nhận đánh. Giữ một lá để ghim các lá cùng màu và giá trị khi đã bật tùy chọn.
+- 1.5.1 thêm ba mức cân bằng, thống kê 7 ngày, hiệu ứng kỹ năng và ba mức chuyển động của cảnh. Bật bộ thử nghiệm để thêm Nam Châm, Quạt Ba Tiêu, Tiên Tri và Tơ Hồng. Ván thử không tính hạng.
+- 1.5.2 thêm bảy câu thoại thu sẵn bằng giọng tổng hợp, tắt riêng trong Phố Hội, tám đồ chơi và cửa sổ ném trả hai giây. Ô che người ném, quạt gỡ ô của mục tiêu.
+- 1.5.3 mở sảnh công khai theo lựa chọn của chủ phòng, mời bạn GTK và xếp hạng tháng. Chỉ tính ván giữa các tài khoản riêng biệt, không có máy. Tối đa ba kết quả cùng nhóm đối thủ trong 24 giờ cho mỗi bảng mỗi mùa.
+- 1.5.4 thêm sao lưu thủ công theo phiên bản, Cup 8/16/32 người và Vé Hoa Đăng 50 cấp. Mở Phố Hội trên GTK để sử dụng. Khi tải bản sao, dữ liệu cũ được lưu ở khóa previous15 của tài khoản. Không đồng bộ mã ghế, vé đăng nhập hoặc nhạc riêng. Tiến trình cá nhân không quyết định kết quả thi đấu.
+- Cup dùng thứ tự đăng ký để ghép đội. Mở nhánh đấu và vào bàn theo cặp. Khi tất cả sẵn sàng, chủ bàn chia bài. Bấm cập nhật nhánh sau mỗi vòng. Người vắng mặt trước khi bắt đầu có thể khiến giải chờ đến khi hết hạn. Không tự xử thắng khi vắng mặt.
+- Dựng lại HTML rồi chạy cả hai lệnh build của cloud để cập nhật Worker và Docker. SQLite thêm bảng, chỉ mục và trigger khi mở, dùng lại volume phòng hiện tại. Giữ nguyên secret SSO và mã game. Kiểm thử bằng npm test, python hand-test.py và python grand-ui-test.py.

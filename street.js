@@ -2,7 +2,7 @@
 if(typeof window!=='undefined'&&document.documentElement&&document.createElement){
  const social=$('#streetSocial'),feed=$('#feed'),party=$('#party'),shop=$('#streetShop')
  const muted=new Set(),phrases=['Chào anh em!','Hay đấy!','Cười chết mất','Chơi tiếp không?','Quá đỉnh!','Nể thật!','Non quá!','Gà thế!','Tuổi gì!','Khóc đi cưng!','Đỡ được không?','Lại đây bố cân!','Tha mình đi!','Đừng cộng nữa!','Cứu tui!','Xin đường sống!','Hết cứu rồi','Mình vô tội!']
- const props=['🥚','🍅','🩴','💣','🧊','🌹','🍺','🐔','💩','🧨','🧋','🎆','🐸']
+ const props=['🥚','🍅','🩴','💣','🧊','🌹','🍺','🐔','💩','🧨','🧋','🎆','🐸','🥧','🪣','🐝','🐟','🧻','👑','🪭','☂️']
  const lines={'+2':'Nhận quà này!','+4':'Tặng bạn bốn lá!','+6':'Đại tiệc bắt đầu!','+?':'Bốc tới sáng luôn!','↩':'Trả lại nhé!','◉':'Soi gương nào!','⬡':'Không dễ thế đâu!','☾':'Quay xe!','⊘':'Ngồi im nhé!','×':'Im lặng nào!','◎':'Chính là bạn!','✉':'Lì xì nè!','⟳':'Đổi chỗ nào!','❄':'Đứng hình!','✹':'Mở hội!'}
  const skinNames=['Hội An','Men ngọc','Dạ quang','Mực tàu','Phượng vàng']
  const cosmetics=[
@@ -93,6 +93,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   const a=point($('#seat'+from+' .portrait')),b=point($('#seat'+to+' .portrait'))
   if(!a||!b)return
   if(!allowMotion()){pop(to,item);return}
+  if(window.graphics15==='low')return pop(to,item)
   const fx=document.createElement('span')
   fx.className='toss';fx.textContent=item
   document.body.append(fx)
@@ -106,13 +107,16 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
  }
  window.partyEvent=(seat,i,to)=>{
   if(!state||state.done||muted.has(seat))return
+  if(i===52)return pop(seat,"🏮")
+  if(i>=45)return window.cast15?.(i-45,seat,pop)
   if(i<24){pop(seat,phrases[i-6]);say(phrases[i-6],seat);return}
   if($('#noThrows').checked||i===32&&!privateParty())return
+  if(window.toy15?.(seat,to,i,props[i-24]))return
   if(i===24&&seat===state.me){festival.eggs=(festival.eggs||0)+1;saveFestival()}
   projectile(seat,to,props[i-24])
  }
  function sendEvent(i){
-  if(i>=24){
+  if(i>=24&&i<45){
    if(Date.now()-throwTime<3000){$('#partyName').textContent='Chờ 3 giây để ném tiếp';return}
    throwTime=Date.now()
   }
@@ -127,6 +131,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   target=seat
   $('#partyName').textContent=!throwing?'Nói nhanh':seat==null?'Chọn người':who[seat]
   if(!throwing){
+   window.quips15?.(box,button,sendEvent)
    phrases.forEach((text,i)=>{if(i<6||i>=12||festival.pack||state.rules.mode==='friends')button(box,text,()=>sendEvent(i+6))})
   }else if(seat==null){
    who.forEach((name,k)=>{if(k!==state.me)button(box,name,()=>partyMenu(true,k))})
@@ -181,6 +186,11 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   const u=s.uno
   if(!u||s.done||u.until<=Date.now()+offset)return
   const mine=u.p===s.me,wait=!u.called
+  if(!wait&&!s.rules.strict&&s.rules.mode!=='custom'){
+   const el=$('#seat'+u.p+' .tag')
+   if(el){el.dataset.safe='✓ Đã hô';setTimeout(()=>{delete el.dataset.safe},Math.max(0,u.until-Date.now()-offset))}
+   return
+  }
   if(!wait&&(mine||!s.counts[s.me]))return
   const bar=$('#actions')
   const b=button(bar,'UNO!',()=>reportUno(u.id,s.me))

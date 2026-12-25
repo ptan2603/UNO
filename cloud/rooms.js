@@ -12,7 +12,8 @@ const online=(p,t)=>!p.bot&&t-p.time<20000
 const all=r=>[...r.seats,...r.watchers]
 function packet(r,p,now,initial){
  const me=r.seats.indexOf(p)
- return {...lobbyFields(r),queued:r.queued||0,now,me,code:r.code,rev:r.rev,title:r.title,limit:r.limit,host:r.seats.findIndex(x=>x.id===r.host),round:r.round,
+ return {...lobbyFields(r),cup:r.cup,listed:!!r.listed,watchable:r.watchable!==false,
+  signals:me>=0?r.signals?.filter(x=>x.side===me%2):undefined,queued:r.queued||0,now,me,code:r.code,rev:r.rev,title:r.title,limit:r.limit,host:r.seats.findIndex(x=>x.id===r.host),round:r.round,
   key:initial?p.key:undefined,who:people(r),ready:r.seats.map(x=>x.ready),avatars:r.seats.map(x=>x.avatar),
   away:r.seats.map(x=>!x.bot&&!online(x,now)),bots:r.seats.map(x=>x.bot),audience:r.watchers.filter(x=>online(x,now)).length,
   state:r.g?view(r.g,me):null}
@@ -47,7 +48,7 @@ function advance(r,t){
 // The SQLite trigger commits results atomically with the winning room revision.
 function awards(r,t){
  const g=r.g
- if(!g?.done||g.teamTie||r.seats.some(x=>!x.portalId||x.bot)||new Set(r.seats.map(x=>x.portalId)).size!==r.seats.length)return []
+ if(!g?.done||g.rules.trial||g.teamTie||r.seats.some(x=>!x.portalId||x.bot)||new Set(r.seats.map(x=>x.portalId)).size!==r.seats.length)return []
  return r.seats.map(({portalId:account,name},i)=>{
   const won=Number(g.rules.mode==='teams'?i%2===g.finish[0]%2:i===g.finish[0])
   return {account,name,ended:t,won,points:won?30:5}
@@ -81,7 +82,7 @@ async function roomAPI(db,m,addr,identity){
  checkMessage(m,check)
  throttleEntry(addr,m.op,check)
  const {op,i}=m
- check(['fill','create','join','watch','resume','sync','start','move','leave','cancelStart','lock','manage','rules','transfer','ready','remove','bot','emoji','chat'].includes(op))
+ check(['signal','swapSeat','fill','create','join','watch','resume','sync','start','move','leave','cancelStart','lock','manage','rules','transfer','ready','remove','bot','emoji','chat'].includes(op))
  if(addr)check(allowRequest('all/'+addr,160,1000),'Quá nhiều yêu cầu. Vui lòng chờ.')
  const quick=op==='create'&&m.quick===true
  const watch=op==='watch'
@@ -114,6 +115,8 @@ async function roomAPI(db,m,addr,identity){
   if(!quick&&r.queued&&joining)fail('Bàn ghép nhanh chỉ nhận người qua hàng chờ.')
   let p,changed=creating,remove=false,error
   if(creating){
+   r.listed=!quick&&!pass&&m.listed===true
+   r.watchable=m.watchable!==false
    if(m.street===true)r.tableRules=settings({mode:'street'})
    r.title=m.title||'Đêm Hội An'
    check(typeof r.title==='string'&&r.title.length<=32)
@@ -121,6 +124,8 @@ async function roomAPI(db,m,addr,identity){
    if(quick){r.title='Phố Đèn';r.limit=4;r.queued=t;check(!pass)}
    r.secret=pass?await hash(pass,r.salt):null
   }
+  if(watch)check(r.watchable!==false,'Chủ phòng đã tắt khán giả.')
+  if(r.cup&&!watch&&joining)check(identity&&r.cupSeats.includes(identity.id)&&!r.seats.some(x=>x.portalId===identity.id),'Ghế dành cho người thi đấu.')
   if(creating||joining){
    if(joining&&(r.locked||r.starts))fail('Phòng đang khóa hoặc đang đếm ngược.')
    if(joining&&r.secret){
@@ -130,14 +135,15 @@ async function roomAPI(db,m,addr,identity){
     check(derived===r.secret,'Sai mật khẩu phòng.')
    }
    prune(r,t)
-   if(joining&&!r.seats.some(x=>!x.bot))fail('Phòng đã đóng.')
+   if(joining&&!r.cup&&!r.seats.some(x=>!x.bot))fail('Phòng đã đóng.')
    check(watch?r.watchers.length<12:!r.g&&r.seats.length<r.limit,'Bàn đã đầy hoặc đã bắt đầu. Bạn có thể xem trận.')
    if(quick&&identity)check(!r.seats.some(x=>x.portalId===identity.id),'Bạn đã ở hàng chờ.')
-   if(quick&&people(r).includes(m.name))m.name='Khách '+crypto.randomUUID().slice(0,6)
+   if((quick||r.cup)&&people(r).includes(m.name))m.name='Khách '+crypto.randomUUID().slice(0,6)
    check(!all(r).some(x=>x.name===m.name),'Tên đã được dùng.')
-   p={id:crypto.randomUUID(),portalId:identity?.id,name:m.name,key:crypto.randomUUID(),frame:[0,1,2,3].includes(m.frame)?m.frame:0,avatar:[0,1,2,3,4,5,6,7].includes(m.avatar)?m.avatar:0,ready:creating||quick,time:t,bot:false,watch}
-   if(creating)r.host=p.id
+   p={id:crypto.randomUUID(),portalId:identity?.id,name:m.name,key:crypto.randomUUID(),frame:[0,1,2,3].includes(m.frame)?m.frame:0,avatar:[0,1,2,3,4,5,6,7].includes(m.avatar)?m.avatar:0,ready:creating||quick||!!(r.cup&&!watch&&!r.seats.length),time:t,bot:false,watch}
+   if(creating||r.cup&&!watch&&!r.seats.length)r.host=p.id
    ;(watch?r.watchers:r.seats).push(p)
+   if(r.cup)r.seats.sort((a,b)=>r.cupSeats.indexOf(a.portalId)-r.cupSeats.indexOf(b.portalId))
    changed=true
   }else{
    p=all(r).find(x=>x.key&&x.key===m.key)
@@ -148,6 +154,8 @@ async function roomAPI(db,m,addr,identity){
   prune(r,t)
   advance(r,t)
   if(!opening&&op!=='sync'){
+   if(r.cup)check(['cancelStart','ready','start','move','leave','emoji','chat','signal'].includes(op)&&!(op==='start'&&r.g&&!r.g.teamTie),'Giải áp dụng luật cố định.')
+   if(r.cup&&op==='start')check(r.seats.length===r.limit,'Chưa đủ người trong cặp đấu.')
    const host=p.id===r.host
    const pos=r.seats.indexOf(p)
    if(op==='leave'){
@@ -164,18 +172,30 @@ async function roomAPI(db,m,addr,identity){
      r.chat.push({name:p.name,text:m.text.trim(),id:++r.chatId})
      r.chat=r.chat.slice(-30)
     }else{
-     check(r.g&&Number.isInteger(i)&&i>=0&&i<37)
-     if(i>=24){
-      check(Number.isInteger(m.target)&&r.seats[m.target]&&m.target!==pos&&t-(p.thrown||0)>=3000,'Chờ 3 giây để ném tiếp.')
-      p.thrown=t
+     check(r.g&&Number.isInteger(i)&&i>=0&&i<53)
+     if(i>=24&&i<45){
+      const reply=p.reply
+      const returning=reply&&reply.until>=t&&reply.from===m.target&&reply.i===i
+      check(Number.isInteger(m.target)&&r.seats[m.target]&&m.target!==pos&&(returning||t-(p.thrown||0)>=3000),'Chờ 3 giây để ném tiếp.')
+      p.thrown=t;delete p.reply
+      if(!returning&&i<43)r.seats[m.target].reply={from:pos,i,until:t+2000}
      }
-     r.icons.push({seat:pos,i,target:i>=24?m.target:undefined,id:++r.emojiId,time:t})
+     r.icons.push({seat:pos,i,target:i>=24&&i<45?m.target:undefined,id:++r.emojiId,time:t})
      r.icons=r.icons.slice(-10)
     }
     p.sent=t
    }else if(m.rev!==r.rev)error='Bàn vừa thay đổi. Hãy chọn lại.'
    else{
-    if(r.queued&&!r.g){
+    if(op==='signal'){
+     check(r.g&&!r.g.done&&r.g.rules.mode==='teams'&&typeof m.text==='string'&&m.text.trim()&&m.text.length<=90&&maySend(p,t),'Tín hiệu không hợp lệ hoặc quá nhanh.')
+     r.signals=[...(r.signals||[]),{seat:pos,side:pos%2,text:m.text.trim(),at:t}].slice(-16)
+     p.sent=t
+    }else if(op==='swapSeat'){
+     check(!r.g&&!r.starts&&host&&r.tableRules?.mode==='teams'&&Number.isInteger(i)&&i!==pos&&r.seats[i]&&r.seats.length===4)
+     const partner=(pos+2)%4
+     ;[r.seats[i],r.seats[partner]]=[r.seats[partner],r.seats[i]]
+     r.seats.forEach(x=>x.ready=x.bot||x===p)
+    }else if(r.queued&&!r.g){
      check(op==='fill'&&host&&r.seats.length===1&&t-r.queued>=15000,'Đang tìm đối thủ.')
      r.seats.push({id:crypto.randomUUID(),name:p.name==='Mai'?'An':'Mai',avatar:2,ready:true,bot:true})
      advance(r,t)
@@ -186,7 +206,7 @@ async function roomAPI(db,m,addr,identity){
      // Changes are committed with the same version check as moves.
     }else if(op==='start'){
      check(host&&r.seats.length>=2&&r.seats.every(x=>x.ready)&&(!r.g||r.g.done),'Chưa thể chia bài.')
-     r.g=deal(people(r),r.tableRules||m.rules,r.g);r.round++
+     delete r.signals;r.g=deal(people(r),r.tableRules||m.rules,r.g);r.round++
     }else if(op==='move')check(r.g&&play(r.g,people(r),pos,i,m),'Lượt không hợp lệ.')
     else{
      check(!r.g)
@@ -201,8 +221,8 @@ async function roomAPI(db,m,addr,identity){
    }
   }
   if(changed||before!==r.rev){
-   if(r.g?.done)r.awards=awards(r,t)
-   else delete r.awards
+   if(r.g?.done&&!r.stats)await finish15(db,r,t)
+   if(!r.g?.done){delete r.awards;delete r.stats;delete r.rated;if(!r.g)delete r.signals}
    const write=quick&&creating?db.prepare('INSERT OR IGNORE INTO rooms(code,version,expires,data) SELECT ?,1,?,? WHERE NOT EXISTS ('+pendingSQL+')').bind(code,t+ttl,JSON.stringify(r),t,t-15000):
     creating?db.prepare('INSERT OR IGNORE INTO rooms(code,version,expires,data) VALUES(?,1,?,?)').bind(code,t+ttl,JSON.stringify(r)):
     remove?db.prepare('DELETE FROM rooms WHERE code=? AND version=?').bind(code,row.version):
@@ -239,9 +259,10 @@ function staticResponse(req,path){
  return new Response(data,{headers})
 }
 async function readCommand(request){
+ const limit=request.headers.get('X-SD-Backup')==='1'?650000:4096
  check(request.headers.get('Sec-Fetch-Site')!=='cross-site','Yêu cầu khác trang.')
- check(request.headers.get('Content-Type')?.split(';')[0].trim()==='application/json'&&Number(request.headers.get('Content-Length'))<=4096&&request.body)
- const reader=request.body.getReader(),buffer=new Uint8Array(4096)
+ check(request.headers.get('Content-Type')?.split(';')[0].trim()==='application/json'&&Number(request.headers.get('Content-Length'))<=limit&&request.body)
+ const reader=request.body.getReader(),buffer=new Uint8Array(limit)
  let n=0
  while(true){
   const {value,done}=await reader.read()
@@ -265,6 +286,18 @@ export default {async fetch(request,env){
   let identity
   try{identity=await portal.identity(command?.portalTicket,env)}
   catch{return json({fatal:true,error:'Phiên portal không hợp lệ. Hãy mở lại game từ portal.'})}
+  const op=command?.op,t=Date.now(),ip=request.headers.get('CF-Connecting-IP')||'local'
+  if(request.headers.get('X-SD-Backup')==='1')check(op==='syncProfile')
+  if(['browse','cup','rank15','travel','syncProfile','stats15'].includes(op)){
+   check(allowRequest('hub/'+ip,120,60000),'Vui lòng chờ.')
+   const db=env.DB
+   if(op==='browse')return json(await browse15(db,identity,t))
+   if(op==='cup')return json(await cup15(db,identity,command,t))
+   if(op==='rank15')return json(await rank15(db,identity,Number(command.team===true),t))
+   if(op==='stats15')return json(await stats15(db,t))
+   if(op==='travel')return json(await travel15(db,identity,t,command.claim===true))
+   return json(await sync15(db,identity,command,t))
+  }
   if(command?.op==='league'){throttleEntry(request.headers.get('CF-Connecting-IP'),'join',check);return json(await league(env.DB,identity,command.week===true))}
   return json(await roomAPI(env.DB,command,request.headers.get('CF-Connecting-IP'),identity))
  }catch(e){if(!e.publicError)console.error(e.message);return json({error:e.publicError?e.message:'Lỗi đồng bộ phòng. Vui lòng thử lại.',fatal:!!e.fatal})}

@@ -73,6 +73,17 @@ function openLog(){
  reportRows('Lá vừa đánh',state.recent.map(c=>'<div class=line>'+who[c.p]+'<b style="padding:5px 10px;color:white;border-radius:9px;background:'+colors[c.c]+'">'+marks[c.c]+' '+(skills[c.n]||c.n)+'</b></div>').join('')||'Chưa ai đánh bài.')
 }
 function rankTable(s){
+ if(s.rules.mode==='teams'&&s.done){
+  const win=s.finish[0]%2
+  const journal=s.journal||[]
+  const tally=who.map((w,p)=>journal.filter(a=>a.p===p&&a.kind==='play').length)
+  return [win,1-win].map((side,index)=>{
+   const pair=[side,side+2]
+   const best=pair.reduce((a,b)=>tally[b]>tally[a]?b:a)
+   return '<div class="duo15"><strong>'+(s.teamTie?'Hòa':index?'🥈':'🥇')+' Đội '+(side?'B':'A')+' · '+s.scores[side]+' điểm</strong>'+
+    pair.map(p=>'<div>'+who[p]+(p===best&&tally[p]?' ⭐':'')+' · '+s.counts[p]+' lá · '+tally[p]+' lượt đánh · '+(s.counters?.[p]||0)+' phản đòn</div>').join('')+'</div>'
+  }).join('')+'<small>⭐ Nhiều lượt đánh nhất đội</small>'
+ }
  const order=who.map((_,i)=>i).sort((a,b)=>s.scores[b]-s.scores[a]||(s.done?roundRank(s,a)-roundRank(s,b):0))
  return '<div class="standing labels"><span>Tổng hạng</span><span>Hạng ván</span><span>Còn lại</span><span>Điểm</span></div>'+order.map(i=>{
   const place=1+order.findIndex(k=>s.scores[k]===s.scores[i])
