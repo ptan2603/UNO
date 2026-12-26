@@ -84,3 +84,24 @@ Nhiệm vụ, xu và lưng bài lưu theo tài khoản trên trình duyệt, dù
 - 1.5.4 thêm sao lưu thủ công theo phiên bản, Cup 8/16/32 người và Vé Hoa Đăng 50 cấp. Mở Phố Hội trên GTK để sử dụng. Khi tải bản sao, dữ liệu cũ được lưu ở khóa previous15 của tài khoản. Không đồng bộ mã ghế, vé đăng nhập hoặc nhạc riêng. Tiến trình cá nhân không quyết định kết quả thi đấu.
 - Cup dùng thứ tự đăng ký để ghép đội. Mở nhánh đấu và vào bàn theo cặp. Khi tất cả sẵn sàng, chủ bàn chia bài. Bấm cập nhật nhánh sau mỗi vòng. Người vắng mặt trước khi bắt đầu có thể khiến giải chờ đến khi hết hạn. Không tự xử thắng khi vắng mặt.
 - Dựng lại HTML rồi chạy cả hai lệnh build của cloud để cập nhật Worker và Docker. SQLite thêm bảng, chỉ mục và trigger khi mở, dùng lại volume phòng hiện tại. Giữ nguyên secret SSO và mã game. Kiểm thử bằng npm test, python hand-test.py và python grand-ui-test.py.
+
+### Bão Sắc Hội An 1.6.0
+
+1. Giữ lá để đọc tác dụng, hoặc bật xem trước kỹ năng ở menu tay bài. Dự báo dùng dữ liệu công khai và tay của chính người chơi.
+2. Trong chuỗi phạt, ẩn bộ lọc trùng lặp. Bấm số cách đỡ để so sánh mức phạt và người nhận.
+3. Phố Đèn, Đại chiến, May mắn, Siêu tốc và 2v2 ưu tiên phòng thủ khi chia, không sinh thêm bài. Khi bị phạt lại trong một vòng, giới hạn nhận 6 lá, hoặc 4 với Thư giãn. Hủy diệt giữ luật cũ.
+4. Vòng UNO trên avatar, cửa sổ thêm 250 ms trên GTK. Máy chủ vẫn kiểm tra mã cửa sổ và thời điểm nhận lệnh.
+5. Vùng chạm 44 px cho công cụ chính ở màn hình nhỏ. Kiểm tra 7, 18 và 30 lá bằng python hand-test.py.
+6. Phố Hội nằm cạnh đấu nhanh, thu gọn hình minh họa trang chủ.
+7. Tổng kết hiện chuỗi lớn nhất, phản đòn và bắt UNO. Chơi tiếp khi thắng, đấu lại khi hòa.
+8. Máy ưu tiên chặn đối thủ ít lá và có thể chuyển tay sắp thắng cho đồng đội. Sao đóng góp tính lượt đánh, phản đòn, bắt UNO và hết bài.
+9. Giữ nguyên 28 kỹ năng, gồm bốn lá tùy chọn. Hiển thị thêm thông tin đổi bài và giới hạn đỡ đòn theo luật.
+10. Bảy bản thoại mới ở Nói, mặc định ưu tiên giọng Việt cục bộ cho câu mới khi có. Trong Phố Hội chọn Giọng nhân vật để đổi. Mã 53 và 57 chỉ dùng với máy hoặc phòng Bạn thân có mật khẩu. Các file 7–13 là lời thoại tổng hợp bằng Sound.
+11. Chat giữ vị trí khi đọc và có nút trở lại tin mới.
+12. Đổi hiệu ứng theo kỹ năng, làm sáng người nhận đòn và bỏ hoạt ảnh trùng nhau.
+13. Giảm bóng đổ và bộ lọc trên bài ở chất lượng thấp, dừng cảnh khi ẩn trang.
+14. Sảnh tự làm mới, ghép nhanh Phố Đèn và Đại chiến theo hàng chờ riêng, nối lại khi quay về trang.
+15. Mục Xếp hạng · Thưởng · Nhật ký gom điểm kỹ năng, điểm tích lũy, nhiệm vụ và Vé Hoa Đăng.
+16. Ván máy có bản khôi phục cục bộ riêng ở đầu lượt. Ván lưu tay nằm trong bản sao tài khoản. Tự lưu cuối ván lên GTK cần bật riêng, dùng phiên bản để phát hiện xung đột. Có thể phục hồi dữ liệu cục bộ trước khi tải.
+
+Chạy npm test và python polish-test.py, python grand-ui-test.py, python hand-test.py. Dựng Worker GTK theo lệnh phía trên. Không thay đổi schema hoặc SSO.

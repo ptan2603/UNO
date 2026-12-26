@@ -1,8 +1,8 @@
 // Browser extensions. The simulation and online server share the same rule engine.
 const checkpointKey=profileScope+'sd.checkpoint.1'
-function readCheckpoint(){
+function readCheckpoint(storageKey=checkpointKey){
  try{
-  const data=JSON.parse(localStorage.getItem(checkpointKey))
+  const data=JSON.parse(localStorage.getItem(storageKey))
   if(!data)return null
   const {game:g,who:w}=data
   const card=a=>a&&[0,1,2,3].includes(a.c)&&(Number.isInteger(a.n)&&a.n>=1&&a.n<=9||typeof a.n==='string'&&Object.hasOwn(skills,a.n))
@@ -26,6 +26,8 @@ function readCheckpoint(){
  }catch{return null}
 }
 if(typeof window!=="undefined"&&document.addEventListener){
+ const autoKey16=checkpointKey+'.auto'
+ let autoStamp=''
  const save=$('#saveRound'),resume=$('#resumeRound'),tempo=$('#tempo'),toast=$('#notice')
  let began,played,casts,last,noticeTimer,flashTimer
  const optionsKey=profileScope+'sd.narration.1'
@@ -94,7 +96,13 @@ if(typeof window!=="undefined"&&document.addEventListener){
   return 'Cấp '+(1+Math.floor(xp/100))+' · '+xp+' XP　'+(daily>=3?'✓ Hoàn thành 3 ván hôm nay':'Hôm nay '+daily+'/3 ván')
  }
  window.lanternHome=()=>{
-  const data=readCheckpoint()
+  const data=readCheckpoint(),auto=readCheckpoint(autoKey16)
+  if(document.createElement&&resume.parentNode){
+   const b=$('#auto16')||document.createElement('button')
+   b.id='auto16';b.textContent='Khôi phục ván gần nhất';b.hidden=!auto
+   b.onclick=()=>resumeRoundNow(true)
+   if(!b.parentNode)resume.parentNode.append(b)
+  }
   save.hidden=true
   resume.hidden=!data
   if(data)resume.textContent='Tiếp tục · '+data.who.length+' người'
@@ -103,22 +111,32 @@ if(typeof window!=="undefined"&&document.addEventListener){
   $('#skillFlash').hidden=true
   speech?.cancel()
  }
- window.saveRoundNow=()=>{
+ window.saveRoundNow=(overwrite=false)=>{
   if(session||!state||state.done)return
   if(expire(game,who)){afterMove(0);return notify('Đã hết lượt. Hãy lưu lại ở lượt mới.')}
   const old=readCheckpoint()
-  if(old&&old.game.matchId!==game.matchId&&!confirm('Ghi đè ván đã lưu trên thiết bị này?'))return
+  if(old&&old.game.matchId!==game.matchId&&!overwrite){
+   const match=game.matchId,box=document.createElement('dialog')
+   box.innerHTML='<p>Thay ván đã lưu bằng ván này?</p><form method="dialog"><button>Hủy</button> <button class="gold" value="save">Thay thế</button></form>'
+   document.body.append(box)
+   box.onclose=()=>{box.remove();if(box.returnValue==='save'&&game?.matchId===match)saveRoundNow(true)}
+   box.showModal();return
+  }
   const now=Date.now()
   try{
-   localStorage.setItem(checkpointKey,JSON.stringify({game,who,announced,remaining:Math.max(0,game.deadline-now),elapsed:Math.max(0,now-began),played,casts}))
+   localStorage.setItem(checkpointKey,JSON.stringify({game,who,announced,savedAt:now,remaining:Math.max(0,game.deadline-now),elapsed:Math.max(0,now-began),played,casts}))
    notify('✓ Đã lưu ván trên trình duyệt này')
   }catch{notify('Không thể lưu. Kiểm tra bộ nhớ trình duyệt.')}
  }
- window.resumeRoundNow=()=>{
-  const data=readCheckpoint()
+ window.resumeRoundNow=(auto=false)=>{
+  const data=readCheckpoint(auto?autoKey16:checkpointKey)
   if(!data||session||state)return notify('Không mở được ván đã lưu.')
   clearTimeout(timer)
   game=data.game
+  if(game.uno){
+   const elapsed=Math.max(0,Date.now()-(data.savedAt||Date.now()))
+   for(const key of ['until','unlock','catchAt'])game.uno[key]+=elapsed
+  }
   who=data.who
   announced=data.announced===true
   began=Date.now()-data.elapsed
@@ -162,6 +180,15 @@ if(typeof window!=="undefined"&&document.addEventListener){
   $('#handTips').hidden=s.done||s.me<0
   desk.classList.toggle('myTurn',!s.done&&s.me===s.turn)
   const key=JSON.stringify([s.matchId,s.turn,s.done,s.msg,s.left,s.recent,s.counts,s.drawn])
+  if(!session&&game&&s.done){
+   try{if(readCheckpoint(autoKey16)?.game.matchId===s.matchId)localStorage.removeItem(autoKey16)}catch{}
+  }else if(!session&&game&&s.me===s.turn&&!s.uno&&!s.done&&key!==autoStamp){
+   const now=Date.now()
+   try{
+    localStorage.setItem(autoKey16,JSON.stringify({game,who,announced,savedAt:now,remaining:Math.max(0,game.deadline-now),elapsed:Math.max(0,now-began),played,casts}))
+    autoStamp=key
+   }catch{}
+  }
   if(s.done)results(s)
   if(key===last)return
   last=key
@@ -192,7 +219,7 @@ if(typeof window!=="undefined"&&document.addEventListener){
   g.hold=setTimeout(()=>{
    blockClick=true
    if(window.pinMode15){window.pin15(a);return}
-   peek.textContent=names[a.c]+' · '+(skills[a.n]||a.n)+' — '+(descriptions[a.n]||'Đánh cùng màu hoặc cùng số.')
+   peek.textContent=(typeof effect16==='function'&&legal(state,a,i)&&state.turn===state.me?effect16(state,a)+' · ':'')+names[a.c]+' · '+(skills[a.n]||a.n)+' — '+(descriptions[a.n]||'Đánh cùng màu hoặc cùng số.')
    peek.style.borderColor=colors[a.c]
    peek.hidden=false
   },380)

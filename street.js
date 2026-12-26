@@ -108,7 +108,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
  window.partyEvent=(seat,i,to)=>{
   if(!state||state.done||muted.has(seat))return
   if(i===52)return pop(seat,"🏮")
-  if(i>=45)return window.cast15?.(i-45,seat,pop)
+  if(i>=45)return window.cast15?.(i>=53?i-46:i-45,seat,pop)
   if(i<24){pop(seat,phrases[i-6]);say(phrases[i-6],seat);return}
   if($('#noThrows').checked||i===32&&!privateParty())return
   if(window.toy15?.(seat,to,i,props[i-24]))return
@@ -150,12 +150,22 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   const key=JSON.stringify(visible)
   if(key===lastChat)return
   lastChat=key
+  const atEnd=feed.scrollHeight-feed.scrollTop-feed.clientHeight<14
+  const first=feed.firstElementChild,top=feed.scrollTop
+  const removed=first&&visible[0]&&first.dataset.mid!==String(visible[0].id)?first.offsetHeight:0
   feed.replaceChildren()
   visible.slice(-30).forEach(c=>{
    const row=document.createElement('div'),name=document.createElement('b')
-   name.textContent=c.name+'  ';row.append(name,document.createTextNode(c.text));feed.append(row)
+   row.dataset.mid=c.id;name.textContent=c.name+'  ';row.append(name,document.createTextNode(c.text));feed.append(row)
   })
-  feed.scrollTop=feed.scrollHeight
+  feed.scrollTop=atEnd?feed.scrollHeight:Math.max(0,top-removed)
+  let latest=$('#latest16')
+  if(!latest){
+   latest=button(social,'↓ Tin mới',()=>{feed.scrollTop=feed.scrollHeight;latest.hidden=true})
+   latest.id='latest16'
+   feed.onscroll=()=>{if(feed.scrollHeight-feed.scrollTop-feed.clientHeight<12)latest.hidden=true}
+  }
+  latest.hidden=atEnd
   feed.classList.remove('faded')
   clearTimeout(feedTimer);feedTimer=setTimeout(()=>feed.classList.add('faded'),5000)
   const last=visible.at(-1)
@@ -184,6 +194,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
  function unoBar(s){
   clearInterval(windowTimer)
   const u=s.uno
+  document.querySelectorAll('.race16').forEach(x=>x.classList.remove('race16'))
   if(!u||s.done||u.until<=Date.now()+offset)return
   const mine=u.p===s.me,wait=!u.called
   if(!wait&&!s.rules.strict&&s.rules.mode!=='custom'){
@@ -192,18 +203,21 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
    return
   }
   if(!wait&&(mine||!s.counts[s.me]))return
+  const ring=$('#seat'+u.p+' .portrait')
+  if(wait)ring?.classList.add('race16')
   const bar=$('#actions')
   const b=button(bar,'UNO!',()=>reportUno(u.id,s.me))
   b.className='unoRace'
   const tick=()=>{
    const now=Date.now()+offset
    if(s!==state||now>=u.until){
-    clearInterval(windowTimer);b.remove()
+    clearInterval(windowTimer);ring?.classList.remove('race16');b.remove()
     if(s===state&&wait){if(!session&&settleUno(game,who))return afterMove(game.turn);render();if(!session)queueBot()}
     return
    }
    const left=((u.until-now)/1000).toFixed(1)
-   b.style.setProperty('--time14',Math.max(0,(u.until-now)/20)+'%')
+   const ratio=Math.min(100,Math.max(0,(u.until-now)/((2000+(s.networkGrace||0))/100)))+'%'
+   b.style.setProperty('--time14',ratio);ring?.style.setProperty('--time16',ratio)
    b.disabled=now<(mine?u.unlock:u.catchAt)||!s.counts[s.me]
    b.textContent=(mine?(b.disabled?'🤐 Cấm Khẩu':'Hô UNO!'):u.called?'Đã hô · +1 nếu bắt':'Bắt UNO!')+' · '+left+'s'
    if(!session&&wait&&u.until-now<380){
@@ -243,10 +257,11 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   const n=s.topCard.n
   if(a.kind==='play'){
    const fx={'◇':'🪞','↻':'🌀','⌛':'🧨','✧':'🎭','✿':'🎁','◐':'🌑','+2':'💫','⬡':'🛡','☾':'🔄','⊘':'⛓','+4':'🐉','+6':'⚡','+?':'🌈','×':'🤐','❄':'🧊','◎':'🎯','✉':'🧧','◉':'🪞','↩':'↩','✹':'🧨','⟳':'🌀'}[n]
-   if(fx)projectile(a.actor,a.target??s.turn,fx)
+   if(fx&&!['+6','+4','+?','❄'].includes(n))projectile(a.actor,a.target??s.turn,fx)
   }
   let line=a.kind==='uno'?s.msg:a.kind==='play'?(s.uno?.called?'UNO!':lines[n]||'Đánh '+(skills[n]||n)):''
   const style=$('#quip').value
+  if(style!=='off'&&!muted.has(a.actor)&&window.context16?.(s,a,pop,style))return
   if(line&&a.kind==='play'&&Math.random()<.35){
    if(style==='wild'&&privateParty())line=['Đù má, lại cộng nữa à!','Mẹ nó, bài gì đen thế!','Bốc đi, bốc nữa đi!'][Math.floor(Math.random()*3)]
    else if(style==='tease')line=['Ủa, tưởng thắng rồi mà?','Ván này để anh lo!','Trời ơi, lại bốc nữa!','Trả lại hết cho ông đấy!','Răng mà bốc nhiều rứa?','Đỡ được không?'][Math.floor(Math.random()*6)]

@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         errors = []
         p.on("pageerror", lambda e: errors.append(str(e)))
         url = 'http://localhost/grand-test'
-        p.route(url, lambda route: route.fulfill(path=Path(__file__).with_name('Sac-Den-1.5.4.html')))
+        p.route(url, lambda route: route.fulfill(path=Path(__file__).with_name('Sac-Den-1.6.0.html')))
         p.goto(url)
         def click(el):
             el.tap() if width == 360 else el.click()

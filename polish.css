@@ -1,0 +1,50 @@
+#home .progress16{color:#ffe3aa;background:#10273ecc;border-color:#ecaf594a}
+#home .homeExtras{flex-wrap:wrap;gap:7px}
+#home .menu{margin-bottom:8px}
+#home .homeExtras button,.progress16{min-height:44px}
+#home #showcase{margin:16px auto 8px}
+#home #showcase .card{width:clamp(62px,min(20vw,11vh),106px)}
+#home h1{margin:10px auto 4px}
+#home #journey{margin:8px auto}
+#panel15 .grid15 button{white-space:pre-line}
+#desk .portrait.race16{outline:3px solid #ffce73;position:relative}
+.portrait.race16:after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffcb59 var(--time16),#270b2570 0);mask:radial-gradient(transparent 54%,black 56%);pointer-events:none}
+#desk #actions .unoRace,#desk #actions button[onclick="toggleCall()"]{font-size:15px;min-height:46px}
+#desk #actions .unoRace{padding-left:34px}
+#desk #actions button[onclick="toggleCall()"]:after{display:none}
+.defending16 #desk #actions button:first-child:not(.unoRace){color:#ffebbc;border-color:#efb86e;background:#174b51}
+.defending16 #desk #actions button:last-child:not(:first-child){border-color:#bf7965}
+#desk footer button.card:focus-visible{outline:3px solid #fff6c3}
+.completed16 #desk #tools,.completed16 #desk #message,.completed16 #scoreBox .outcome small{display:none}
+.recap16{font-size:14px;color:#ffe2a5;margin:5px}
+#latest16{align-self:center;color:#ffda91;min-height:36px}
+#feed{overflow-wrap:anywhere;overscroll-behavior:contain}
+.light16 #desk footer .card svg{filter:none}
+.light16 #desk footer .card{transition:transform .12s}
+.light16 #desk footer.crowded .card{box-shadow:0 2px 3px #0006}
+#partyList button{overflow-wrap:anywhere}
+#partyList button:has(+button){line-height:1.35}
+#desk .quip{pointer-events:none;overflow-wrap:anywhere}
+@media(max-width:680px),(pointer:coarse){
+ #desk #tools button,#desk #actions button,.atTable #desk #reactions button,#desk #reactions button,#desk #tools button.jump14{min-height:44px;min-width:44px}
+ #desk #tools{gap:3px}
+ #desk #tools:has(.jump14:not([hidden])){padding-inline:46px}
+ #desk #tools:has(.jump14:not([hidden])) #smart14{max-width:94px}
+ #desk #reactions button{padding:3px 5px}
+ #desk #actions{min-height:0}
+ #desk #arena:not(.wide){height:clamp(185px,100dvh - var(--headH,68px) - 395px,465px)}
+ .atTable #desk #arena:not(.wide){height:clamp(181px,100dvh - var(--headH,85px) - 449px,460px)}
+ #home .menu button{min-height:46px}
+ #home .menu{gap:6px;margin-top:10px}
+ #home .homeExtras button{font-size:13px;padding:7px 10px}
+ #home #showcase .card{width:clamp(58px,min(18vw,10vh),82px)}
+ #home #showcase{margin:12px auto 4px}
+ #home h1{font-size:clamp(40px,12vw,58px)}
+ #home>p{margin:6px auto;font-size:12px}
+}
+@media(max-width:370px){
+ #desk #tools:has(.jump14:not([hidden])) button:nth-child(2),.atTable #desk #reactions:has(#team15) button:nth-child(5){display:none}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #desk #arena:not(.wide),.atTable #desk #arena:not(.wide){height:calc(100dvh - var(--headH,50px) - 18px)}
+}

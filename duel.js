@@ -2,6 +2,9 @@
 if(typeof window!=='undefined'&&document.createElement&&document.documentElement){
  const dlg=$('#duel15'),panel=$('#panel15'),row=$('footer'),key=profileScope+'sd.duel'
  const lines=[['Anh Ba','Ủa, sao hồi nãy còn một lá mà?'],['Chị Đại','Ván này để chị lo!'],['Cu Tí','Đồng đội ơi, cứu tôi với!'],['Ông Chú','Thôi xong, tình anh em đến đây là hết!'],['O Hội An','Răng mà chơi ác rứa?'],['Đại Ca','Quà quê gửi chú sáu lá!'],['Bình luận viên','Một pha phản công quá đẹp mắt!']]
+ lines.push(['Anh Ba','Mẹ nó, bài gì đen thế!'],['Chị Đại','Bốc đi, bốc nữa đi!'],['Cu Tí','Cay chưa, cay chưa?'],['O Hội An','Đời không như là mơ!'],['Đại Ca','Tao nhớ mặt mày rồi đấy!'],['Ông Chú','Ủa alo, chơi vậy ai chơi lại?'],['Bình luận viên','Thôi xong, toang thật rồi!'])
+ const private16=()=>!session||roster?.protectedRoom&&state?.rules.mode==='friends'
+ const permitted=i=>![7,11].includes(i)||private16()
  const recordings=/*VOICE15*/[]
  let cfg={},playing,latest,reply,signalAt=0
  try{cfg=JSON.parse(localStorage.getItem(key))||{}}catch{}
@@ -44,6 +47,12 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
  function visit(code,watch=false){
   dlg.close();openNet();setNetMode(watch?'watch':'join');$('#code').value=code
  }
+ window.progress16=()=>{
+  page('Thành tích & phần thưởng',null)
+  text('Điểm kỹ năng thay đổi theo đối thủ. Điểm tích lũy ghi nhận các trận hợp lệ trong tuần và tháng.')
+  const links=el(panel,'div','','grid15')
+  for(const [name,action] of [['Đấu hạng đơn',()=>ranking(false)],['Đấu hạng 2v2',()=>ranking(true)],['Vé Hoa Đăng',pass],['Nhiệm vụ',()=>{dlg.close();openQuests()}],['Điểm & nhật ký',()=>{dlg.close();open14()}],['Đồng bộ',sync]])button(links,name,action)
+ }
  window.hub15=()=>{
   page('Hội An Kỳ Đấu',null)
   text(portalUser?'Chào '+portalUser.name+' · ZingMe GTK':'Đăng nhập ZingMe để tích điểm và đồng bộ.')
@@ -56,9 +65,10 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   page('Sảnh Phố Hội')
   btn('Làm mới',browse)
   btn('Tạo phòng',()=>{dlg.close();openNet();setNetMode('create')},'gold')
-  btn('Ghép nhanh',()=>{dlg.close();quickMatch()})
+  btn('Ghép Phố Đèn',()=>{dlg.close();quickMatch()})
+  btn('Ghép Đại chiến',()=>{dlg.close();quickMatch('grand')})
   const list=el(panel,'div','Đang tìm bàn…')
-  const {rooms,invites}=await api('browse')
+  let {rooms,invites}=await api('browse')
   if(!list.isConnected)return
   list.replaceChildren()
   for(const i of invites)button(list,'✉ '+i.name+' mời bạn · '+i.code,()=>visit(i.code))
@@ -80,7 +90,19 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
    }
    if(!entries.children.length)entries.textContent='Chưa có phòng phù hợp. Thử tạo bàn hoặc ghép nhanh.'
   }
-  search.oninput()
+  const count=el(list,'p','')
+  const update=()=>{search.oninput();count.textContent=rooms.length+' bàn công khai · Tự cập nhật sau 10 giây'}
+  update()
+  const poll=async()=>{
+   if(!dlg.open||!list.isConnected)return
+   try{
+    if(!document.hidden&&!entries.contains(document.activeElement)){
+     rooms=(await api('browse')).rooms;update()
+    }
+   }catch{count.textContent='Đang nối lại sảnh…'}
+   if(list.isConnected&&dlg.open)setTimeout(poll,10000)
+  }
+  setTimeout(poll,10000)
  }
  async function friends(){
   page('Mời bạn ZingMe',null)
@@ -178,32 +200,64 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
    saveFestival();apply();note('Đã trang bị · +'+(result.credit||0)+' xu')
   })
  }
- const slots=['sd.look','sd.avatar','sd.results.v1','sd.festival.1','sd.grand','sd.duel','sd.narration.1','sd.coach','sd.assistCall','sd.haptic','sd.pace','sd.noThrows']
+ const slots=['sd.checkpoint.1','sd.look','sd.avatar','sd.results.v1','sd.festival.1','sd.grand','sd.duel','sd.narration.1','sd.coach','sd.assistCall','sd.haptic','sd.pace','sd.noThrows']
  function snapshot(){
   const data={}
   for(const slot of slots)data[slot]=localStorage.getItem(profileScope+slot)
   data.audio=localStorage.getItem(audioKey)
   return JSON.stringify(data)
  }
+ const revisionKey=key+'.revision',autoKey=key+'.auto'
+ try{sessionStorage.setItem(revisionKey,localStorage.getItem(revisionKey)||'0')}catch{}
+ let lastSaved
+ function autoSave16(s){
+  if(!gtkMount||!portalUser||s.me<0||lastSaved===s.matchId)return
+  lastSaved=s.matchId
+  try{
+   if(localStorage.getItem(autoKey)!=='1')return
+   const revision=Number(sessionStorage.getItem(revisionKey)??localStorage.getItem(revisionKey))
+   const status=el($('#scoreBox'),'p','Đang đồng bộ…')
+   api('syncProfile',{revision,data:snapshot()}).then(res=>{
+    rememberRevision(res.revision)
+    status.textContent='✓ Đã sao lưu lên ZingMe'
+   }).catch(e=>status.textContent='Chưa đồng bộ · '+e.message)
+  }catch{}
+ }
+ function rememberRevision(n){
+  localStorage.setItem(revisionKey,n)
+  sessionStorage.setItem(revisionKey,n)
+ }
  async function sync(){
   const r=await api('syncProfile')
   page('Đồng bộ tài khoản')
   text(r.saved?'Bản trên máy chủ · '+new Date(r.saved).toLocaleString('vi-VN'):'Chưa có bản sao. Dùng Lưu để chuyển dữ liệu cũ từ máy này.')
-  text('Gồm XP, xu, nhiệm vụ, trang trí, lịch sử, cài đặt và luật yêu thích. Tải về thay thế dữ liệu trên máy này. Điểm xếp hạng được tính riêng trên máy chủ.')
+  text('Gồm ván lưu tay, XP, xu, nhiệm vụ, trang trí, lịch sử, cài đặt và luật yêu thích. Tải về thay thế dữ liệu trên máy này. Điểm xếp hạng được tính riêng trên máy chủ.')
+  const enabled=localStorage.getItem(autoKey)==='1'
+  btn(enabled?'Tắt tự lưu cuối ván':'Bật tự lưu cuối ván',async()=>{
+   if(enabled)localStorage.removeItem(autoKey)
+   else{
+    if(r.revision&&Number(localStorage.getItem(revisionKey))!==r.revision)return note('Hãy tải bản mới hoặc lưu thủ công trước khi bật.')
+    rememberRevision(r.revision);localStorage.setItem(autoKey,'1')
+   }
+   await sync()
+  })
   btn('Lưu lên ZingMe',async()=>{
    if(r.saved&&!await ask('Thay thế bản sao trên máy chủ bằng dữ liệu thiết bị này?'))return
    const res=await api('syncProfile',{revision:r.revision,data:snapshot()})
+   rememberRevision(res.revision)
    await sync();note('Đã lưu bản '+res.revision)
   },'gold')
-  if(r.snapshot)btn('Tải về thiết bị',async()=>{
+  const previous=localStorage.getItem(profileScope+'previous15')
+  for(const [label,source] of [['Tải về thiết bị',r.snapshot],['Khôi phục dữ liệu trước khi tải',previous]])if(source)btn(label,async()=>{
    if(!await ask('Sao lưu cục bộ rồi thay thế tiến trình trên thiết bị và tải lại game?'))return
-   const backup=JSON.parse(r.snapshot)
+   const backup=JSON.parse(source)
    localStorage.setItem(profileScope+'previous15',snapshot())
    for(const slot of [...slots,'audio']){
     const value=backup[slot],k=slot==='audio'?audioKey:profileScope+slot
     if(typeof value==='string')localStorage.setItem(k,value)
     else if(value===null)localStorage.removeItem(k)
    }
+   if(source===r.snapshot)rememberRevision(r.revision);else localStorage.removeItem(autoKey)
    location.reload()
   })
  }
@@ -221,14 +275,34 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
  function speak(i){
   playing?.pause()
   if(cfg.silent||isQuiet())return
+  const synth=window.speechSynthesis
+  const voice=synth?.getVoices().find(v=>/^vi([-_]|$)/i.test(v.lang)&&v.localService)
+  if(voice&&i>=7&&!cfg.studio){
+   const line=new SpeechSynthesisUtterance(lines[i][1])
+   line.voice=voice;line.lang=voice.lang;line.volume=+$('#voiceLevel').value/100
+   synth.cancel();synth.speak(line);return
+  }
   urls[i]??=URL.createObjectURL(new Blob([Uint8Array.from(atob(recordings[i]),c=>c.charCodeAt(0))],{type:'audio/mpeg'}))
   playing=new Audio(urls[i]);playing.volume=+$('#voiceLevel').value/100
   playing.play().catch(()=>{})
  }
- window.cast15=(i,seat,pop)=>{if(lines[i]){pop(seat,lines[i][1]);speak(i)}}
+ window.cast15=(i,seat,pop)=>{if(lines[i]&&permitted(i)){pop(seat,lines[i][1]);speak(i)}}
+ let lastVoice=0,lastLine=-1
+ window.context16=(s,a,pop,style)=>{
+  if(cfg.silent||Date.now()-lastVoice<5500)return false
+  const wild=style==='wild'&&private16()
+  const pool=a.kind==='draw'&&a.amount>=4?(wild?[7,10,11,12,13]:[10,12,13]):
+   a.kind==='play'&&s.debt>=4?(style==='tease'||wild?[8,9,6]:[6,8]):[]
+  const choices=pool.filter(i=>i!==lastLine)
+  if(!choices.length)return false
+  lastVoice=Date.now();lastLine=choices[Math.floor(Math.random()*choices.length)]
+  cast15(lastLine,a.actor,pop);return true
+ }
  window.quips15=(box,add,send)=>{
   if(festival.pass15>=5)add(box,'🏮',()=>send(52))
-  lines.forEach(([name,line],i)=>add(box,'🎙 '+name+' · '+line,()=>send(45+i)))
+  for(const i of [7,8,9,10,11,12,13,0,1,2,3,4,5,6]){
+   if(permitted(i))add(box,'🎙 '+lines[i][0]+' · '+lines[i][1],()=>send(i<7?45+i:46+i))
+  }
  }
  function toggle(parent,prop,label){
   const b=button(parent,'',()=>{cfg[prop]=!cfg[prop];update();save();apply()})
@@ -238,6 +312,8 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
  function voices(){
   page('Giọng nhân vật')
   toggle(panel,'silent','Tắt giọng nhân vật')
+  toggle(panel,'studio','Ưu tiên giọng thu sẵn')
+  text('Bảy câu mới ưu tiên giọng Việt cục bộ nếu có. Hai câu mạnh chỉ gửi khi đấu máy hoặc phòng Bạn thân có mật khẩu.')
   text('Chạm để nghe thử. Trong ván, chọn Nói để gửi kèm phụ đề. Âm lượng theo mục Giọng nói.')
   lines.forEach(([n,l],i)=>btn('▶ '+n+' · '+l,()=>speak(i),'line15'))
  }
@@ -281,13 +357,15 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
  }
  const air=el(document.body,'div','','air15')
  function apply(){
-  if(cfg.silent)playing?.pause()
+  if(cfg.silent){playing?.pause();window.speechSynthesis?.cancel()}
   window.zoom15=(cfg.zoom||100)/100;window.pinMode15=cfg.pin
   window.sizeHand15?.()
   const body=document.body.classList
   body.toggle('compact15',!!cfg.compact)
   for(const n of [10,20,30,40])body.toggle('reward'+n,festival.pass15>=n||n===20&&!!festival.frame15)
   const q=allowMotion()?cfg.quality??1:0
+  window.graphics15=q?'normal':'low'
+  document.body.classList.toggle('light16',q<2)
   if(+air.dataset.q===q)return
   air.dataset.q=q;air.replaceChildren()
   if(q)for(let i=0;i<(q===2?14:4);i++){
@@ -344,9 +422,13 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   $('#handTips').textContent=cfg.pin?'Giữ để ghim · Chạm để đánh':'Giữ để xem · Kéo lên bàn để đánh'
   if(shown.length&&row.scrollWidth>row.clientWidth+2)$('#handTips').textContent=shown[0]+'–'+shown.at(-1)+' / '+row.children.length+' lá · Vuốt ngang'
  }
- row.addEventListener('scroll',range,{passive:true})
+ let pendingRange=0
+ function scheduleRange(){if(!pendingRange)pendingRange=requestAnimationFrame(()=>{pendingRange=0;range()})}
+ row.addEventListener('scroll',scheduleRange,{passive:true})
+ document.addEventListener('visibilitychange',()=>{air.hidden=document.hidden;if(document.hidden)playing?.pause()})
  window.render15=s=>{
-  apply();marks(s);requestAnimationFrame(range)
+  if(s.done)autoSave16(s)
+  marks(s);scheduleRange()
   const enabled=session&&gtkMount&&s.rules.mode==='teams'&&s.me>=0&&!s.done
   if(enabled&&!$('#team15'))button($('#reactions'),'🤝 Đội',team).id='team15'
   if(!enabled)$('#team15')?.remove()
@@ -362,12 +444,13 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   if(s.done&&festival.pass15>=25)speak(6)
   if(!allowMotion()||cfg.quality===0||a.kind!=='play')return
   const n=s.topCard.n
-  const icon=({'+6':'🔥','+?':'🌊','∞':'🧶','∩':'🧲','◉?':'🔮','彡':'🪭','❄':'❄️','+4':'⚡'})[n]
+  const icon=({'+6':'🌊','+?':'🌈','∞':'🧶','∩':'🧲','◉?':'🔮','彡':'🪭','❄':'❄️','+4':'🐉'})[n]
   if(!icon&&!(festival.pass15>=15&&s.done))return
   const dest=$('#seat'+(a.target??s.turn))?.getBoundingClientRect()
   if(!dest)return
   const fx=el(document.body,'div',icon||'🎆','flash15')
   fx.animate([{left:'50%',top:'50%',scale:.6},{left:dest.x+dest.width/2+'px',top:dest.y+'px',scale:1.5,opacity:0}],650).finished.then(()=>fx.remove())
  }
+ $('#preferences')?.addEventListener('close',apply)
  apply()
 }

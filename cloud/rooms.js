@@ -38,6 +38,7 @@ function advance(r,t){
  }
  if(countdown(r,t,x=>online(x,t)))r.rev++
  if(!r.g||r.g.done)return
+ r.g.networkGrace=250
  if(settleUno(r.g,people(r),t))r.rev++
  const p=r.seats[r.g.turn]
  if(expire(r.g,people(r))||(!online(p,t)&&t>=r.next&&autoMove(r.g,people(r)))){
@@ -85,6 +86,7 @@ async function roomAPI(db,m,addr,identity){
  check(['signal','swapSeat','fill','create','join','watch','resume','sync','start','move','leave','cancelStart','lock','manage','rules','transfer','ready','remove','bot','emoji','chat'].includes(op))
  if(addr)check(allowRequest('all/'+addr,160,1000),'Quá nhiều yêu cầu. Vui lòng chờ.')
  const quick=op==='create'&&m.quick===true
+ const queueMode=m.queueMode==='grand'?'grand':'street'
  const watch=op==='watch'
  let creating=op==='create',joining=op==='join'||watch
  const opening=creating||joining||op==='resume'
@@ -96,13 +98,13 @@ async function roomAPI(db,m,addr,identity){
  if(creating)await db.prepare('DELETE FROM rooms WHERE code IN (SELECT code FROM rooms WHERE expires <= ? ORDER BY expires LIMIT 100)').bind(Date.now()).run()
  // A guarded INSERT prevents simultaneous searches from opening separate empty tables.
  const pendingSQL=`SELECT code FROM rooms WHERE expires>? AND json_extract(data,'$.queued')>0
-  AND json_extract(data,'$.g') IS NULL AND json_array_length(data,'$.seats')<4
+  AND coalesce(json_extract(data,'$.tableRules.mode'),'street')=? AND json_extract(data,'$.g') IS NULL AND json_array_length(data,'$.seats')<4
   AND json_extract(data,'$.seats[0].time')>? ORDER BY json_extract(data,'$.queued') LIMIT 1`
  let derived,salt
  for(let retry=0;retry<6;retry++){
   if(quick){
    const now=Date.now()
-   const waiting=await db.prepare(pendingSQL).bind(now,now-15000).first()
+   const waiting=await db.prepare(pendingSQL).bind(now,queueMode,now-15000).first()
    joining=!!waiting;creating=!joining
    code=waiting?.code||crypto.randomUUID().slice(0,6).toUpperCase()
   }
@@ -121,7 +123,7 @@ async function roomAPI(db,m,addr,identity){
    r.title=m.title||'Đêm Hội An'
    check(typeof r.title==='string'&&r.title.length<=32)
    r.limit=Number.isInteger(m.limit)&&m.limit>=2&&m.limit<=8?m.limit:8
-   if(quick){r.title='Phố Đèn';r.limit=4;r.queued=t;check(!pass)}
+   if(quick){r.tableRules=settings({mode:queueMode});r.title=streetModes[queueMode];r.limit=4;r.queued=t;check(!pass)}
    r.secret=pass?await hash(pass,r.salt):null
   }
   if(watch)check(r.watchable!==false,'Chủ phòng đã tắt khán giả.')
@@ -172,7 +174,7 @@ async function roomAPI(db,m,addr,identity){
      r.chat.push({name:p.name,text:m.text.trim(),id:++r.chatId})
      r.chat=r.chat.slice(-30)
     }else{
-     check(r.g&&Number.isInteger(i)&&i>=0&&i<53)
+     check(r.g&&Number.isInteger(i)&&i>=0&&i<60&&(![53,57].includes(i)||r.secret&&r.g.rules.mode==='friends'))
      if(i>=24&&i<45){
       const reply=p.reply
       const returning=reply&&reply.until>=t&&reply.from===m.target&&reply.i===i
@@ -184,7 +186,7 @@ async function roomAPI(db,m,addr,identity){
      r.icons=r.icons.slice(-10)
     }
     p.sent=t
-   }else if(m.rev!==r.rev)error='Bàn vừa thay đổi. Hãy chọn lại.'
+   }else if(m.rev!==r.rev&&!(op==='move'&&i===-3&&r.g?.uno&&m.windowId===r.g.uno.id))error='Bàn vừa thay đổi. Hãy chọn lại.'
    else{
     if(op==='signal'){
      check(r.g&&!r.g.done&&r.g.rules.mode==='teams'&&typeof m.text==='string'&&m.text.trim()&&m.text.length<=90&&maySend(p,t),'Tín hiệu không hợp lệ hoặc quá nhanh.')
@@ -223,7 +225,7 @@ async function roomAPI(db,m,addr,identity){
   if(changed||before!==r.rev){
    if(r.g?.done&&!r.stats)await finish15(db,r,t)
    if(!r.g?.done){delete r.awards;delete r.stats;delete r.rated;if(!r.g)delete r.signals}
-   const write=quick&&creating?db.prepare('INSERT OR IGNORE INTO rooms(code,version,expires,data) SELECT ?,1,?,? WHERE NOT EXISTS ('+pendingSQL+')').bind(code,t+ttl,JSON.stringify(r),t,t-15000):
+   const write=quick&&creating?db.prepare('INSERT OR IGNORE INTO rooms(code,version,expires,data) SELECT ?,1,?,? WHERE NOT EXISTS ('+pendingSQL+')').bind(code,t+ttl,JSON.stringify(r),t,queueMode,t-15000):
     creating?db.prepare('INSERT OR IGNORE INTO rooms(code,version,expires,data) VALUES(?,1,?,?)').bind(code,t+ttl,JSON.stringify(r)):
     remove?db.prepare('DELETE FROM rooms WHERE code=? AND version=?').bind(code,row.version):
     db.prepare('UPDATE rooms SET version=version+1,data=?,expires=? WHERE code=? AND version=?').bind(JSON.stringify(r),t+ttl,code,row.version)
