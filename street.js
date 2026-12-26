@@ -10,33 +10,16 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   ['scene',['Bàn gốc','Đêm tím','Lam sương'],[0,40,60]],['trail',['Tung nhẹ','Sao rơi','Hoa đào'],[0,30,50]],
   ['voice',['Tự nhiên','Sóc nâu','Trầm ấm'],[0,40,40]],['win',['Hoa đăng','Mưa vàng'],[0,50]],
   ['pack',['Vui vẻ','Chọc ghẹo'],[0,30]]]
- const speech=window.speechSynthesis
  let collapsed=false,target,throwTime=0,previousKey='',windowTimer,feedTimer,lastChat=''
  function button(parent,name,action){
   const b=document.createElement('button')
   b.textContent=name;b.onclick=action;parent.append(b);return b
  }
- function chooseVoice(){
-  const select=$('#dialect')
-  select.replaceChildren(new Option('Tự động',''))
-  for(const v of speech?.getVoices().filter(v=>/^vi([-_]|$)/i.test(v.lang))||[])select.add(new Option(v.name,v.name))
-  select.value=festival.dialect||''
- }
- chooseVoice()
- speech?.addEventListener('voiceschanged',chooseVoice)
  $('#quip').value=festival.quip||'off'
- $('#quip').onchange=()=>{festival.quip=$('#quip').value;saveFestival();speech?.cancel()}
- $('#dialect').onchange=()=>{festival.dialect=$('#dialect').value;saveFestival()}
+ $('#quip').onchange=()=>{festival.quip=$('#quip').value;saveFestival();window.sacVoice.stop('quip')}
  function privateParty(){return session&&roster?.protectedRoom&&state?.rules.mode==='friends'}
  function say(text,seat){
-  if(!speech||!text||muted.has(seat)||$('#quip').value==='off'||isQuiet())return
-  const voices=speech.getVoices().filter(v=>/^vi([-_]|$)/i.test(v.lang))
-  if(!voices.length)return
-  const line=new SpeechSynthesisUtterance(text)
-  line.voice=voices.find(v=>v.name===$('#dialect').value)||voices[0]
-  line.lang='vi-VN';line.volume=+$('#voiceLevel').value/100
-  line.pitch=[1,1.5,.72][festival.voice||0]
-  speech.cancel();speech.speak(line)
+  if(!muted.has(seat)&&$('#quip').value!=='off')window.sacVoice.play(text,'quip')
  }
  function applyStyle(){
   for(const [key] of cosmetics)document.body.dataset[key]=festival[key]||0
@@ -263,7 +246,11 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   const style=$('#quip').value
   if(style!=='off'&&!muted.has(a.actor)&&window.context16?.(s,a,pop,style))return
   if(line&&a.kind==='play'&&Math.random()<.35){
-   if(style==='wild'&&privateParty())line=['Đù má, lại cộng nữa à!','Mẹ nó, bài gì đen thế!','Bốc đi, bốc nữa đi!'][Math.floor(Math.random()*3)]
+   if(style==='wild'&&privateParty()){
+    const clip=[null,7,8][Math.floor(Math.random()*3)]
+    if(clip!==null&&!muted.has(a.actor))return window.cast15(clip,a.actor,pop)
+    line='Đù má, lại cộng nữa à!'
+   }
    else if(style==='tease')line=['Ủa, tưởng thắng rồi mà?','Ván này để anh lo!','Trời ơi, lại bốc nữa!','Trả lại hết cho ông đấy!','Răng mà bốc nhiều rứa?','Đỡ được không?'][Math.floor(Math.random()*6)]
   }
   if(line&&style!=='off'&&!muted.has(a.actor)){pop(a.actor,line);setTimeout(()=>{if(s===state)say(line,a.actor)},100)}

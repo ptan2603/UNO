@@ -1,12 +1,10 @@
 // Kỳ Đấu · menus are optional for offline players and isolated by profile.
 if(typeof window!=='undefined'&&document.createElement&&document.documentElement){
  const dlg=$('#duel15'),panel=$('#panel15'),row=$('footer'),key=profileScope+'sd.duel'
- const lines=[['Anh Ba','Ủa, sao hồi nãy còn một lá mà?'],['Chị Đại','Ván này để chị lo!'],['Cu Tí','Đồng đội ơi, cứu tôi với!'],['Ông Chú','Thôi xong, tình anh em đến đây là hết!'],['O Hội An','Răng mà chơi ác rứa?'],['Đại Ca','Quà quê gửi chú sáu lá!'],['Bình luận viên','Một pha phản công quá đẹp mắt!']]
- lines.push(['Anh Ba','Mẹ nó, bài gì đen thế!'],['Chị Đại','Bốc đi, bốc nữa đi!'],['Cu Tí','Cay chưa, cay chưa?'],['O Hội An','Đời không như là mơ!'],['Đại Ca','Tao nhớ mặt mày rồi đấy!'],['Ông Chú','Ủa alo, chơi vậy ai chơi lại?'],['Bình luận viên','Thôi xong, toang thật rồi!'])
+ const lines=piperLines
  const private16=()=>!session||roster?.protectedRoom&&state?.rules.mode==='friends'
  const permitted=i=>![7,11].includes(i)||private16()
- const recordings=/*VOICE15*/[]
- let cfg={},playing,latest,reply,signalAt=0
+ let cfg={},latest,reply,signalAt=0
  try{cfg=JSON.parse(localStorage.getItem(key))||{}}catch{}
  function save(){try{localStorage.setItem(key,JSON.stringify(cfg))}catch{}}
  function el(parent,tag,label,cls=''){
@@ -271,20 +269,16 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
    box.showModal()
   })
  }
- const urls=[]
- function speak(i){
-  playing?.pause()
-  if(cfg.silent||isQuiet())return
-  const synth=window.speechSynthesis
-  const voice=synth?.getVoices().find(v=>/^vi([-_]|$)/i.test(v.lang)&&v.localService)
-  if(voice&&i>=7&&!cfg.studio){
-   const line=new SpeechSynthesisUtterance(lines[i][1])
-   line.voice=voice;line.lang=voice.lang;line.volume=+$('#voiceLevel').value/100
-   synth.cancel();synth.speak(line);return
+ function voiceNote(message){
+  if(dlg.open)note(message)
+  else $('#voiceInfo').textContent=message
+ }
+ function speak(i,preview=false){
+  if(cfg.silent){
+   if(preview)voiceNote('Hãy bật lại giọng nhân vật trong Phố Hội để nghe thử.')
+   return
   }
-  urls[i]??=URL.createObjectURL(new Blob([Uint8Array.from(atob(recordings[i]),c=>c.charCodeAt(0))],{type:'audio/mpeg'}))
-  playing=new Audio(urls[i]);playing.volume=+$('#voiceLevel').value/100
-  playing.play().catch(()=>{})
+  window.sacVoice.character(i,preview?voiceNote:null)
  }
  window.cast15=(i,seat,pop)=>{if(lines[i]&&permitted(i)){pop(seat,lines[i][1]);speak(i)}}
  let lastVoice=0,lastLine=-1
@@ -309,13 +303,13 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   function update(){b.textContent=label+(cfg[prop]?' · Bật':' · Tắt');b.setAttribute('aria-pressed',!!cfg[prop])}
   update()
  }
+ $('#piperTry').onclick=()=>speak(8,true)
  function voices(){
   page('Giọng nhân vật')
   toggle(panel,'silent','Tắt giọng nhân vật')
-  toggle(panel,'studio','Ưu tiên giọng thu sẵn')
-  text('Bảy câu mới ưu tiên giọng Việt cục bộ nếu có. Hai câu mạnh chỉ gửi khi đấu máy hoặc phòng Bạn thân có mật khẩu.')
+  text('14 câu thoại Piper tiếng Việt có sẵn trong game. Hai câu mạnh chỉ gửi khi đấu máy hoặc phòng Bạn thân có mật khẩu.')
   text('Chạm để nghe thử. Trong ván, chọn Nói để gửi kèm phụ đề. Âm lượng theo mục Giọng nói.')
-  lines.forEach(([n,l],i)=>btn('▶ '+n+' · '+l,()=>speak(i),'line15'))
+  lines.forEach(([n,l],i)=>btn('▶ '+n+' · '+l,()=>speak(i,true),'line15'))
  }
  const pin=a=>a.c+':'+a.n
  let pinned=new Set()
@@ -357,7 +351,7 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
  }
  const air=el(document.body,'div','','air15')
  function apply(){
-  if(cfg.silent){playing?.pause();window.speechSynthesis?.cancel()}
+  if(cfg.silent)window.sacVoice.stop('character')
   window.zoom15=(cfg.zoom||100)/100;window.pinMode15=cfg.pin
   window.sizeHand15?.()
   const body=document.body.classList
@@ -425,7 +419,7 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
  let pendingRange=0
  function scheduleRange(){if(!pendingRange)pendingRange=requestAnimationFrame(()=>{pendingRange=0;range()})}
  row.addEventListener('scroll',scheduleRange,{passive:true})
- document.addEventListener('visibilitychange',()=>{air.hidden=document.hidden;if(document.hidden)playing?.pause()})
+ document.addEventListener('visibilitychange',()=>{air.hidden=document.hidden})
  window.render15=s=>{
   if(s.done)autoSave16(s)
   marks(s);scheduleRange()

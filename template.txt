@@ -123,10 +123,10 @@ section{min-height:218px}footer{padding-top:12px}
 <label class=prefRow>Rung khi đến lượt<input id=haptic type=checkbox></label>
 <label class=prefRow>Nhịp hiệu ứng<select id=pace><option value="1">Vừa</option><option value="1.6">Nhanh</option><option value=".75">Chậm</option></select></label>
 <label class=prefRow>Giọng khi đánh<select id=quip><option value=off>Tắt</option><option value=nice>Vui vẻ</option><option value=tease>Cà khịa</option><option value=wild>Bạn thân · phòng có mật khẩu</option></select></label>
-<label class=prefRow>Giọng Việt<select id=dialect><option value="">Tự động</option></select></label>
+<label class=prefRow>Giọng đọc lượt<select id=dialect><option value="">Tự động</option></select></label>
 <label class=prefRow>Tắt ném đồ<input type=checkbox id=noThrows></label>
 <button onclick="market()">Chợ Đêm · Skin lá bài</button>
-<div id=voicePanel><label><input type=checkbox id=voiceOn> Đọc lượt tiếng Việt</label><input type=range min=0 max=100 value=80 aria-label="Âm lượng giọng đọc" id=voiceLevel><button id=voiceTry>Nghe thử</button><small id=voiceInfo role=status></small></div>
+<div id=voicePanel><label><input type=checkbox id=voiceOn> Đọc lượt tiếng Việt</label><input type=range min=0 max=100 value=80 aria-label="Âm lượng giọng đọc" id=voiceLevel><button id=voiceTry>Nghe đọc lượt</button><button id=piperTry>Nghe thử Piper</button><small id=voiceInfo role=status></small></div>
 <div class=prefTitle>ÂM THANH</div><label class=prefRow>Giai điệu<select id=trackSelect onchange="changeOption('track',+this.value)"><option value=0>Đêm Hội An</option><option value=1>Sông Hoài</option><option value=2>Hội hoa đăng</option><option id=ownChoice value=3 hidden>Nhạc của tôi</option></select></label>
 <div class=musicPanel><input hidden type=file accept="audio/*,.mp3,.wav,.m4a,.ogg" id=localSong onchange="importSong(this)">
 <div class=songButtons><button onclick="$('#localSong').click()">＋ Chọn nhạc từ máy</button><button hidden id=songToggle onclick="toggleSong()">Tạm dừng</button><button hidden id=clearSong onclick="removeSong()">Gỡ</button></div>

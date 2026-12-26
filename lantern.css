@@ -74,3 +74,6 @@
 #leaveDialog{max-width:min(90vw,390px);padding:22px}
 #leaveDialog button{min-height:44px;margin:4px}
 body:has(#desk:not([hidden])) header #leaveTable{display:inline-block;visibility:visible;background:#64293a;border-color:#ffae83;color:#fff0d6;min-height:36px}
+
+#dialect{max-width:64%;min-width:0;text-overflow:ellipsis}
+#voiceInfo{overflow-wrap:anywhere}

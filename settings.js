@@ -103,7 +103,10 @@ function syncMix(){
 }
 function audioError(){$('#audioNote').textContent='Không thể phát âm thanh trên trình duyệt này.'}
 function unlockMix(){
- if(isQuiet()||(!prefs.fx&&!prefs.music))return
+ // Unlock on a user gesture even with music and effects off. A remote
+ // character reaction may be received later, outside that gesture.
+ if(typeof window==='undefined'||isQuiet()||(!prefs.fx&&!prefs.music&&!window.sacVoice?.enabled()))return
+ if(!window.AudioContext&&!window.webkitAudioContext)return
  try{
   if(!audioCtx){
    audioCtx=new (window.AudioContext||window.webkitAudioContext)()
