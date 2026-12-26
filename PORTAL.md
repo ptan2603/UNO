@@ -96,7 +96,7 @@ Nhiệm vụ, xu và lưng bài lưu theo tài khoản trên trình duyệt, dù
 7. Tổng kết hiện chuỗi lớn nhất, phản đòn và bắt UNO. Chơi tiếp khi thắng, đấu lại khi hòa.
 8. Máy ưu tiên chặn đối thủ ít lá và có thể chuyển tay sắp thắng cho đồng đội. Sao đóng góp tính lượt đánh, phản đòn, bắt UNO và hết bài.
 9. Giữ nguyên 28 kỹ năng, gồm bốn lá tùy chọn. Hiển thị thêm thông tin đổi bài và giới hạn đỡ đòn theo luật.
-10. Bảy bản thoại mới ở Nói, mặc định ưu tiên giọng Việt cục bộ cho câu mới khi có. Trong Phố Hội chọn Giọng nhân vật để đổi. Mã 53 và 57 chỉ dùng với máy hoặc phòng Bạn thân có mật khẩu. Các file 7–13 là lời thoại tổng hợp bằng Sound.
+10. Cài đặt → Giọng Việt áp dụng cho đọc lượt, lời khi đánh và cả 14 câu trong Giọng nhân vật. Tự động ưu tiên giọng tự nhiên tiếng Việt. Nếu giọng mạng không kết nối được, game thử giọng Việt cục bộ trước khi chuyển sang phụ đề. Không phát lại các file MP3 cũ. Mã 53 và 57 chỉ dùng với máy hoặc phòng Bạn thân có mật khẩu.
 11. Chat giữ vị trí khi đọc và có nút trở lại tin mới.
 12. Đổi hiệu ứng theo kỹ năng, làm sáng người nhận đòn và bỏ hoạt ảnh trùng nhau.
 13. Giảm bóng đổ và bộ lọc trên bài ở chất lượng thấp, dừng cảnh khi ẩn trang.

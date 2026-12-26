@@ -31,7 +31,7 @@ if(typeof window!=="undefined"&&document.addEventListener){
  const save=$('#saveRound'),resume=$('#resumeRound'),tempo=$('#tempo'),toast=$('#notice')
  let began,played,casts,last,noticeTimer,flashTimer
  const optionsKey=profileScope+'sd.narration.1'
- const speech=window.speechSynthesis,on=$('#voiceOn'),volume=$('#voiceLevel'),info=$('#voiceInfo')
+ const on=$('#voiceOn'),volume=$('#voiceLevel')
  try{
   const cfg=JSON.parse(localStorage.getItem(optionsKey))
   if(cfg){
@@ -49,30 +49,12 @@ if(typeof window!=="undefined"&&document.addEventListener){
   clearTimeout(noticeTimer)
   noticeTimer=setTimeout(()=>toast.hidden=true,2300)
  }
- function vietnamese(){
-  const voice=speech?.getVoices().find(v=>/^vi([-_]|$)/i.test(v.lang))
-  info.textContent=voice?'Giọng thiết bị · '+voice.name:'Chưa có giọng tiếng Việt trên thiết bị. Vẫn hiển thị thông báo chữ.'
-  return voice
- }
  function speak(text,preview=false){
-  if(isQuiet()){if(preview)info.textContent='Hãy bật âm thanh để nghe thử.';return}
-  if(!preview&&!on.checked)return
-  const voice=vietnamese()
-  if(!voice)return
-  speech.cancel()
-  const line=new SpeechSynthesisUtterance(text)
-  line.voice=voice
-  line.lang='vi-VN'
-  line.volume=Number(volume.value)/100
-  line.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))info.textContent='Thiết bị chưa phát được giọng đọc.'}
-  speech.speak(line)
+  if(preview||on.checked)window.sacVoice?.play(text,'turn',preview)
  }
- vietnamese()
- speech?.addEventListener('voiceschanged',vietnamese)
- on.onchange=()=>{remember();if(on.checked)speak('Đến lượt bạn');else speech?.cancel()}
+ on.onchange=()=>{remember();if(on.checked)speak('Đến lượt bạn');else window.sacVoice?.stop('turn')}
  volume.onchange=tempo.onchange=remember
  $('#voiceTry').onclick=()=>speak('Bão bài. Bạn cần đỡ hai lá.',true)
- $('#muteOption').addEventListener('change',()=>{if(prefs.mute)speech?.cancel()})
  window.botDelay=()=>Number(tempo.value)
  window.duelNow=()=>{
   if($('#localMode').value==='teams')$('#localMode').value='street'
@@ -109,7 +91,7 @@ if(typeof window!=="undefined"&&document.addEventListener){
   $('#journey').textContent=journey()
   last=null
   $('#skillFlash').hidden=true
-  speech?.cancel()
+  window.sacVoice?.stop()
  }
  window.saveRoundNow=(overwrite=false)=>{
   if(session||!state||state.done)return
