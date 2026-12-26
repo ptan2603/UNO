@@ -246,7 +246,11 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   const style=$('#quip').value
   if(style!=='off'&&!muted.has(a.actor)&&window.context16?.(s,a,pop,style))return
   if(line&&a.kind==='play'&&Math.random()<.35){
-   if(style==='wild'&&privateParty())line=['Đù má, lại cộng nữa à!','Mẹ nó, bài gì đen thế!','Bốc đi, bốc nữa đi!'][Math.floor(Math.random()*3)]
+   if(style==='wild'&&privateParty()){
+    const clip=[null,7,8][Math.floor(Math.random()*3)]
+    if(clip!==null&&!muted.has(a.actor))return window.cast15(clip,a.actor,pop)
+    line='Đù má, lại cộng nữa à!'
+   }
    else if(style==='tease')line=['Ủa, tưởng thắng rồi mà?','Ván này để anh lo!','Trời ơi, lại bốc nữa!','Trả lại hết cho ông đấy!','Răng mà bốc nhiều rứa?','Đỡ được không?'][Math.floor(Math.random()*6)]
   }
   if(line&&style!=='off'&&!muted.has(a.actor)){pop(a.actor,line);setTimeout(()=>{if(s===state)say(line,a.actor)},100)}

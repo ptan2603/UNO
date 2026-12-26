@@ -1,5 +1,6 @@
 // One speech channel for announcements, card effects and the character menu.
 // Never let the browser pick its default (often en-US) for a Vietnamese line.
+const piperLines=/*PIPER*/[]
 function vietnameseVoices(voices){
  const score=v=>/eSpeak|compact/i.test(v.name)?0:/Ho[aà]i\s*My|Nam\s*Minh|Neural|Natural|Premium|Enhanced/i.test(v.name)?3:
   /Google|Linh|Microsoft/i.test(v.name)?2:1
@@ -31,18 +32,79 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   const chosen=list.find(v=>v.name===festival.dialect)
   menu.value=chosen?.name||''
   const voice=chosen||list[0]
-  info.textContent=voice?'Tiếng Việt · '+voice.name:'Máy chưa có giọng Việt. Vào Cài đặt thiết bị, tìm “Chuyển văn bản thành giọng nói” hoặc “Nội dung được đọc”, thêm tiếng Việt rồi mở lại game. Vẫn có phụ đề.'
+  $('#voiceTry').disabled=!voice
+  info.textContent='14 câu Piper có sẵn trong game. '+(voice?'Đọc lượt · '+voice.name:'Máy chưa có giọng Việt để đọc lượt. Lời nhân vật vẫn phát bình thường.')
  }
  function stop(channel){
+  if(channel==='turn'&&active?.channel==='character')active.pending=null
   if(!active||channel&&active.channel!==channel)return
+  const old=active
   active=null
-  synth?.cancel()
+  if(old.channel==='character')old.stop?.()
+  else synth?.cancel()
+ }
+ // Decode once per clip, directly from the offline HTML. Discard stale
+ // decodes when a second tap, mute, or leaving the table cancels the first.
+ const buffers=new Map()
+ async function character(id,report){
+  const clip=piperLines[id]
+  if(!clip)return
+  if(isQuiet()||!+volume.value){
+   report?.('Bật âm thanh và tăng âm lượng giọng đọc để nghe thử.')
+   return
+  }
+  stop()
+  const current=active={channel:'character'}
+  function finish(){
+   if(active!==current)return
+   active=null
+   if(current.pending)play(current.pending,'turn')
+  }
+  try{
+   unlockMix()
+   if(audioCtx?.state==='running'&&audioCtx.decodeAudioData){
+    if(!buffers.has(id)){
+     const bytes=Uint8Array.from(atob(clip[2]),c=>c.charCodeAt(0))
+     buffers.set(id,audioCtx.decodeAudioData(bytes.buffer))
+    }
+    const buffer=await buffers.get(id)
+    if(active!==current)return
+    const source=audioCtx.createBufferSource(),gain=audioCtx.createGain()
+    source.buffer=buffer
+    gain.gain.value=+volume.value/100
+    source.connect(gain).connect(audioCtx.destination)
+    source.onended=finish
+    current.stop=()=>source.stop()
+    current.setVolume=v=>gain.gain.value=v
+    source.start()
+    return
+   }
+  }catch{
+   buffers.delete(id)
+  }
+  if(active!==current)return
+  try{
+   const audio=new Audio('data:audio/mpeg;base64,'+clip[2])
+   audio.volume=+volume.value/100
+   audio.onended=finish
+   current.stop=()=>audio.pause()
+   current.setVolume=v=>audio.volume=v
+   await audio.play()
+  }catch{
+   if(active!==current)return
+   finish()
+   report?.('Chưa phát được âm thanh. Chạm để thử lại.')
+  }
  }
  function play(text,channel,preview=false,report=null){
   const feedback=message=>{info.textContent=message;if(report)report(message)}
   if(!text)return
   if(isQuiet()||!+volume.value){
    if(preview)feedback('Bật âm thanh và tăng âm lượng giọng đọc để nghe thử.')
+   return
+  }
+  if(!preview&&active?.channel==='character'&&channel==='turn'){
+   active.pending=text
    return
   }
   // A delayed joke must not interrupt a turn announcement.
@@ -79,11 +141,11 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   }
   speakWith(voice)
  }
- window.sacVoice={play,stop,refresh}
+ window.sacVoice={play,stop,refresh,character,enabled:()=>+volume.value>0}
  menu.onchange=()=>{stop();festival.dialect=menu.value;saveFestival();refresh()}
  synth?.addEventListener?.('voiceschanged',refresh)
  $('#optionsBtn').addEventListener('click',refresh)
- volume.addEventListener('input',()=>{if(!+volume.value)stop()})
+ volume.addEventListener('input',()=>{if(!+volume.value)stop();else active?.setVolume?.(+volume.value/100)})
  $('#muteOption').addEventListener('change',()=>{if(prefs.mute)stop()})
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
  refresh()

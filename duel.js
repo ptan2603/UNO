@@ -1,8 +1,7 @@
 // Kỳ Đấu · menus are optional for offline players and isolated by profile.
 if(typeof window!=='undefined'&&document.createElement&&document.documentElement){
  const dlg=$('#duel15'),panel=$('#panel15'),row=$('footer'),key=profileScope+'sd.duel'
- const lines=[['Anh Ba','Ủa, sao hồi nãy còn một lá mà?'],['Chị Đại','Ván này để chị lo!'],['Cu Tí','Đồng đội ơi, cứu tôi với!'],['Ông Chú','Thôi xong, tình anh em đến đây là hết!'],['O Hội An','Răng mà chơi ác rứa?'],['Đại Ca','Quà quê gửi chú sáu lá!'],['Bình luận viên','Một pha phản công quá đẹp mắt!']]
- lines.push(['Anh Ba','Mẹ nó, bài gì đen thế!'],['Chị Đại','Bốc đi, bốc nữa đi!'],['Cu Tí','Cay chưa, cay chưa?'],['O Hội An','Đời không như là mơ!'],['Đại Ca','Tao nhớ mặt mày rồi đấy!'],['Ông Chú','Ủa alo, chơi vậy ai chơi lại?'],['Bình luận viên','Thôi xong, toang thật rồi!'])
+ const lines=piperLines
  const private16=()=>!session||roster?.protectedRoom&&state?.rules.mode==='friends'
  const permitted=i=>![7,11].includes(i)||private16()
  let cfg={},latest,reply,signalAt=0
@@ -270,10 +269,16 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
    box.showModal()
   })
  }
+ function voiceNote(message){
+  if(dlg.open)note(message)
+  else $('#voiceInfo').textContent=message
+ }
  function speak(i,preview=false){
-  if(cfg.silent){if(preview)note('Hãy bật lại giọng nhân vật để nghe thử.');return}
-  const error=preview?note:null
-  window.sacVoice.play(lines[i][1],'character',preview,error)
+  if(cfg.silent){
+   if(preview)voiceNote('Hãy bật lại giọng nhân vật trong Phố Hội để nghe thử.')
+   return
+  }
+  window.sacVoice.character(i,preview?voiceNote:null)
  }
  window.cast15=(i,seat,pop)=>{if(lines[i]&&permitted(i)){pop(seat,lines[i][1]);speak(i)}}
  let lastVoice=0,lastLine=-1
@@ -298,10 +303,11 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   function update(){b.textContent=label+(cfg[prop]?' · Bật':' · Tắt');b.setAttribute('aria-pressed',!!cfg[prop])}
   update()
  }
+ $('#piperTry').onclick=()=>speak(8,true)
  function voices(){
   page('Giọng nhân vật')
   toggle(panel,'silent','Tắt giọng nhân vật')
-  text('Chọn giọng ở Cài đặt → Giọng Việt. Hai câu mạnh chỉ gửi khi đấu máy hoặc phòng Bạn thân có mật khẩu.')
+  text('14 câu thoại Piper tiếng Việt có sẵn trong game. Hai câu mạnh chỉ gửi khi đấu máy hoặc phòng Bạn thân có mật khẩu.')
   text('Chạm để nghe thử. Trong ván, chọn Nói để gửi kèm phụ đề. Âm lượng theo mục Giọng nói.')
   lines.forEach(([n,l],i)=>btn('▶ '+n+' · '+l,()=>speak(i,true),'line15'))
  }

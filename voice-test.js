@@ -32,19 +32,19 @@ assert.equal(speech.length,1)
 $('#dialect').value=local.name
 $('#dialect').onchange()
 assert.equal(cancelCount,1)
-for(const kind of ['quip','turn','character']){
+for(const kind of ['quip','turn']){
  player.play('Cay chưa, cay chưa?',kind)
  assert.equal(speech.at(-1).voice,local)
  assert.equal(speech.at(-1).text,'Cay chưa, cay chưa?')
  speech.at(-1).onend()
 }
-assert.equal(speech.length,4)
+assert.equal(speech.length,3)
 prefs.mute=true
 player.play('Lượt bạn','turn')
 prefs.mute=false
 $('#voiceLevel').value=0
-player.play('Nghe thử','character',true)
-assert.equal(speech.length,4)
+player.play('Nghe thử','turn',true)
+assert.equal(speech.length,3)
 $('#voiceLevel').value=70
 $('#dialect').value=''
 $('#dialect').onchange()
@@ -52,8 +52,18 @@ player.play('Đỡ 104 lá','turn')
 assert.equal(speech.at(-1).text,'Đỡ một trăm lẻ bốn lá')
 speech.at(-1).onerror({error:'network'})
 assert.equal(speech.at(-1).voice,local)
-assert.equal(speech.length,6)
+assert.equal(speech.length,5)
 player.stop()
 speech.at(-1).onerror({error:'network'})
-assert.equal(speech.length,6)
+assert.equal(speech.length,5)
 console.log('Vietnamese voice selection, pronunciation, priority, mute and subtitles OK')
+
+// Verify the exact audio and captions shipped in the offline and Worker builds.
+const captions=require('./voices/lines.json')
+assert.equal(captions.length,14)
+const packed=captions.map(([name,text],id)=>[name,text,fs.readFileSync('voices/'+id+'.mp3').toString('base64')])
+assert.equal(new Set(packed.map(row=>row[2])).size,14)
+const bundle='const piperLines='+JSON.stringify(packed)
+assert(fs.readFileSync('Sac-Den-1.6.0.html','utf8').includes(bundle))
+assert(fs.readFileSync('cloud/index.mjs','utf8').includes(JSON.stringify(bundle).slice(1,-1)))
+console.log('All 14 Piper speech files and captions embedded OK')
