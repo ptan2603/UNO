@@ -178,9 +178,17 @@ if(typeof window!=="undefined"&&document.addEventListener){
   const debt=Number.isInteger(s.hunt)?'Truy Sắc '+names[s.hunt]:s.debt?'Đỡ '+s.debt+' lá':''
   const mine=s.turn===s.me
   const prompt=mine&&$('#actions button[onclick="toggleCall()"]')&&!announced
-  const line=s.done?(mine?'Bạn thắng ván này':who[s.turn]+' thắng ván này'):
-   [skill,mine?'Lượt bạn':'',debt,prompt?'Nhớ báo một lá':''].filter(Boolean).join('. ')
+  let line=[skill,mine?'Lượt bạn':'',debt,prompt?'Nhớ báo một lá':''].filter(Boolean).join('. ')
+  if(s.done){
+   line=mine?'Bạn thắng ván này':who[s.turn]+' thắng ván này'
+   if(s.rules.mode==='teams'){
+    if(s.teamTie)line='Hai đội hòa nhau'
+    else if(s.me<0)line='Đội của '+who[s.turn]+' thắng ván này'
+    else line=roundRank(s,s.me)===1?'Đội bạn thắng ván này':'Đội đối thủ thắng ván này'
+   }
+  }
   if(line)speak(line)
+  else window.sacVoice?.stop('turn')
  }
  const hand=$('footer'),peek=$('#peek')
  let gesture,blockClick=false

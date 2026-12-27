@@ -63,8 +63,6 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   page('Sảnh Phố Hội')
   btn('Làm mới',browse)
   btn('Tạo phòng',()=>{dlg.close();openNet();setNetMode('create')},'gold')
-  btn('Ghép Phố Đèn',()=>{dlg.close();quickMatch()})
-  btn('Ghép Đại chiến',()=>{dlg.close();quickMatch('grand')})
   const list=el(panel,'div','Đang tìm bàn…')
   let {rooms,invites}=await api('browse')
   if(!list.isConnected)return
@@ -86,7 +84,7 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
     if(!full)button(entry,'Vào bàn',()=>visit(r.code),'gold')
     if(r.watch)button(entry,'Xem',()=>visit(r.code,true))
    }
-   if(!entries.children.length)entries.textContent='Chưa có phòng phù hợp. Thử tạo bàn hoặc ghép nhanh.'
+   if(!entries.children.length)entries.textContent='Chưa có phòng phù hợp. Hãy tạo bàn và mời bạn bè.'
   }
   const count=el(list,'p','')
   const update=()=>{search.oninput();count.textContent=rooms.length+' bàn công khai · Tự cập nhật sau 10 giây'}

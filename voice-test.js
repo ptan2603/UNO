@@ -56,6 +56,21 @@ assert.equal(speech.length,5)
 player.stop()
 speech.at(-1).onerror({error:'network'})
 assert.equal(speech.length,5)
+// An explicitly selected network voice may be unavailable mid-game.
+$('#dialect').value=natural.name
+$('#dialect').onchange()
+player.play('Bộ bài 142 lá','turn')
+assert.equal(speech.at(-1).text,'Bộ bài một trăm bốn mươi hai lá')
+speech.at(-1).onerror({error:'network'})
+assert.equal(speech.at(-1).voice,local)
+player.stop()
+window.speechSynthesis.speak=line=>{
+ if(line.voice===natural)throw Error('voice unavailable')
+ speech.push(line)
+}
+player.play('Lượt bạn','turn')
+assert.equal(speech.length,8)
+assert.equal(speech.at(-1).voice,local)
 console.log('Vietnamese voice selection, pronunciation, priority, mute and subtitles OK')
 
 // Verify the exact audio and captions shipped in the offline and Worker builds.

@@ -815,10 +815,33 @@ body[data-win="1"] #podium{background:radial-gradient(#af6c2f,#462d1a);border:2p
 .toss{position:fixed;top:-18px;left:-18px;pointer-events:none;z-index:90;font-size:35px}
 #desk .unoRace{background:#8e2138;color:#fff4cb;border:2px solid #ffc959;font-weight:bold}
 #desk #actions button{font-size:13px}
+#streetSocial .chatHead{display:none}
 @media(min-width:1050px){
- body.atTable main{padding-right:286px;max-width:1500px}
- .atTable #streetSocial{position:fixed;right:14px;top:max(12vh,100px);bottom:22px;width:265px}
- #streetSocial:before{content:'Trò chuyện';font:18px Lora,Georgia;color:#ffda90;padding:5px 0;border-bottom:1px solid #ffcf7833}
+ .atTable #desk{position:relative;--chatWidth:clamp(246px,24vw,340px)}
+ .atTable #streetSocial{
+  position:absolute;right:calc(50% - 50vw + 16px);bottom:10px;width:var(--chatWidth);
+  height:min(38dvh,308px);padding:14px;gap:10px;border:1px solid #dbb67199;
+  background:linear-gradient(145deg,#132943f7,#07152ef7);box-shadow:0 8px 24px #0006;
+  border-radius:18px;z-index:9
+ }
+ .atTable #desk :is(footer,#tools,#actions,#message,#reactions){
+  max-width:calc(100vw - 2 * var(--chatWidth) - 56px);margin-inline:auto
+ }
+ #streetSocial .chatHead{
+  display:flex;align-items:center;gap:9px;font:700 18px Georgia,serif;color:#ffe1a0;
+  border-bottom:1px solid #ffdf9238;padding-bottom:9px
+ }
+ .chatHead svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+ #streetSocial .chatHead button{margin-left:auto;font-size:21px;padding:0;width:32px;height:32px}
+ #streetSocial #feed{min-height:0;scrollbar-width:thin}
+ #streetSocial #feed>div{margin-bottom:6px;color:#e8f4ff}
+ #streetSocial #feed b{color:#7ae2cc;margin-right:3px}
+ #streetSocial #feed [data-seat="0"] b{color:#ffce83}
+ #streetSocial #feed [data-seat="1"] b{color:#ffbaca}
+ #streetSocial #feed [data-seat="3"] b{color:#a0c8ff}
+ #streetSocial #liveText{height:42px;border-radius:11px;border-color:#e6c2824d;padding-inline:10px}
+ #streetSocial form button{background:#ffd17b;color:#382509;height:42px;border-radius:11px;text-shadow:none}
+ #streetSocial #latest16{position:absolute;bottom:62px;right:12px}
 }
 @media(max-width:1049px){
  #streetSocial{padding:2px 6px;width:100%;border:0;gap:2px}
@@ -1021,10 +1044,10 @@ body[data-bundle="8"] .card{background-image:repeating-linear-gradient(0deg,#000
 }
 #home .menu button:after{content:'';width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;rotate:45deg;margin-left:auto}
 #home .menu svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#home .menu #quick,#home .menu #quick[hidden]+button{
+#home .menu button:first-child{
  background:linear-gradient(110deg,#ffc261,#ffe1a0 57%,#f5b951);color:#482510;border-color:#fff0ae;box-shadow:0 3px #a45a2f,0 4px 22px #ffb54726;text-shadow:none
 }
-#home .menu #quick:not([hidden])+button{background:linear-gradient(#11776f,#095051);border-color:#5ac2aa}
+#home #showcase button.card:before{display:none}
 #home .homeExtras{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px auto}
 #home .homeExtras button,#home .progress16{flex:auto;padding:8px 6px;min-height:42px;border-radius:11px;font-size:13px;color:#ffeac2;background:#19324d;border:1px solid #efd9af44}
 #home .progress16{width:100%;margin:0;background:#0c1d37;color:#ffd990}
@@ -1148,8 +1171,8 @@ button:focus-visible{outline:3px solid #fff0a5;outline-offset:3px}
 </div>
 <div class=salon20>
 <h2>Vào bàn</h2>
-<div class=menu><button hidden id=quick class=gold onclick="quickMatch()">⚡ Ghép nhanh</button><button onclick="openNet()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M8 4a3 3 0 1 0 .01 6A3 3 0 0 0 8 4M16 4a3 3 0 0 1 0 6M17 13q5 0 5 6"/></svg>Chơi cùng bạn</button><button onclick="newTable()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v4M6 7h12q3 0 3 3v7q0 3-3 3H6q-3 0-3-3v-7q0-3 3-3M9 12v2m6-2v2M1 12v3m22-3v3"/></svg>Đấu với máy</button></div>
-<div class=homeExtras><button class=gold onclick="hub15()">🏮 Phố Hội · Sảnh &amp; Cúp</button><button hidden id=resumeRound onclick="resumeRoundNow()">Tiếp tục</button><button onclick="duelNow()">Đấu nhanh 1–1</button></div>
+<div class=menu><button onclick="openNet()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M8 4a3 3 0 1 0 .01 6A3 3 0 0 0 8 4M16 4a3 3 0 0 1 0 6M17 13q5 0 5 6"/></svg>Chơi cùng bạn</button><button onclick="newTable()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v4M6 7h12q3 0 3 3v7q0 3-3 3H6q-3 0-3-3v-7q0-3 3-3M9 12v2m6-2v2M1 12v3m22-3v3"/></svg>Đấu với máy</button></div>
+<div class=homeExtras><button class=gold onclick="hub15()">🏮 Phố Hội · Sảnh &amp; Cúp</button><button hidden id=resumeRound onclick="resumeRoundNow()">Tiếp tục</button><button onclick="duelNow()">Đấu máy 1–1</button></div>
 <div id=journey></div><div class=homeExtras><button onclick="market()">Chợ Đêm</button><button id=quests onclick="openQuests()">Nhiệm vụ</button><button onclick="learn()">Học chơi</button><button hidden id=installGame onclick="installApp()">Cài game</button></div>
 <button class=progress16 onclick="progress16()">🏆 Xếp hạng · Thưởng · Nhật ký</button><br><span class=edition>v2.0.0 · Đêm hội hoa đăng</span>
 </div>
@@ -1185,7 +1208,8 @@ button:focus-visible{outline:3px solid #fff0a5;outline-offset:3px}
 <div id=message><h2 aria-live=polite></h2><p id=log></p></div>
 <div hidden id=lastCard role=status></div><div id=scoreBox hidden></div><div id=actions></div><button hidden id=again class=gold onclick="replay()">Chơi lại</button>
 <div id=tools><button onclick="sortCards('color')">Theo màu</button><button onclick="sortCards('number')">Theo số</button><button onclick="openLog()">Lịch sử</button><button onclick="standings()">Điểm</button><button hidden id=smart14></button><button id=extra14 aria-label="Tùy chỉnh tay bài" onclick="options14()">•••</button></div><footer></footer><small id=handTips>Giữ để xem · Kéo lên bàn để đánh</small>
-<div id=streetSocial hidden><div id=feed aria-live=polite></div><form onsubmit="event.preventDefault();streetSend()"><input id=liveText maxlength=160 autocomplete=off placeholder="Nhắn cả bàn…" aria-label="Nhắn cả bàn"><button>Gửi</button></form></div>
+<aside id=streetSocial aria-label="Trò chuyện trong trận" hidden>
+<div class=chatHead><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4zM7 9h10M7 13h6"/></svg>Trò chuyện<button type=button aria-label="Thu gọn trò chuyện" onclick="toggleFeed()">−</button></div><div id=feed aria-live=polite></div><form onsubmit="event.preventDefault();streetSend()"><input id=liveText maxlength=160 autocomplete=off placeholder="Nhắn cả bàn…" aria-label="Nhắn cả bàn"><button>Gửi</button></form></aside>
 <div id=reactions></div><div id=info></div>
 </div></main>
 <div hidden id=peek></div><div hidden id=notice role=status></div>
@@ -2997,7 +3021,7 @@ const symbols={
 }
 function medal(a){
  const glyph=symbols[a.n]||'<text x="50" y="'+(String(a.n).length>1?64:71)+'" font-family="Georgia,serif" font-weight="bold" font-size="'+(String(a.n).length>1?43:65)+'" text-anchor="middle">'+a.n+'</text>'
- const lantern='<g fill="none" stroke="#ffe4a1"><path d="M50 -24V9M50 92v14m-3 2v9m3-11v14m3-12v9"/><path d="M29 14 50 6 71 14 95 35V65L71 86 50 94 29 86 5 65V35Z"/><ellipse cx="50" cy="50" rx="43" ry="38" fill="#9e4b26"/><ellipse cx="50" cy="48" rx="42" ry="37" fill="#fff2ca" stroke-width="3"/><g stroke="#e3ab52" opacity=".6"><ellipse cx="50" cy="48" rx="33" ry="37"/><ellipse cx="50" cy="48" rx="19" ry="37"/></g><path d="M37 10H63M37 88H63" stroke-width="5" stroke-linecap="round"/></g>'
+ const lantern='<g fill="none" stroke="#ffe4a1"><path d="M50 -24V9M50 92v14m-3 2v9m3-11v14m3-12v9"/><ellipse cx="50" cy="50" rx="43" ry="38" fill="#9e4b26"/><ellipse cx="50" cy="48" rx="42" ry="37" fill="#fff2ca" stroke-width="3"/><g stroke="#e3ab52" opacity=".6"><ellipse cx="50" cy="48" rx="33" ry="37"/><ellipse cx="50" cy="48" rx="19" ry="37"/></g><path d="M37 10H63M37 88H63" stroke-width="5" stroke-linecap="round"/></g>'
  return '<svg aria-hidden="true" viewBox="0 0 100 100">'+lantern+'<g fill="var(--c)" transform="translate(0 -1)">'+glyph+'</g></svg>'
 }
 function face(a,action='',cls=''){
@@ -4475,9 +4499,17 @@ if(typeof window!=="undefined"&&document.addEventListener){
   const debt=Number.isInteger(s.hunt)?'Truy Sắc '+names[s.hunt]:s.debt?'Đỡ '+s.debt+' lá':''
   const mine=s.turn===s.me
   const prompt=mine&&$('#actions button[onclick="toggleCall()"]')&&!announced
-  const line=s.done?(mine?'Bạn thắng ván này':who[s.turn]+' thắng ván này'):
-   [skill,mine?'Lượt bạn':'',debt,prompt?'Nhớ báo một lá':''].filter(Boolean).join('. ')
+  let line=[skill,mine?'Lượt bạn':'',debt,prompt?'Nhớ báo một lá':''].filter(Boolean).join('. ')
+  if(s.done){
+   line=mine?'Bạn thắng ván này':who[s.turn]+' thắng ván này'
+   if(s.rules.mode==='teams'){
+    if(s.teamTie)line='Hai đội hòa nhau'
+    else if(s.me<0)line='Đội của '+who[s.turn]+' thắng ván này'
+    else line=roundRank(s,s.me)===1?'Đội bạn thắng ván này':'Đội đối thủ thắng ván này'
+   }
+  }
   if(line)speak(line)
+  else window.sacVoice?.stop('turn')
  }
  const hand=$('footer'),peek=$('#peek')
  let gesture,blockClick=false
@@ -4609,11 +4641,6 @@ function openQuests(){
  }
  if(!$('#collection').open)$('#collection').showModal()
 }
-function quickMatch(queueMode='street'){
- if(session||!gtkMount)return
- $('#quick').disabled=true
- connect({op:'create',quick:true,queueMode,street:true,name:player.name||'Khách '+Math.floor(1000+Math.random()*9000),avatar:player.icon,frame:player.frame})
-}
 async function shareTable(){
  if(!navigator.share)return copyInvite(true)
  try{await navigator.share({title:'Sắc Đèn · Phố Đèn',url:await inviteURL()})}
@@ -4628,7 +4655,6 @@ function updateFestival(s){
 }
 if(typeof MutationObserver!=='undefined'&&document.documentElement){
  refreshFestival()
- $('#quick').hidden=!gtkMount
  for(const id of ['coach','assistCall','haptic','pace','noThrows']){
   const el=$('#'+id),key=profileScope+'sd.'+id
   try{
@@ -4649,13 +4675,13 @@ if(typeof MutationObserver!=='undefined'&&document.documentElement){
   focusedTable=active
   if(gtkMount&&parent!==window)parent.postMessage({type:'SAC_DEN_FOCUS',active},location.origin)
   window.scrollTo(0,0)
-  if(!active){refreshFestival();$('#quick').disabled=false}
+  if(!active)refreshFestival()
  }
  const observer=new MutationObserver(focus)
  for(const el of [desk,hall,$('#setup'),net,$('#duel15')])observer.observe(el,{attributes:true,attributeFilter:['hidden','open']})
  focus()
  setInterval(()=>{
-  if(!session){if(socket?.readyState===3)$('#quick').disabled=false;return}
+  if(!session)return
   if(state||!roster?.queued)return
   const seconds=Math.max(0,Math.floor((Date.now()+offset-roster.queued)/1000))
   $('#elapsed').textContent=who.length===1?'Tìm đối thủ · '+(seconds<15?'có thể thêm máy sau '+(15-seconds)+' giây':'đã chờ '+seconds+' giây'):'Chia bài sau '+Math.max(0,8-seconds)+' giây'
@@ -4685,7 +4711,7 @@ function readVietnamese(text){
    (!unit?'':' '+(unit===5?'lăm':unit===1&&tens>1?'mốt':digit[unit]))
  }
  return text.normalize('NFC').replace(/\bUNO\b/gi,'u nô').replace(/\+(?=\d)/g,'cộng ')
-  .replace(/\d+/g,n=>+n<=104?count(+n):n)
+  .replace(/\d+/g,n=>+n<=199?count(+n):n)
 }
 if(typeof window!=='undefined'&&document.documentElement&&document.createElement){
  const synth=window.speechSynthesis,menu=$('#dialect'),info=$('#voiceInfo'),volume=$('#voiceLevel')
@@ -4756,6 +4782,11 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
    const audio=new Audio('data:audio/mpeg;base64,'+clip[2])
    audio.volume=+volume.value/100
    audio.onended=finish
+   audio.onerror=()=>{
+    if(active!==current)return
+    finish()
+    report?.('Chưa phát được âm thanh. Chạm để thử lại.')
+   }
    current.stop=()=>audio.pause()
    current.setVolume=v=>audio.volume=v
    await audio.play()
@@ -4784,7 +4815,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   const voice=selected||list[0]
   if(!voice){refresh();if(report)report(info.textContent);return}
   if(preview)refresh()
-  const backup=!selected&&!voice.localService&&list.find(v=>v.localService)
+  const backup=!voice.localService&&list.find(v=>v.localService)
   function speakWith(vi){
    let started=false
    const line=new SpeechSynthesisUtterance(readVietnamese(text))
@@ -4806,7 +4837,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
     }
     feedback('Không phát được giọng này. Hãy thử giọng Việt khác.')
    }
-   try{synth.speak(line)}catch{line.onerror()}
+   try{synth.speak(line)}catch{line.onerror({error:'synthesis-failed'})}
   }
   speakWith(voice)
  }
@@ -4961,7 +4992,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   feed.replaceChildren()
   visible.slice(-30).forEach(c=>{
    const row=document.createElement('div'),name=document.createElement('b')
-   row.dataset.mid=c.id;name.textContent=c.name+'  ';row.append(name,document.createTextNode(c.text));feed.append(row)
+   row.dataset.mid=c.id;row.dataset.seat=who.indexOf(c.name);name.textContent=c.name+'  ';row.append(name,document.createTextNode(c.text));feed.append(row)
   })
   feed.scrollTop=atEnd?feed.scrollHeight:Math.max(0,top-removed)
   let latest=$('#latest16')
@@ -4978,17 +5009,24 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
  }
  window.streetSend=()=>{
   const input=$('#liveText')
-  if(input.value.trim())requestGame('chat',null,{text:input.value})
-  input.value='';input.blur()
+  if(!input.value.trim()||!session||!state||state.done||state.me<0)return
+  if(socket?.readyState!==1){$('#status').textContent='Kết nối đang gián đoạn.';return}
+  requestGame('chat',null,{text:input.value.trim()})
+  input.value=''
+  if(innerWidth<1050)input.blur()
+  else input.focus()
  }
  window.toggleFeed=()=>{
   collapsed=!collapsed
   social.hidden=collapsed
+  if(collapsed)$('#chatToggle').focus()
+  else{feed.scrollTop=feed.scrollHeight;$('#liveText').focus()}
   document.body.classList.toggle('atTable',!collapsed)
   $('#chatToggle').textContent=collapsed?'Mở chat':'Ẩn chat'
  }
  window.streetClose=()=>{
   collapsed=false
+  $('#liveText').value='';feed.replaceChildren()
   clearInterval(windowTimer);muted.clear();party.close();social.hidden=true
   document.body.classList.remove('atTable');lastChat=previousKey=''
  }
@@ -5442,8 +5480,6 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   page('Sảnh Phố Hội')
   btn('Làm mới',browse)
   btn('Tạo phòng',()=>{dlg.close();openNet();setNetMode('create')},'gold')
-  btn('Ghép Phố Đèn',()=>{dlg.close();quickMatch()})
-  btn('Ghép Đại chiến',()=>{dlg.close();quickMatch('grand')})
   const list=el(panel,'div','Đang tìm bàn…')
   let {rooms,invites}=await api('browse')
   if(!list.isConnected)return
@@ -5465,7 +5501,7 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
     if(!full)button(entry,'Vào bàn',()=>visit(r.code),'gold')
     if(r.watch)button(entry,'Xem',()=>visit(r.code,true))
    }
-   if(!entries.children.length)entries.textContent='Chưa có phòng phù hợp. Thử tạo bàn hoặc ghép nhanh.'
+   if(!entries.children.length)entries.textContent='Chưa có phòng phù hợp. Hãy tạo bàn và mời bạn bè.'
   }
   const count=el(list,'p','')
   const update=()=>{search.oninput();count.textContent=rooms.length+' bàn công khai · Tự cập nhật sau 10 giây'}

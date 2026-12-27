@@ -29,7 +29,7 @@ def test_hand(browser, width, height, touch):
     url = 'http://localhost/test-hand'
     page.route(url, lambda route: route.fulfill(path=Path(__file__).with_name('Sac-Den-2.0.0.html')))
     page.goto(url)
-    page.get_by_text('Đấu nhanh 1–1', exact=True).click()
+    page.get_by_text('Đấu máy 1–1', exact=True).click()
     cards = page.locator('footer button')
     for n in (7, 18, 30):
         prepare(page, n)

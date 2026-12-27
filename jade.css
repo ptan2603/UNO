@@ -33,10 +33,10 @@
 }
 #home .menu button:after{content:'';width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;rotate:45deg;margin-left:auto}
 #home .menu svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#home .menu #quick,#home .menu #quick[hidden]+button{
+#home .menu button:first-child{
  background:linear-gradient(110deg,#ffc261,#ffe1a0 57%,#f5b951);color:#482510;border-color:#fff0ae;box-shadow:0 3px #a45a2f,0 4px 22px #ffb54726;text-shadow:none
 }
-#home .menu #quick:not([hidden])+button{background:linear-gradient(#11776f,#095051);border-color:#5ac2aa}
+#home #showcase button.card:before{display:none}
 #home .homeExtras{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px auto}
 #home .homeExtras button,#home .progress16{flex:auto;padding:8px 6px;min-height:42px;border-radius:11px;font-size:13px;color:#ffeac2;background:#19324d;border:1px solid #efd9af44}
 #home .progress16{width:100%;margin:0;background:#0c1d37;color:#ffd990}

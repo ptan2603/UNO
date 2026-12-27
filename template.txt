@@ -62,8 +62,8 @@ section{min-height:218px}footer{padding-top:12px}
 </div>
 <div class=salon20>
 <h2>Vào bàn</h2>
-<div class=menu><button hidden id=quick class=gold onclick="quickMatch()">⚡ Ghép nhanh</button><button onclick="openNet()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M8 4a3 3 0 1 0 .01 6A3 3 0 0 0 8 4M16 4a3 3 0 0 1 0 6M17 13q5 0 5 6"/></svg>Chơi cùng bạn</button><button onclick="newTable()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v4M6 7h12q3 0 3 3v7q0 3-3 3H6q-3 0-3-3v-7q0-3 3-3M9 12v2m6-2v2M1 12v3m22-3v3"/></svg>Đấu với máy</button></div>
-<div class=homeExtras><button class=gold onclick="hub15()">🏮 Phố Hội · Sảnh &amp; Cúp</button><button hidden id=resumeRound onclick="resumeRoundNow()">Tiếp tục</button><button onclick="duelNow()">Đấu nhanh 1–1</button></div>
+<div class=menu><button onclick="openNet()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M8 4a3 3 0 1 0 .01 6A3 3 0 0 0 8 4M16 4a3 3 0 0 1 0 6M17 13q5 0 5 6"/></svg>Chơi cùng bạn</button><button onclick="newTable()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v4M6 7h12q3 0 3 3v7q0 3-3 3H6q-3 0-3-3v-7q0-3 3-3M9 12v2m6-2v2M1 12v3m22-3v3"/></svg>Đấu với máy</button></div>
+<div class=homeExtras><button class=gold onclick="hub15()">🏮 Phố Hội · Sảnh &amp; Cúp</button><button hidden id=resumeRound onclick="resumeRoundNow()">Tiếp tục</button><button onclick="duelNow()">Đấu máy 1–1</button></div>
 <div id=journey></div><div class=homeExtras><button onclick="market()">Chợ Đêm</button><button id=quests onclick="openQuests()">Nhiệm vụ</button><button onclick="learn()">Học chơi</button><button hidden id=installGame onclick="installApp()">Cài game</button></div>
 <button class=progress16 onclick="progress16()">🏆 Xếp hạng · Thưởng · Nhật ký</button><br><span class=edition>v2.0.0 · Đêm hội hoa đăng</span>
 </div>
@@ -99,7 +99,8 @@ section{min-height:218px}footer{padding-top:12px}
 <div id=message><h2 aria-live=polite></h2><p id=log></p></div>
 <div hidden id=lastCard role=status></div><div id=scoreBox hidden></div><div id=actions></div><button hidden id=again class=gold onclick="replay()">Chơi lại</button>
 <div id=tools><button onclick="sortCards('color')">Theo màu</button><button onclick="sortCards('number')">Theo số</button><button onclick="openLog()">Lịch sử</button><button onclick="standings()">Điểm</button><button hidden id=smart14></button><button id=extra14 aria-label="Tùy chỉnh tay bài" onclick="options14()">•••</button></div><footer></footer><small id=handTips>Giữ để xem · Kéo lên bàn để đánh</small>
-<div id=streetSocial hidden><div id=feed aria-live=polite></div><form onsubmit="event.preventDefault();streetSend()"><input id=liveText maxlength=160 autocomplete=off placeholder="Nhắn cả bàn…" aria-label="Nhắn cả bàn"><button>Gửi</button></form></div>
+<aside id=streetSocial aria-label="Trò chuyện trong trận" hidden>
+<div class=chatHead><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4zM7 9h10M7 13h6"/></svg>Trò chuyện<button type=button aria-label="Thu gọn trò chuyện" onclick="toggleFeed()">−</button></div><div id=feed aria-live=polite></div><form onsubmit="event.preventDefault();streetSend()"><input id=liveText maxlength=160 autocomplete=off placeholder="Nhắn cả bàn…" aria-label="Nhắn cả bàn"><button>Gửi</button></form></aside>
 <div id=reactions></div><div id=info></div>
 </div></main>
 <div hidden id=peek></div><div hidden id=notice role=status></div>
