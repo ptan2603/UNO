@@ -16,7 +16,7 @@ function readVietnamese(text){
    (!unit?'':' '+(unit===5?'lăm':unit===1&&tens>1?'mốt':digit[unit]))
  }
  return text.normalize('NFC').replace(/\bUNO\b/gi,'u nô').replace(/\+(?=\d)/g,'cộng ')
-  .replace(/\d+/g,n=>+n<=104?count(+n):n)
+  .replace(/\d+/g,n=>+n<=199?count(+n):n)
 }
 if(typeof window!=='undefined'&&document.documentElement&&document.createElement){
  const synth=window.speechSynthesis,menu=$('#dialect'),info=$('#voiceInfo'),volume=$('#voiceLevel')
@@ -58,7 +58,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   function finish(){
    if(active!==current)return
    active=null
-   if(current.pending)play(current.pending,'turn')
+   if(current.pending)speakLine(current.pending,'turn')
   }
   try{
    unlockMix()
@@ -87,6 +87,11 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
    const audio=new Audio('data:audio/mpeg;base64,'+clip[2])
    audio.volume=+volume.value/100
    audio.onended=finish
+   audio.onerror=()=>{
+    if(active!==current)return
+    finish()
+    report?.('Chưa phát được âm thanh. Chạm để thử lại.')
+   }
    current.stop=()=>audio.pause()
    current.setVolume=v=>audio.volume=v
    await audio.play()
@@ -96,7 +101,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
    report?.('Chưa phát được âm thanh. Chạm để thử lại.')
   }
  }
- function play(text,channel,preview=false,report=null){
+ function speakLine(text,channel,preview=false,report=null){
   const feedback=message=>{info.textContent=message;if(report)report(message)}
   if(!text)return
   if(isQuiet()||!+volume.value){
@@ -115,7 +120,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   const voice=selected||list[0]
   if(!voice){refresh();if(report)report(info.textContent);return}
   if(preview)refresh()
-  const backup=!selected&&!voice.localService&&list.find(v=>v.localService)
+  const backup=!voice.localService&&list.find(v=>v.localService)
   function speakWith(vi){
    let started=false
    const line=new SpeechSynthesisUtterance(readVietnamese(text))
@@ -137,11 +142,11 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
     }
     feedback('Không phát được giọng này. Hãy thử giọng Việt khác.')
    }
-   try{synth.speak(line)}catch{line.onerror()}
+   try{synth.speak(line)}catch{line.onerror({error:'synthesis-failed'})}
   }
   speakWith(voice)
  }
- window.sacVoice={play,stop,refresh,character,enabled:()=>+volume.value>0}
+ window.sacVoice={play:speakLine,stop,refresh,character,enabled:()=>+volume.value>0}
  menu.onchange=()=>{stop();festival.dialect=menu.value;saveFestival();refresh()}
  synth?.addEventListener?.('voiceschanged',refresh)
  $('#optionsBtn').addEventListener('click',refresh)

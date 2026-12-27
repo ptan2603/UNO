@@ -36,10 +36,33 @@ body[data-win="1"] #podium{background:radial-gradient(#af6c2f,#462d1a);border:2p
 .toss{position:fixed;top:-18px;left:-18px;pointer-events:none;z-index:90;font-size:35px}
 #desk .unoRace{background:#8e2138;color:#fff4cb;border:2px solid #ffc959;font-weight:bold}
 #desk #actions button{font-size:13px}
+#streetSocial .chatHead{display:none}
 @media(min-width:1050px){
- body.atTable main{padding-right:286px;max-width:1500px}
- .atTable #streetSocial{position:fixed;right:14px;top:max(12vh,100px);bottom:22px;width:265px}
- #streetSocial:before{content:'Trò chuyện';font:18px Lora,Georgia;color:#ffda90;padding:5px 0;border-bottom:1px solid #ffcf7833}
+ .atTable #desk{position:relative;--chatWidth:clamp(246px,24vw,340px)}
+ .atTable #streetSocial{
+  position:absolute;right:calc(50% - 50vw + 16px);bottom:10px;width:var(--chatWidth);
+  height:min(38dvh,308px);padding:14px;gap:10px;border:1px solid #dbb67199;
+  background:linear-gradient(145deg,#132943f7,#07152ef7);box-shadow:0 8px 24px #0006;
+  border-radius:18px;z-index:9
+ }
+ .atTable #desk :is(footer,#tools,#actions,#message,#reactions){
+  max-width:calc(100vw - 2 * var(--chatWidth) - 56px);margin-inline:auto
+ }
+ #streetSocial .chatHead{
+  display:flex;align-items:center;gap:9px;font:700 18px Georgia,serif;color:#ffe1a0;
+  border-bottom:1px solid #ffdf9238;padding-bottom:9px
+ }
+ .chatHead svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+ #streetSocial .chatHead button{margin-left:auto;font-size:21px;padding:0;width:32px;height:32px}
+ #streetSocial #feed{min-height:0;scrollbar-width:thin}
+ #streetSocial #feed>div{margin-bottom:6px;color:#e8f4ff}
+ #streetSocial #feed b{color:#7ae2cc;margin-right:3px}
+ #streetSocial #feed [data-seat="0"] b{color:#ffce83}
+ #streetSocial #feed [data-seat="1"] b{color:#ffbaca}
+ #streetSocial #feed [data-seat="3"] b{color:#a0c8ff}
+ #streetSocial #liveText{height:42px;border-radius:11px;border-color:#e6c2824d;padding-inline:10px}
+ #streetSocial form button{background:#ffd17b;color:#382509;height:42px;border-radius:11px;text-shadow:none}
+ #streetSocial #latest16{position:absolute;bottom:62px;right:12px}
 }
 @media(max-width:1049px){
  #streetSocial{padding:2px 6px;width:100%;border:0;gap:2px}

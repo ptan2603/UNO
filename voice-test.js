@@ -56,6 +56,21 @@ assert.equal(speech.length,5)
 player.stop()
 speech.at(-1).onerror({error:'network'})
 assert.equal(speech.length,5)
+// An explicitly selected network voice may be unavailable mid-game.
+$('#dialect').value=natural.name
+$('#dialect').onchange()
+player.play('Bộ bài 142 lá','turn')
+assert.equal(speech.at(-1).text,'Bộ bài một trăm bốn mươi hai lá')
+speech.at(-1).onerror({error:'network'})
+assert.equal(speech.at(-1).voice,local)
+player.stop()
+window.speechSynthesis.speak=line=>{
+ if(line.voice===natural)throw Error('voice unavailable')
+ speech.push(line)
+}
+player.play('Lượt bạn','turn')
+assert.equal(speech.length,8)
+assert.equal(speech.at(-1).voice,local)
 console.log('Vietnamese voice selection, pronunciation, priority, mute and subtitles OK')
 
 // Verify the exact audio and captions shipped in the offline and Worker builds.
@@ -64,6 +79,6 @@ assert.equal(captions.length,14)
 const packed=captions.map(([name,text],id)=>[name,text,fs.readFileSync('voices/'+id+'.mp3').toString('base64')])
 assert.equal(new Set(packed.map(row=>row[2])).size,14)
 const bundle='const piperLines='+JSON.stringify(packed)
-assert(fs.readFileSync('Sac-Den-1.6.0.html','utf8').includes(bundle))
+assert(fs.readFileSync('Sac-Den-2.0.0.html','utf8').includes(bundle))
 assert(fs.readFileSync('cloud/index.mjs','utf8').includes(JSON.stringify(bundle).slice(1,-1)))
 console.log('All 14 Piper speech files and captions embedded OK')

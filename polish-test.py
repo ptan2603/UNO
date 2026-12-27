@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
         url="http://localhost/sac-den-test"
-        page.route(url,lambda r:r.fulfill(path=Path(__file__).with_name("Sac-Den-1.6.0.html")))
+        page.route(url,lambda r:r.fulfill(path=Path(__file__).with_name("Sac-Den-2.0.0.html")))
         page.goto(url)
         def click(selector):
             el=page.locator(selector).first

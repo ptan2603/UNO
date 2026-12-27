@@ -53,11 +53,6 @@ function openQuests(){
  }
  if(!$('#collection').open)$('#collection').showModal()
 }
-function quickMatch(queueMode='street'){
- if(session||!gtkMount)return
- $('#quick').disabled=true
- connect({op:'create',quick:true,queueMode,street:true,name:player.name||'Khách '+Math.floor(1000+Math.random()*9000),avatar:player.icon,frame:player.frame})
-}
 async function shareTable(){
  if(!navigator.share)return copyInvite(true)
  try{await navigator.share({title:'Sắc Đèn · Phố Đèn',url:await inviteURL()})}
@@ -72,7 +67,6 @@ function updateFestival(s){
 }
 if(typeof MutationObserver!=='undefined'&&document.documentElement){
  refreshFestival()
- $('#quick').hidden=!gtkMount
  for(const id of ['coach','assistCall','haptic','pace','noThrows']){
   const el=$('#'+id),key=profileScope+'sd.'+id
   try{
@@ -93,13 +87,13 @@ if(typeof MutationObserver!=='undefined'&&document.documentElement){
   focusedTable=active
   if(gtkMount&&parent!==window)parent.postMessage({type:'SAC_DEN_FOCUS',active},location.origin)
   window.scrollTo(0,0)
-  if(!active){refreshFestival();$('#quick').disabled=false}
+  if(!active)refreshFestival()
  }
  const observer=new MutationObserver(focus)
  for(const el of [desk,hall,$('#setup'),net,$('#duel15')])observer.observe(el,{attributes:true,attributeFilter:['hidden','open']})
  focus()
  setInterval(()=>{
-  if(!session){if(socket?.readyState===3)$('#quick').disabled=false;return}
+  if(!session)return
   if(state||!roster?.queued)return
   const seconds=Math.max(0,Math.floor((Date.now()+offset-roster.queued)/1000))
   $('#elapsed').textContent=who.length===1?'Tìm đối thủ · '+(seconds<15?'có thể thêm máy sau '+(15-seconds)+' giây':'đã chờ '+seconds+' giây'):'Chia bài sau '+Math.max(0,8-seconds)+' giây'

@@ -139,7 +139,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   feed.replaceChildren()
   visible.slice(-30).forEach(c=>{
    const row=document.createElement('div'),name=document.createElement('b')
-   row.dataset.mid=c.id;name.textContent=c.name+'  ';row.append(name,document.createTextNode(c.text));feed.append(row)
+   row.dataset.mid=c.id;row.dataset.seat=who.indexOf(c.name);name.textContent=c.name+'  ';row.append(name,document.createTextNode(c.text));feed.append(row)
   })
   feed.scrollTop=atEnd?feed.scrollHeight:Math.max(0,top-removed)
   let latest=$('#latest16')
@@ -156,17 +156,24 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
  }
  window.streetSend=()=>{
   const input=$('#liveText')
-  if(input.value.trim())requestGame('chat',null,{text:input.value})
-  input.value='';input.blur()
+  if(!input.value.trim()||!session||!state||state.done||state.me<0)return
+  if(socket?.readyState!==1){$('#status').textContent='Kết nối đang gián đoạn.';return}
+  requestGame('chat',null,{text:input.value.trim()})
+  input.value=''
+  if(innerWidth<1050)input.blur()
+  else input.focus()
  }
  window.toggleFeed=()=>{
   collapsed=!collapsed
   social.hidden=collapsed
+  if(collapsed)$('#chatToggle').focus()
+  else{feed.scrollTop=feed.scrollHeight;$('#liveText').focus()}
   document.body.classList.toggle('atTable',!collapsed)
   $('#chatToggle').textContent=collapsed?'Mở chat':'Ẩn chat'
  }
  window.streetClose=()=>{
   collapsed=false
+  $('#liveText').value='';feed.replaceChildren()
   clearInterval(windowTimer);muted.clear();party.close();social.hidden=true
   document.body.classList.remove('atTable');lastChat=previousKey=''
  }
