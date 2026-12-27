@@ -238,14 +238,15 @@ if(typeof ResizeObserver!=='undefined'){
   const preferred=Math.min(96,Math.max(48,Math.floor(innerHeight*.094*(window.zoom15||1))))
   // Leave room for the fan only when every card fits at its preferred size.
   const room=row.clientWidth-12
-  const compact=n*preferred+(n-1)*7>room
-  const gap=compact?4:7
+  const fanGap=Math.ceil(preferred*.13)
+  const compact=n*preferred+(n-1)*fanGap>room
+  const gap=compact?4:fanGap
   const fit=Math.floor((room-(n-1)*gap)/n)
   const width=Math.min(preferred,Math.max(window.zoom15>1?preferred:n<=7?44:60,fit))
   Array.from(row.children).forEach((card,i)=>{
    const t=n<2||compact?0:(2*i/(n-1)-1)
-   card.style.rotate=(3*t)+'deg'
-   card.style.top=(6*t*t)+'px'
+   card.style.rotate=(5*t)+'deg'
+   card.style.top=(8*t*t)+'px'
   })
   row.classList.toggle('crowded',width<60)
   row.style.setProperty('--cw',width+'px')

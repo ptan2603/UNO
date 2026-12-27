@@ -27,7 +27,8 @@
  #desk #tools:has(.jump14:not([hidden])) button{padding-inline:4px}
  #desk #actions button{font-size:12px}
 }
-.theme14 #arena{outline:2px solid var(--ink14);outline-offset:-8px;background-image:radial-gradient(ellipse,color-mix(in srgb,var(--ink14) 18%,transparent),transparent 68%)}
+.theme14 #arena .felt:before{border-color:var(--ink14)}
+.theme14 #arena{background-image:radial-gradient(ellipse,color-mix(in srgb,var(--ink14) 18%,transparent),transparent 68%)}
 .theme14 #desk button.card,.theme14 #samples button.card{border-color:var(--ink14);box-shadow:inset 0 0 10px var(--ink14),0 2px 5px #0008}
 .theme14 button.card:after,.theme14 .myBadge .portrait:after,.theme14 #podium:before{content:var(--icon14);position:absolute;right:5%;bottom:4%;font-size:13px}
 .theme14 button.card.back:after{inset:30% 0 auto;font-size:26px}

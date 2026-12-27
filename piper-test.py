@@ -39,7 +39,7 @@ def test(browser, width, fallback=False):
     page.set_default_timeout(10000)
     page.add_init_script(probe + ("window.AudioContext=window.webkitAudioContext=undefined" if fallback else ""))
     url = "http://localhost/sac-den-test"
-    page.route(url, lambda r:r.fulfill(path=root / "Sac-Den-1.6.0.html"))
+    page.route(url, lambda r:r.fulfill(path=root / "Sac-Den-2.0.0.html"))
     page.goto(url)
     page.context.set_offline(True)
     f = page

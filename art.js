@@ -20,7 +20,7 @@ function backDesign(style=player.back){
   const motif=['','<path d="M50 79Q16 75 14 44L33 51Q28 35 50 16Q72 35 67 51L86 44Q84 75 50 79Z" fill="#ffdaac"/><path d="M50 77Q30 50 50 28Q70 50 50 77" fill="#d26a83"/>',rays(16,8)+'<circle cx="50" cy="50" r="21" fill="#ffcf71"/>','<path d="M26 80Q47 66 54 42L37 40Q34 67 26 80M55 14 61 32 80 38 61 44 55 62 49 44 30 38 49 32Z" fill="#ffdf8a"/>'][style]
   return '<svg aria-hidden="true" viewBox="0 0 100 100" stroke="#ffdf97" fill="none"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="43"/>'+motif+'</svg>'
  }
- return '<svg aria-hidden="true" viewBox="0 0 100 100"><g stroke="#ffd689" stroke-width=".9" fill="none"><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="44"/>'+rays(12,14)+'</g><circle cx="50" cy="50" r="16" fill="#122053" stroke="#efbf73"/><path fill="#ffda85" d="M50 36Q51 49 64 50Q51 51 50 64Q49 51 36 50Q49 49 50 36"/></svg>'
+ return '<svg aria-hidden="true" viewBox="0 0 100 100"><g fill="none" stroke="#ffdb91" stroke-width=".9"><circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="45" stroke-dasharray="1 3"/>'+rays(12,12)+'</g><path fill="#11254a" stroke="#ffda85" d="M50 23 57 36 73 34 65 50 73 66 57 64 50 77 43 64 27 66 35 50 27 34 43 36Z"/><path fill="#ffda85" d="M50 32Q52 48 67 50Q52 52 50 68Q48 52 33 50Q48 48 50 32"/></svg>'
 }
 const symbols={
  '✦':'<path d="M50 21Q53 46 76 50Q53 54 50 79Q46 54 24 50Q46 46 50 21Z"/><path d="M69 24l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>',
@@ -33,7 +33,8 @@ const symbols={
 }
 function medal(a){
  const glyph=symbols[a.n]||'<text x="50" y="'+(String(a.n).length>1?64:71)+'" font-family="Georgia,serif" font-weight="bold" font-size="'+(String(a.n).length>1?43:65)+'" text-anchor="middle">'+a.n+'</text>'
- return '<svg aria-hidden="true" viewBox="0 0 100 100"><g stroke="#ffde89" fill="none" stroke-width="1.1"><path d="M50 -24V12M50 88V118"/><ellipse cx="50" cy="50" rx="47" ry="40"/></g><ellipse cx="50" cy="50" rx="44" ry="37" fill="#fff1c7" stroke="#ffce75" stroke-width="2"/><g stroke="#dc983c" stroke-width="1" opacity=".52" fill="none"><ellipse cx="50" cy="50" rx="35" ry="37"/><ellipse cx="50" cy="50" rx="20" ry="37"/></g><path d="M36 10H64M36 90H64" stroke="#ffda84" stroke-linecap="round" stroke-width="5"/><g fill="var(--c)">'+glyph+'</g></svg>'
+ const lantern='<g fill="none" stroke="#ffe4a1"><path d="M50 -24V9M50 92v14m-3 2v9m3-11v14m3-12v9"/><path d="M29 14 50 6 71 14 95 35V65L71 86 50 94 29 86 5 65V35Z"/><ellipse cx="50" cy="50" rx="43" ry="38" fill="#9e4b26"/><ellipse cx="50" cy="48" rx="42" ry="37" fill="#fff2ca" stroke-width="3"/><g stroke="#e3ab52" opacity=".6"><ellipse cx="50" cy="48" rx="33" ry="37"/><ellipse cx="50" cy="48" rx="19" ry="37"/></g><path d="M37 10H63M37 88H63" stroke-width="5" stroke-linecap="round"/></g>'
+ return '<svg aria-hidden="true" viewBox="0 0 100 100">'+lantern+'<g fill="var(--c)" transform="translate(0 -1)">'+glyph+'</g></svg>'
 }
 function face(a,action='',cls=''){
  const name=skills[a.n]||a.n
@@ -47,7 +48,7 @@ function castSpell(s,actor){
  if(!allowMotion())return
  const n=s.topCard.n
  const target=$('section label:last-child .card')
- target?.animate?.([{transform:'scale(.85) rotate(-9deg)'},{transform:'scale(1.06) rotate(4deg)'},{transform:'none'}],{duration:300,delay:215})
+ if(target?.animate&&document.body?.animate)landCard(target,s.topCard)
  if(!skills[n])return
  const box=$('#spell')
  box.innerHTML='<span>'+n+'　'+skills[n]+'</span>'

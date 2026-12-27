@@ -35,9 +35,56 @@ function fly(a,b,delay=0,card=null){
  e.style.left=a[0]-24+'px';e.style.top=a[1]-34+'px'
  document.body.append(e)
  const x=b[0]-a[0],y=b[1]-a[1]
- const animation=e.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,offset:.3,transform:'translate('+x*.3+'px,'+(y*.3-30)+'px) rotate(-14deg)'},{opacity:1,offset:.86},{opacity:0,transform:'translate('+x+'px,'+y+'px) scale(1.15)'}],{duration:340,delay,easing:'ease-out',fill:'both'})
- animation.playbackRate=Number($("#pace")?.value)||1
- animation.onfinish=()=>e.remove()
+ const side=x<0?-1:1
+ const pose=(progress,lift,tilt,spin,scale)=>
+  'translate('+x*progress+'px,'+(y*progress-lift)+'px) perspective(600px) rotateX('+tilt+'deg) rotateY('+side*tilt+'deg) rotateZ('+side*spin+'deg) scale('+scale+')'
+ cardMotion(e,[
+  {opacity:0,transform:pose(0,0,0,0,.68)},
+  {opacity:1,offset:.17},
+  {opacity:1,offset:.52,transform:pose(.52,Math.min(65,Math.hypot(x,y)*.21),36,16,1.52)},
+  {opacity:1,offset:.88},
+  {opacity:0,transform:pose(1,0,8,3,1.2)}
+ ],{duration:345,delay,easing:'cubic-bezier(.2,.55,.45,1)',fill:'both'},true)
+}
+// One filtered noise burst per action, even for multi-card plays.
+function paperSound(draw){
+ if(!fxBus||!prefs.fx||isQuiet()||!audioCtx?.createBuffer)return
+ const ctx=audioCtx,source=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
+ const gain=ctx.createGain(),start=ctx.currentTime
+ const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.13),ctx.sampleRate)
+ const samples=buffer.getChannelData(0)
+ for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+ source.buffer=buffer
+ filter.type='bandpass'
+ filter.frequency.setValueAtTime(draw?850:3100,start)
+ filter.frequency.exponentialRampToValueAtTime(draw?3300:520,start+.12)
+ gain.gain.setValueAtTime(.001,start)
+ gain.gain.exponentialRampToValueAtTime(.28,start+.02)
+ gain.gain.exponentialRampToValueAtTime(.001,start+.125)
+ source.connect(filter).connect(gain).connect(fxBus)
+ source.start(start)
+}
+function landCard(target,card){
+ const [x,y]=point(target)
+ const special=!!skills[card.n]
+ cardMotion(target,[{scale:.84,rotate:'-9deg'},{scale:1.07,rotate:'2deg'},{scale:1,rotate:'0deg'}],{duration:300,delay:235})
+ if(window.graphics15==='low')return
+ const count=document.body.classList.contains('light16')?5:special?16:9
+ for(let i=0;i<=count;i++){
+  const el=document.createElement('i')
+  el.className=i?'spark20':'impact20'
+  el.setAttribute('aria-hidden','true')
+  const multicolor=card.n==='◈'||card.n==='✦'
+  el.style.color=multicolor?colors[i%4]:i%2?'#ffe29a':colors[card.c]
+  el.style.left=x+'px';el.style.top=y+'px'
+  document.body.append(el)
+  const angle=360*i/count
+  const radius=Math.min(innerWidth*.22,special?142:100)*(i%2 ? .75 : 1)
+  const start=i?'rotate('+angle+'deg) translateY(-18px) scale(.4)':'scale(.4)'
+  const end=i?'rotate('+angle+'deg) translateY(-'+radius+'px) rotate(110deg) scale(.2)':'scale(1.75)'
+  cardMotion(el,[{opacity:0,transform:start},{offset:.24,opacity:1},{opacity:0,transform:end}],
+   {duration:special?580:410,delay:265,easing:'ease-out',fill:'both'},true)
+ }
 }
 const movingCards=new Set()
 function cardMotion(el,frames,options,remove=false){
@@ -113,6 +160,7 @@ function effects(s){
   const delta=s.counts[actor]-old.counts[actor]
   const played=action?action.kind==='play':delta<0
   if(played){
+   paperSound(false)
    castSpell(s,actor)
    const amount=action?.amount||1
    for(let j=0;j<Math.min(amount,8);j++){
@@ -123,6 +171,7 @@ function effects(s){
   }
   const drawn=action?.kind==='draw'?action.amount:played&&s.topCard.n!=='⇄'?Math.max(0,delta+(action?.amount||1)):0
   if(drawn){
+   paperSound(true)
    deliver(s,actor,drawn)
    tone(310)
   }

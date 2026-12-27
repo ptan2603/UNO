@@ -58,7 +58,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   function finish(){
    if(active!==current)return
    active=null
-   if(current.pending)play(current.pending,'turn')
+   if(current.pending)speakLine(current.pending,'turn')
   }
   try{
    unlockMix()
@@ -96,7 +96,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
    report?.('Chưa phát được âm thanh. Chạm để thử lại.')
   }
  }
- function play(text,channel,preview=false,report=null){
+ function speakLine(text,channel,preview=false,report=null){
   const feedback=message=>{info.textContent=message;if(report)report(message)}
   if(!text)return
   if(isQuiet()||!+volume.value){
@@ -141,7 +141,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   }
   speakWith(voice)
  }
- window.sacVoice={play,stop,refresh,character,enabled:()=>+volume.value>0}
+ window.sacVoice={play:speakLine,stop,refresh,character,enabled:()=>+volume.value>0}
  menu.onchange=()=>{stop();festival.dialect=menu.value;saveFestival();refresh()}
  synth?.addEventListener?.('voiceschanged',refresh)
  $('#optionsBtn').addEventListener('click',refresh)
