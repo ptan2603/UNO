@@ -9,8 +9,27 @@ lines = json.loads((root / "voices/lines.json").read_text())
 probe = """
 Object.defineProperty(window,'speechSynthesis',{value:undefined})
 window.plays=[]
+const voices=new Set(),clipURLs=new Set()
+let maxVoices=0
+window.singleVoiceIdle=()=>maxVoices===1 && voices.size===0 && clipURLs.size===0
+function track(source){
+ voices.add(source)
+ maxVoices=Math.max(maxVoices,voices.size)
+ source.addEventListener('ended',()=>voices.delete(source),{once:true})
+}
+const create=URL.createObjectURL.bind(URL),revoke=URL.revokeObjectURL.bind(URL)
+URL.createObjectURL=file=>{
+ const url=create(file)
+ if(file.type==='audio/mpeg')clipURLs.add(url)
+ return url
+}
+URL.revokeObjectURL=url=>{clipURLs.delete(url);revoke(url)}
+const stopClip=AudioBufferSourceNode.prototype.stop,pauseClip=HTMLMediaElement.prototype.pause
+AudioBufferSourceNode.prototype.stop=function(...args){voices.delete(this);return stopClip.apply(this,args)}
+HTMLMediaElement.prototype.pause=function(){voices.delete(this);return pauseClip.call(this)}
 const start=AudioBufferSourceNode.prototype.start
 AudioBufferSourceNode.prototype.start=function(...args){
+ if(this.buffer.duration>.65)track(this)
  const data=this.buffer.getChannelData(0)
  const peak=data.reduce((m,x)=>Math.max(m,Math.abs(x)),0)
  const entry={duration:this.buffer.duration,peak}
@@ -21,9 +40,9 @@ AudioBufferSourceNode.prototype.start=function(...args){
 }
 const play=HTMLMediaElement.prototype.play
 HTMLMediaElement.prototype.play=function(...args){
- if(this.src.startsWith('data:audio/mpeg')){
+ if(this.src.startsWith('blob:')){
   const entry={}
-  this.addEventListener('playing',()=>{entry.duration=this.duration;plays.push(entry)},{once:true})
+  this.addEventListener('playing',()=>{if(!this.paused)track(this);entry.duration=this.duration;plays.push(entry)},{once:true})
   this.addEventListener('ended',()=>entry.ended=true)
  }
  return play.apply(this,args)
@@ -85,6 +104,16 @@ def test(browser, width, fallback=False):
     f.locator("footer button").first.wait_for()
     click('[onclick="partyMenu()"]')
     hear(f.locator("#partyList button").filter(has_text="Cay chưa").first, True)
+    # Rapid replacement should stop the preceding clip and release media resources.
+    page.evaluate('''async () => {
+      for(let i=0;i<6;i++){
+        await sacVoice.character(i)
+        await new Promise(resolve=>setTimeout(resolve,70))
+      }
+      sacVoice.stop()
+    }''')
+    page.wait_for_timeout(250)
+    assert page.evaluate("singleVoiceIdle()")
     assert not errors,errors
     print("PASS",width,"media fallback" if fallback else "Web Audio",count(),"plays",flush=True)
     page.close()
