@@ -4778,23 +4778,30 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
    buffers.delete(id)
   }
   if(active!==current)return
-  try{
-   const audio=new Audio('data:audio/mpeg;base64,'+clip[2])
-   audio.volume=+volume.value/100
-   audio.onended=finish
-   audio.onerror=()=>{
-    if(active!==current)return
-    finish()
-    report?.('Chưa phát được âm thanh. Chạm để thử lại.')
-   }
-   current.stop=()=>audio.pause()
-   current.setVolume=v=>audio.volume=v
-   await audio.play()
-  }catch{
+  // GTK accepts blob: media. Release the URL on completion, interruption or error.
+  let url
+  function release(){
+   if(!url)return
+   URL.revokeObjectURL(url)
+   url=null
+  }
+  function failed(){
+   release()
    if(active!==current)return
    finish()
    report?.('Chưa phát được âm thanh. Chạm để thử lại.')
   }
+  try{
+   const bytes=Uint8Array.from(atob(clip[2]),c=>c.charCodeAt(0))
+   url=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}))
+   const audio=new Audio(url)
+   audio.volume=+volume.value/100
+   audio.onended=()=>{release();finish()}
+   audio.onerror=failed
+   current.stop=()=>{audio.pause();release()}
+   current.setVolume=v=>audio.volume=v
+   await audio.play()
+  }catch{failed()}
  }
  function speakLine(text,channel,preview=false,report=null){
   const feedback=message=>{info.textContent=message;if(report)report(message)}
