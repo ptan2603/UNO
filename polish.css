@@ -9,9 +9,8 @@
 #panel15 .grid15 button{white-space:pre-line}
 #desk .portrait.race16{outline:3px solid #ffce73;position:relative}
 .portrait.race16:after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffcb59 var(--time16),#270b2570 0);mask:radial-gradient(transparent 54%,black 56%);pointer-events:none}
-#desk #actions .unoRace,#desk #actions button[onclick="toggleCall()"]{font-size:15px;min-height:46px}
+#desk #actions .unoRace{font-size:15px;min-height:46px}
 #desk #actions .unoRace{padding-left:34px}
-#desk #actions button[onclick="toggleCall()"]:after{display:none}
 .defending16 #desk #actions button:first-child:not(.unoRace){color:#ffebbc;border-color:#efb86e;background:#174b51}
 .defending16 #desk #actions button:last-child:not(:first-child){border-color:#bf7965}
 #desk footer button.card:focus-visible{outline:3px solid #fff6c3}

@@ -45,7 +45,7 @@ body[data-win="1"] #podium{background:radial-gradient(#af6c2f,#462d1a);border:2p
   background:linear-gradient(145deg,#132943f7,#07152ef7);box-shadow:0 8px 24px #0006;
   border-radius:18px;z-index:9
  }
- .atTable #desk :is(footer,#tools,#actions,#message,#reactions){
+ .atTable #desk :is(#handRail,#tools,#actions,#message,#reactions){
   max-width:calc(100vw - 2 * var(--chatWidth) - 56px);margin-inline:auto
  }
  #streetSocial .chatHead{

@@ -5,10 +5,10 @@ function readCheckpoint(storageKey=checkpointKey){
   const data=JSON.parse(localStorage.getItem(storageKey))
   if(!data)return null
   const {game:g,who:w}=data
-  const card=a=>a&&[0,1,2,3].includes(a.c)&&(Number.isInteger(a.n)&&a.n>=1&&a.n<=9||typeof a.n==='string'&&Object.hasOwn(skills,a.n))
+  const card=a=>a&&(neutralCard(a.n)&&a.c===-1||[0,1,2,3].includes(a.c))&&(Number.isInteger(a.n)&&a.n>=1&&a.n<=9||typeof a.n==='string'&&Object.hasOwn(skills,a.n))
   const seat=i=>Number.isInteger(i)&&i>=0&&i<w.length
   const natural=n=>Number.isSafeInteger(n)&&n>=0
-  if(!Array.isArray(w)||w.length<2||w.length>8||!w.every(nicknameOK)||g.done||
+  if(!Array.isArray(w)||w.length<2||w.length>10||!w.every(nicknameOK)||g.done||
    typeof g.matchId!=='string'||!/^[-a-z0-9]{1,64}$/i.test(g.matchId)||
    !Array.isArray(g.hands)||g.hands.length!==w.length||!g.hands.every(Array.isArray)||
    !Array.isArray(g.deck)||!Array.isArray(g.discard)||!seat(g.turn)||!g.hands[g.turn].length||
@@ -20,6 +20,7 @@ function readCheckpoint(storageKey=checkpointKey){
    ![data.remaining,data.elapsed,data.played,data.casts].every(natural))return null
   const cards=[g.topCard,...g.hands.flat(),...g.deck,...g.discard]
   if(cards.length!==(g.rules.trial?4:0)+(g.rules.expansion?6:0)+(g.rules.mode==='chaos'?132:g.rules.mode&&g.rules.mode!=='classic'?120:104)||!cards.every(card))return null
+  for(const a of [...cards,...g.recent])if(neutralCard(a.n))a.c=-1
   g.rules=settings(g.rules)
   delete g.lastAction
   return data
@@ -106,7 +107,7 @@ if(typeof window!=="undefined"&&document.addEventListener){
   }
   const now=Date.now()
   try{
-   localStorage.setItem(checkpointKey,JSON.stringify({game,who,announced,savedAt:now,remaining:Math.max(0,game.deadline-now),elapsed:Math.max(0,now-began),played,casts}))
+   localStorage.setItem(checkpointKey,JSON.stringify({game,who,savedAt:now,remaining:Math.max(0,game.deadline-now),elapsed:Math.max(0,now-began),played,casts}))
    notify('✓ Đã lưu ván trên trình duyệt này')
   }catch{notify('Không thể lưu. Kiểm tra bộ nhớ trình duyệt.')}
  }
@@ -117,10 +118,9 @@ if(typeof window!=="undefined"&&document.addEventListener){
   game=data.game
   if(game.uno){
    const elapsed=Math.max(0,Date.now()-(data.savedAt||Date.now()))
-   for(const key of ['until','unlock','catchAt'])game.uno[key]+=elapsed
+   game.uno.until+=elapsed
   }
   who=data.who
-  announced=data.announced===true
   began=Date.now()-data.elapsed
   played=data.played
   casts=data.casts
@@ -167,7 +167,7 @@ if(typeof window!=="undefined"&&document.addEventListener){
   }else if(!session&&game&&s.me===s.turn&&!s.uno&&!s.done&&key!==autoStamp){
    const now=Date.now()
    try{
-    localStorage.setItem(autoKey16,JSON.stringify({game,who,announced,savedAt:now,remaining:Math.max(0,game.deadline-now),elapsed:Math.max(0,now-began),played,casts}))
+    localStorage.setItem(autoKey16,JSON.stringify({game,who,savedAt:now,remaining:Math.max(0,game.deadline-now),elapsed:Math.max(0,now-began),played,casts}))
     autoStamp=key
    }catch{}
   }
@@ -177,8 +177,7 @@ if(typeof window!=="undefined"&&document.addEventListener){
   const skill=s.lastAction?.kind==='play'&&skills[s.topCard.n]
   const debt=Number.isInteger(s.hunt)?'Truy Sắc '+names[s.hunt]:s.debt?'Đỡ '+s.debt+' lá':''
   const mine=s.turn===s.me
-  const prompt=mine&&$('#actions button[onclick="toggleCall()"]')&&!announced
-  let line=[skill,mine?'Lượt bạn':'',debt,prompt?'Nhớ báo một lá':''].filter(Boolean).join('. ')
+  let line=unoWaiting(s,Date.now()+offset)?(s.me===s.uno.p?'Hô UNO ngay':who[s.uno.p]+' còn một lá'):[skill,mine?'Lượt bạn':'',debt].filter(Boolean).join('. ')
   if(s.done){
    line=mine?'Bạn thắng ván này':who[s.turn]+' thắng ván này'
    if(s.rules.mode==='teams'){
@@ -205,7 +204,7 @@ if(typeof window!=="undefined"&&document.addEventListener){
   if(!b||!e.isPrimary||e.button!==0)return
   const {a,i}=sortedHand(state)[Array.from(hand.children).indexOf(b)]
   const g=gesture={x:e.clientX,y:e.clientY,b,i,state}
-  hand.setPointerCapture(e.pointerId)
+  b.setPointerCapture(e.pointerId)
   g.hold=setTimeout(()=>{
    blockClick=true
    if(window.pinMode15){window.pin15(a);return}
@@ -231,36 +230,50 @@ if(typeof window!=="undefined"&&document.addEventListener){
   if(!g||g.state!==state||!g.b.isConnected||g.b.disabled||selection.open)return
   const rect=$('#arena').getBoundingClientRect()
   const drop=g.drag&&e.clientY>=rect.top&&e.clientY<=rect.bottom&&e.clientX>=rect.left&&e.clientX<=rect.right
-  if(!blockClick||drop){blockClick=true;if(!drop&&window.preview14?.(g.i))return;selectCard(g.i)}
+  if(drop){blockClick=true;selectCard(g.i)}
  })
  hand.addEventListener('pointercancel',resetGesture)
- hand.addEventListener('click',e=>{if(blockClick&&e.detail){e.preventDefault();e.stopPropagation()}},true)
+ // Commit taps on click so the same tap cannot hit a control on the next screen.
+ hand.addEventListener('click',e=>{
+  const b=e.target.closest('.card')
+  if(!b||b.disabled)return
+  if(blockClick&&e.detail){e.preventDefault();e.stopPropagation();return}
+  const item=sortedHand(state)[Array.from(hand.children).indexOf(b)]
+  if(item&&window.preview14?.(item.i)){e.preventDefault();e.stopPropagation()}
+ },true)
  hand.addEventListener('contextmenu',e=>e.preventDefault())
  lanternHome()
 }
 if(typeof ResizeObserver!=='undefined'){
- const row=$('footer')
+ const row=$('footer'),rail=$('#handRail')
  function sizeHand(){
   const n=row.childElementCount
-  if(!n||!row.clientWidth)return
-  const preferred=Math.min(96,Math.max(48,Math.floor(innerHeight*.094*(window.zoom15||1))))
-  // Leave room for the fan only when every card fits at its preferred size.
+  if(!n||!rail.clientWidth){rail.classList.remove('paged');return}
+  const zoom=window.zoom15||1
+  const two=row.classList.contains('two14')
+  const cols=Math.ceil(n/(two?2:1))
+  const preferred=Math.min(two?64:96,Math.max(n>7?60:48,Math.floor(innerHeight*.094*zoom)))
+  const usable=rail.clientWidth-12
+  const min=zoom>1?preferred:n<=7?44:Math.min(preferred,60)
+  const paged=cols*min+(cols-1)*5>usable
+  rail.classList.toggle('paged',paged)
   const room=row.clientWidth-12
-  const fanGap=Math.ceil(preferred*.13)
-  const compact=n*preferred+(n-1)*fanGap>room
-  const gap=compact?4:fanGap
-  const fit=Math.floor((room-(n-1)*gap)/n)
-  const width=Math.min(preferred,Math.max(window.zoom15>1?preferred:n<=7?44:60,fit))
+  const fanGap=Math.ceil(preferred*.14)
+  const fan=!two&&!paged&&cols*preferred+(cols-1)*fanGap<=room
+  const gap=fan?fanGap:paged?9:5
+  const slots=paged?Math.max(1,Math.min(Math.floor((room+gap)/(min+gap)),Math.ceil((room+gap)/(preferred+gap)))):cols
+  const width=paged?(room+gap)/slots-gap:Math.min(preferred,Math.floor((room+gap)/cols)-gap)
+  row.style.setProperty('--cw',Math.max(44,width)+'px')
+  row.style.setProperty('--gap',gap+'px')
+  row.classList.toggle('crowded',width<55)
   Array.from(row.children).forEach((card,i)=>{
-   const t=n<2||compact?0:(2*i/(n-1)-1)
+   const t=n<2||!fan?0:(2*i/(n-1)-1)
    card.style.rotate=(5*t)+'deg'
    card.style.top=(8*t*t)+'px'
   })
-  row.classList.toggle('crowded',width<60)
-  row.style.setProperty('--cw',width+'px')
-  row.style.setProperty('--gap',gap+'px')
+  window.refreshRange?.()
  }
  window.sizeHand15=sizeHand
- new ResizeObserver(sizeHand).observe(row)
- new MutationObserver(sizeHand).observe(row,{childList:true})
+ new ResizeObserver(sizeHand).observe(rail)
+ new MutationObserver(sizeHand).observe(row,{childList:true,attributeFilter:['class']})
 }

@@ -45,7 +45,7 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   if(window.hand15)hand15(body)
   btn('Lịch sử',()=>{dialog.close();openLog()})
   btn('Điểm',()=>{dialog.close();standings()})
-  node(body,'p','Giữ lá để đọc kỹ năng. Chạm vào số lá hợp lệ để lọc, chạm lại để hiện toàn bộ.')
+  node(body,'p','Giữ lá để đọc kỹ năng. Bấm Đánh được để xếp lá hợp lệ lên đầu. Vuốt ngang hoặc dùng mũi tên để xem cả tay bài.')
  }
  let previewState
  window.preview14=i=>{
@@ -78,26 +78,24 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
    },grid)
   })
  }
- const jumps=[-1,1].map(dir=>{
-  const b=btn('',()=>b.targetCard?.scrollIntoView({block:'nearest',inline:'center',behavior:allowMotion()?'smooth':'instant'}),$('#tools'))
-  b.className='jump14 '+(dir<0?'west':'east');b.hidden=true;return b
- })
- function arrows(){
-  const r=hand.getBoundingClientRect()
-  const enabled=[...hand.querySelectorAll('button:enabled')]
-  jumps.forEach((b,i)=>{
-   const outside=enabled.filter(el=>{
-    const box=el.getBoundingClientRect()
-    return i?box.right>r.right+1:box.left<r.left-1
-   })
-   b.hidden=!outside.length;b.targetCard=i?outside[0]:outside.at(-1)
-   b.textContent=i?outside.length+' ›':'‹ '+outside.length
-   b.title='Tới lá hợp lệ bên '+(i?'phải':'trái')
-  })
+ function pageHand(direction){
+  const stride=parseFloat(hand.style.getPropertyValue('--cw'))+parseFloat(hand.style.getPropertyValue('--gap'))
+  if(!stride)return
+  const columns=Math.max(1,Math.round((hand.clientWidth-3)/stride))
+  const left=direction===Infinity?hand.scrollWidth:direction===-Infinity?0:hand.scrollLeft+direction*columns*stride
+  hand.scrollTo({left,behavior:allowMotion()?'smooth':'instant'})
  }
- hand.addEventListener('scroll',arrows,{passive:true})
- new ResizeObserver(arrows).observe(hand)
- filter.onclick=()=>{sortCards('ready');hand.scrollLeft=0}
+ $('#handRail .west').onclick=()=>pageHand(-1)
+ $('#handRail .east').onclick=()=>pageHand(1)
+ hand.addEventListener('keydown',e=>{
+  const delta={ArrowLeft:-1,ArrowRight:1,Home:-Infinity,End:Infinity}[e.key]
+  if(delta){e.preventDefault();pageHand(delta)}
+ })
+ filter.onclick=()=>sortCards('ready')
+ window.addEventListener('resize',()=>{
+  hand.classList.toggle('two14',!!prefs.double&&hand.childElementCount>7&&innerHeight>=620)
+  window.sizeHand15?.()
+ })
  let lastDraw='',lastHit=''
  function reaction(s,active){
   const bar=$('#actions')
@@ -152,10 +150,10 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
    $('#log').textContent+=' · May mắn '+s.dry[s.me]+'/3'
   const valid=s.hand.filter((a,i)=>legal(s,a,i)).length
   filter.hidden=!active||!valid||!!s.debt||s.done
-  filter.textContent=(sortMode==='ready'?'Tất cả':'Đánh được '+valid)
+  filter.textContent=(sortMode==='ready'?'Thứ tự gốc':'Đánh được '+valid)
   filter.classList.toggle('on',sortMode==='ready')
-  hand.classList.toggle('only14',!s.debt&&active&&!!valid&&sortMode==='ready')
-  hand.classList.toggle('two14',!!prefs.double&&s.hand.length>7)
+  filter.title='Xếp các lá đánh được lên đầu tay bài'
+  hand.classList.toggle('two14',!!prefs.double&&s.hand.length>7&&innerHeight>=620)
   hand.classList.toggle('marks14',!!prefs.marks)
   sortedHand(s).forEach(({a},k)=>{if(hand.children[k])hand.children[k].dataset.mark=marks[a.c]})
   const key=s.matchId+'-'+s.left+'-'+s.hand.length+'-'+s.drawn
@@ -165,7 +163,7 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
     hand.children[sortedHand(s).findIndex(x=>x.i===s.drawn)]?.scrollIntoView({inline:'center',block:'nearest'})
     lastDraw=key
    }
-   arrows()
+   window.refreshRange?.()
   })
   if(active&&s.debt&&prefs.buzz&&key!==lastHit){lastHit=key;navigator.vibrate?.(60)}
   who.forEach((_,k)=>$('#seat'+k)?.classList.toggle('danger14',s.counts[k]===1&&!s.done))

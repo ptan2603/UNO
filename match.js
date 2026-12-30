@@ -46,7 +46,7 @@ function skillAccent(s,n,actor,target){
  if(!allowMotion())return
  if(n==='⇄'&&Number.isInteger(target)){
   const a=point($('#seat'+actor)),b=point($('#seat'+target))
-  for(let i=0;i<3;i++){fly(a,b,i*80);fly(b,a,i*80)}
+  for(let i=0;i<3;i++){fly(a,b,i*145);fly(b,a,100+i*145)}
  }
  if(n==='✦')$('#seat'+actor+' .tag')?.animate?.([{scale:1},{scale:1.25,color:'#ffdf85'},{scale:1}],550)
  if(n==='↩'||n==='☾'){

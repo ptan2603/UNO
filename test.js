@@ -43,7 +43,9 @@ function check(){
  for(const call of [false,true]){
   g=scenario(2);g.hands[0].pop()
   assert(play(g,people,0,0,{call}))
-  assert.equal(g.hands[0].length,call?1:3)
+  assert.equal(g.hands[0].length,1)
+  assert(!g.uno.called)
+  assert(play(g,people,0,-3,{windowId:g.uno.id}))
  }
  g=scenario(3)
  g.hands[0]=[card(7,2)]
@@ -66,6 +68,7 @@ async function test(){
   assert.equal(g.deck.length,103-7*n)
   assert.equal(typeof g.topCard.n,'number')
   for(let t=0;t<1000&&!g.done;t++){
+   if(g.uno&&!g.uno.called)assert(play(g,names,g.uno.p,-3,{windowId:g.uno.id}))
    const m=strategy(view(g,g.turn)),i=m.i
    const card=g.hands[g.turn][m.group.at(-1)??i]||g.topCard
    assert(play(g,names,g.turn,i,m))
@@ -92,6 +95,7 @@ for(let n=1;n<=4;n++){
  assert.equal(g.stage,n===4?1:n)
  assert.equal(g.scores.reduce((a,b)=>a+b),n===4?0:3*(n-1))
  for(let t=0;t<1000&&!g.done;t++){
+  if(g.uno&&!g.uno.called)assert(play(g,people,g.uno.p,-3,{windowId:g.uno.id}))
   const m=strategy(view(g,g.turn))
   assert(play(g,people,g.turn,m.i,m))
  }

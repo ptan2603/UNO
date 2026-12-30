@@ -2,8 +2,8 @@
 const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:fs')
 const portal=require('./portal')
 const {WebSocketServer}=require('ws')
-const {settleUno,settings,deal,play,view,expire,autoMove}=require('./engine')
-const {lobbyFields,editTable,countdown}=require('./lobby-core')
+const {unoWaiting,botUno,settleUno,settings,deal,play,view,expire,autoMove}=require('./engine')
+const {returnRoom,lobbyFields,editTable,countdown}=require('./lobby-core')
 const scrypt=require('node:util').promisify(crypto.scrypt)
 const {pack,digest}=require('./network')
 const {checkMessage,throttleEntry,maySend}=require('./guard')
@@ -124,6 +124,9 @@ function tick(r){
  }
  if(countdown(r,now,x=>x.ws))changed=true
  if(r.g&&!r.g.done){
+  if(botUno(r.g,names(r),i=>r.seats[i].bot||r.seats[i].sub,now)){
+   r.nextBot=now+1050;changed=true
+  }
   if(settleUno(r.g,names(r),now))changed=true
   const p=r.seats[r.g.turn]
   if((r.g.deadline&&now>=r.g.deadline&&expire(r.g,names(r)))||((p.bot||p.sub)&&now>=r.nextBot&&autoMove(r.g,names(r)))){
@@ -173,7 +176,7 @@ async function handle(ws,m){
    do{code=crypto.randomBytes(3).toString('hex').toUpperCase()}while(rooms.has(code))
    const title=m.title||'Đêm Hội An'
    ensure(typeof title==='string'&&title.length<=32,'Tên phòng tối đa 32 ký tự.')
-   const limit=Number.isInteger(m.limit)&&m.limit>=2&&m.limit<=8?m.limit:8
+   const limit=Number.isInteger(m.limit)&&m.limit>=2&&m.limit<=10?m.limit:10
    const salt=crypto.randomBytes(16)
    const secret=password?await derive(password,salt):null
    if(ws.readyState!==1)return
@@ -225,14 +228,14 @@ async function handle(ws,m){
   p.sent=Date.now();return
  }
  tick(r)
- ensure(rev===r.rev,'Bàn đã thay đổi. Hãy chọn lại.')
+ ensure(rev===r.rev||op==='move'&&i===-3&&r.g&&unoWaiting(r.g)&&m.windowId===r.g.uno.id,'Bàn đã thay đổi. Hãy chọn lại.')
  if(!r.g&&await editTable(r,p,m,host,x=>x.ws,ensure,async pass=>{
   const salt=crypto.randomBytes(16)
   return {salt,secret:await derive(pass,salt)}
  },()=>r.rev===rev&&p.ws===ws&&r.host===p&&rooms.get(r.code)===r,false)){
   broadcast(r);return
  }
- if(op==='start'){
+ if(op==='backRoom'){returnRoom(r,host,ensure)}else if(op==='start'){
   ensure(host&&r.seats.length>=2&&r.seats.every(x=>x.ready)&&( !r.g||r.g.done),'Chưa thể chia bài.')
   r.g=deal(names(r),r.tableRules||m.rules,r.g);r.round++
  }else if(op==='move'){

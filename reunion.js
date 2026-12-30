@@ -67,7 +67,7 @@ function updateFestival(s){
 }
 if(typeof MutationObserver!=='undefined'&&document.documentElement){
  refreshFestival()
- for(const id of ['coach','assistCall','haptic','pace','noThrows']){
+ for(const id of ['coach','haptic','pace','noThrows']){
   const el=$('#'+id),key=profileScope+'sd.'+id
   try{
    if(id==='pace')el.value=localStorage.getItem(key)||'1'

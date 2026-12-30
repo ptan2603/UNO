@@ -196,7 +196,7 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
    saveFestival();apply();note('Đã trang bị · +'+(result.credit||0)+' xu')
   })
  }
- const slots=['sd.checkpoint.1','sd.look','sd.avatar','sd.results.v1','sd.festival.1','sd.grand','sd.duel','sd.narration.1','sd.coach','sd.assistCall','sd.haptic','sd.pace','sd.noThrows']
+ const slots=['sd.checkpoint.1','sd.look','sd.avatar','sd.results.v1','sd.festival.1','sd.grand','sd.duel','sd.narration.1','sd.coach','sd.haptic','sd.pace','sd.noThrows']
  function snapshot(){
   const data={}
   for(const slot of slots)data[slot]=localStorage.getItem(profileScope+slot)
@@ -406,16 +406,20 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   }
  }
  function range(){
-  const rect=row.getBoundingClientRect()
-  const shown=Array.from(row.children).map((b,i)=>{
-   const r=b.getBoundingClientRect()
-   return r.left>=rect.left-1&&r.right<=rect.right+1?i+1:0
-  }).filter(Boolean)
-  $('#handTips').textContent=cfg.pin?'Giữ để ghim · Chạm để đánh':'Giữ để xem · Kéo lên bàn để đánh'
-  if(shown.length&&row.scrollWidth>row.clientWidth+2)$('#handTips').textContent=shown[0]+'–'+shown.at(-1)+' / '+row.children.length+' lá · Vuốt ngang'
+  const n=row.childElementCount
+  if(!n||!row.clientWidth||!$('#handRail').classList.contains('paged'))return
+  const rows=row.classList.contains('two14')?2:1
+  const stride=parseFloat(row.style.getPropertyValue('--cw'))+parseFloat(row.style.getPropertyValue('--gap'))
+  const first=Math.round(row.scrollLeft/stride)
+  const perPage=Math.max(1,Math.round((row.clientWidth-3)/stride))
+  const end=Math.min(n,(first+perPage)*rows)
+  $('#handTips').textContent=(first*rows+1)+'–'+end+' / '+n+' lá'
+  $('#handRail .west').disabled=row.scrollLeft<=1
+  $('#handRail .east').disabled=row.scrollLeft+row.clientWidth>=row.scrollWidth-1
  }
  let pendingRange=0
  function scheduleRange(){if(!pendingRange)pendingRange=requestAnimationFrame(()=>{pendingRange=0;range()})}
+ window.refreshRange=scheduleRange
  row.addEventListener('scroll',scheduleRange,{passive:true})
  document.addEventListener('visibilitychange',()=>{air.hidden=document.hidden})
  window.render15=s=>{

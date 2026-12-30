@@ -31,11 +31,15 @@ function loadPrefs(){
  applyPlayer()
  setNetMode('join')
 }
-function sortCards(mode){sortMode=sortMode===mode?'':mode;render()}
+function sortCards(mode){$('footer').scrollLeft=0;sortMode=sortMode===mode?'':mode;render()}
 function sortedHand(s){
  const arr=s.hand.map((a,i)=>({a,i}))
  const value=a=>typeof a.n==='number'?a.n:10+Object.keys(skills).indexOf(a.n)
- if(sortMode==='ready')return arr.sort((a,b)=>Number(legal(s,b.a,b.i))-Number(legal(s,a.a,a.i)))
+ if(sortMode==='ready'){
+  const ready=[],rest=[]
+  for(const item of arr)(legal(s,item.a,item.i)?ready:rest).push(item)
+  return ready.concat(rest)
+ }
  if(sortMode)arr.sort(({a},{a:b})=>sortMode==='color'?a.c-b.c||value(a)-value(b):value(a)-value(b)||a.c-b.c)
  return arr
 }
@@ -45,11 +49,9 @@ function groupDialog(){
  const buttons=state.hand.map((c,i)=>c.n!==a.n?'':'<button style="--c:'+colors[c.c]+'" class="'+(bundle.includes(i)?'on':'')+'" onclick="toggleGroup('+i+')" '+(bundle[0]===i?'disabled':'')+'>'+marks[c.c]+' '+names[c.c]+'</button>').join('')
  const last=state.hand[bundle.at(-1)]
  $('#options').innerHTML='<div id=groupPicks>'+buttons+'</div><p>Màu tiếp theo · '+names[last.c]+'</p>'+
- (state.rules.call&&state.hand.length-bundle.length===1?'<button onclick="announceGroup()">'+(announced?'✓ Đã báo':'⚑ Báo một lá')+'</button>':'')+
  '<button class=gold onclick="sendGroup()">Đánh '+bundle.length+' lá</button>'
  if(!selection.open)selection.showModal()
 }
-function announceGroup(){announced=!announced;groupDialog()}
 function toggleGroup(i){
  if(i===bundle[0])return
  if(bundle.includes(i))bundle=bundle.filter(k=>k!==i)

@@ -1,4 +1,10 @@
 const {settings,deal}=require('./engine')
+function returnRoom(r,host,guard){
+ guard(host&&r.g?.done&&!r.cup&&!r.queued,'Chỉ chủ phòng thường được về phòng sau khi ván kết thúc.')
+ r.g=null
+ r.starts=0
+ r.seats.forEach(p=>{p.ready=!!p.bot||p===r.host||p.id===r.host})
+}
 function lobbyFields(r){
  return {frames:r.seats.map(x=>x.frame||0),locked:!!r.locked,protectedRoom:!!r.secret,starts:r.starts||0,tableRules:r.tableRules||settings()}
 }
@@ -50,4 +56,4 @@ async function editTable(r,p,m,admin,connected,guard,makeHash,stillValid,cloud){
  }
  return true
 }
-module.exports={lobbyFields,editTable,countdown}
+module.exports={returnRoom,lobbyFields,editTable,countdown}

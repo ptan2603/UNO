@@ -38,7 +38,7 @@ function advance(r,t){
  }
  if(countdown(r,t,x=>online(x,t)))r.rev++
  if(!r.g||r.g.done)return
- r.g.networkGrace=250
+ if(botUno(r.g,people(r),i=>r.seats[i].bot,t)){r.rev++;r.next=t+1050}
  if(settleUno(r.g,people(r),t))r.rev++
  const p=r.seats[r.g.turn]
  if(expire(r.g,people(r))||(!online(p,t)&&t>=r.next&&autoMove(r.g,people(r)))){
@@ -83,7 +83,7 @@ async function roomAPI(db,m,addr,identity){
  checkMessage(m,check)
  throttleEntry(addr,m.op,check)
  const {op,i}=m
- check(['signal','swapSeat','fill','create','join','watch','resume','sync','start','move','leave','cancelStart','lock','manage','rules','transfer','ready','remove','bot','emoji','chat'].includes(op))
+ check(['signal','swapSeat','fill','create','join','watch','resume','sync','backRoom','start','move','leave','cancelStart','lock','manage','rules','transfer','ready','remove','bot','emoji','chat'].includes(op))
  if(addr)check(allowRequest('all/'+addr,160,1000),'Quá nhiều yêu cầu. Vui lòng chờ.')
  const quick=op==='create'&&m.quick===true
  const queueMode=m.queueMode==='grand'?'grand':'street'
@@ -122,7 +122,7 @@ async function roomAPI(db,m,addr,identity){
    if(m.street===true)r.tableRules=settings({mode:'street'})
    r.title=m.title||'Đêm Hội An'
    check(typeof r.title==='string'&&r.title.length<=32)
-   r.limit=Number.isInteger(m.limit)&&m.limit>=2&&m.limit<=8?m.limit:8
+   r.limit=Number.isInteger(m.limit)&&m.limit>=2&&m.limit<=10?m.limit:10
    if(quick){r.tableRules=settings({mode:queueMode});r.title=streetModes[queueMode];r.limit=4;r.queued=t;check(!pass)}
    r.secret=pass?await hash(pass,r.salt):null
   }
@@ -186,7 +186,7 @@ async function roomAPI(db,m,addr,identity){
      r.icons=r.icons.slice(-10)
     }
     p.sent=t
-   }else if(m.rev!==r.rev&&!(op==='move'&&i===-3&&r.g?.uno&&m.windowId===r.g.uno.id))error='Bàn vừa thay đổi. Hãy chọn lại.'
+   }else if(m.rev!==r.rev&&!(op==='move'&&i===-3&&r.g?.uno&&unoWaiting(r.g,t)&&m.windowId===r.g.uno.id))error='Bàn vừa thay đổi. Hãy chọn lại.'
    else{
     if(op==='signal'){
      check(r.g&&!r.g.done&&r.g.rules.mode==='teams'&&typeof m.text==='string'&&m.text.trim()&&m.text.length<=90&&maySend(p,t),'Tín hiệu không hợp lệ hoặc quá nhanh.')
@@ -206,6 +206,7 @@ async function roomAPI(db,m,addr,identity){
      return {salt,secret:await hash(password,salt)}
     },()=>true,true)){
      // Changes are committed with the same version check as moves.
+    }else if(op==='backRoom'){returnRoom(r,host,check)
     }else if(op==='start'){
      check(host&&r.seats.length>=2&&r.seats.every(x=>x.ready)&&(!r.g||r.g.done),'Chưa thể chia bài.')
      delete r.signals;r.g=deal(people(r),r.tableRules||m.rules,r.g);r.round++

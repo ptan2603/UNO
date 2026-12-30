@@ -18,8 +18,9 @@ vm.runInNewContext(html.split('<script>')[1].split('</script>')[0]+
  assert(!$('nav').innerHTML.includes('undefined'))
  for(let i=0;i<1000&&!game.done;i++){
   assert.equal($('section').innerHTML.split('<button').length,3)
+  if(unoWaiting(game)){assert(play(game,who,game.uno.p,-3,{windowId:game.uno.id}));afterMove(game.uno.p);continue}
   if(game.turn){const p=game.turn;autoMove(game,who);afterMove(p);continue}
-  if($('#actions').innerHTML.includes('toggleCall'))toggleCall()
+  assert(!$('#actions').innerHTML.includes('toggleCall'))
   const action=($('footer').innerHTML+' '+$('section').innerHTML).match(/onclick="((?:selectCard|move)[(]-?[0-9]+[)])"/)[1]
   eval(action)
   if(selection.open)eval($('#options').innerHTML.match(/onclick="([^"]+)"/)[1])
@@ -65,10 +66,11 @@ console.log('Typography, turn alerts, last card and results OK')
 vm.runInNewContext(`
 const originalGame=game
 assert.equal(Object.keys(descriptions).length,28)
-for(const [i,wrong,right] of [[0,0,1],[1,0,-1],[2,0,1],[3,0,0]]){
+for(const [i,wrong,right] of [[0,0,1],[1,0,-1],[2,0,1],[3,1,0]]){
  learn(i);practice(wrong);assert(!lessonDone)
- if(i===3)practice(-2)
- practice(right);assert(lessonDone)
+ practice(right)
+ if(i===3){assert(!lessonDone);practice(-2)}
+ assert(lessonDone)
 }
 assert.equal(game,originalGame)
 `,ctx)

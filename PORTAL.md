@@ -62,8 +62,8 @@ Nhiệm vụ, xu và lưng bài lưu theo tài khoản trên trình duyệt, dù
 
 ### Phố Đèn 1.3.3
 
-- Phòng mới chọn Phố Đèn mặc định. Chọn Cổ điển trước khi chia để dùng bộ 104 lá cũ. Phố Đèn có 120 lá, Hỗn chiến có 132. Siêu tốc có 7 giây mỗi lượt. Tự chọn cho phép tắt bốc tự do và bắt UNO. Khi tắt bắt, luật báo một lá dùng hình phạt tự động như Cổ điển.
-- Hô trước khi đánh hoặc trong 2 giây theo đồng hồ máy chủ. Cấm Khẩu khóa giây đầu. Bắt đúng phạt 2, bắt sai phạt 1. Các ván mới có giới hạn tổng số lượt bằng số ghế nhân 40, tối thiểu 100. Sau 10 lượt cảnh báo cuối, xếp các ghế còn lại theo số lá tăng dần.
+- Phòng mới chọn Phố Đèn mặc định. Chọn Cổ điển trước khi chia để dùng bộ 104 lá cũ. Phố Đèn có 120 lá, Hỗn chiến có 132. Siêu tốc có 7 giây mỗi lượt. Tự chọn cho phép tắt bốc tự do và bắt UNO. Khi tắt bắt nhưng vẫn yêu cầu hô, hết 4 giây chưa hô sẽ bị phạt.
+- Hô và bắt trong cùng 4 giây sau khi đánh còn một lá. Máy chủ chốt thao tác hợp lệ đầu tiên. Bắt đúng phạt 2 lá. Chỉ được về bằng lá số. Các ván mới có giới hạn tổng số lượt bằng số ghế nhân 40, tối thiểu 100. Sau 10 lượt cảnh báo cuối, xếp các ghế còn lại theo số lá tăng dần.
 - Chat trực tiếp hiển thị trong trận. Nhấn Ẩn chat để thu gọn. Nói mở các câu nhanh. Ném hoặc chạm ảnh đối thủ để chọn hiệu ứng hoặc tắt tương tác. Mỗi lần ném cách nhau ít nhất 3 giây.
 - Giọng khi đánh dùng SpeechSynthesis tiếng Việt của trình duyệt, mặc định tắt. Không thu âm. Giọng Bạn thân chỉ phát trên thiết bị tự bật tùy chọn này trong bàn Bạn thân có mật khẩu. Máy thiếu giọng phù hợp vẫn hiển thị chữ.
 - Chợ Đêm dùng xu nhiệm vụ. Skin, khung, giọng, danh hiệu và các trang trí lưu trên trình duyệt theo hồ sơ. Không chuyển xu sang tài khoản khác. Dùng npm test để chạy lại các mô phỏng, xác thực SSO, phòng trực tuyến, giới hạn lượt và cơ chế bắt UNO.
@@ -90,7 +90,7 @@ Nhiệm vụ, xu và lưng bài lưu theo tài khoản trên trình duyệt, dù
 1. Giữ lá để đọc tác dụng, hoặc bật xem trước kỹ năng ở menu tay bài. Dự báo dùng dữ liệu công khai và tay của chính người chơi.
 2. Trong chuỗi phạt, ẩn bộ lọc trùng lặp. Bấm số cách đỡ để so sánh mức phạt và người nhận.
 3. Phố Đèn, Đại chiến, May mắn, Siêu tốc và 2v2 ưu tiên phòng thủ khi chia, không sinh thêm bài. Khi bị phạt lại trong một vòng, giới hạn nhận 6 lá, hoặc 4 với Thư giãn. Hủy diệt giữ luật cũ.
-4. Vòng UNO trên avatar, cửa sổ thêm 250 ms trên GTK. Máy chủ vẫn kiểm tra mã cửa sổ và thời điểm nhận lệnh.
+4. Vòng UNO trên avatar, cửa sổ 4 giây. Máy chủ vẫn kiểm tra mã cửa sổ và thời điểm nhận lệnh.
 5. Vùng chạm 44 px cho công cụ chính ở màn hình nhỏ. Kiểm tra 7, 18 và 30 lá bằng python hand-test.py.
 6. Phố Hội nằm cạnh đấu nhanh, thu gọn hình minh họa trang chủ.
 7. Tổng kết hiện chuỗi lớn nhất, phản đòn và bắt UNO. Chơi tiếp khi thắng, đấu lại khi hòa.

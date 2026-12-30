@@ -177,44 +177,41 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   clearInterval(windowTimer);muted.clear();party.close();social.hidden=true
   document.body.classList.remove('atTable');lastChat=previousKey=''
  }
- function reportUno(id,actor){
-  if(session)return requestGame('move',-3,{windowId:id})
-  if(play(game,who,actor,-3,{windowId:id}))afterMove(actor)
- }
  function unoBar(s){
   clearInterval(windowTimer)
   const u=s.uno
   document.querySelectorAll('.race16').forEach(x=>x.classList.remove('race16'))
-  if(!u||s.done||u.until<=Date.now()+offset)return
-  const mine=u.p===s.me,wait=!u.called
-  if(!wait&&!s.rules.strict&&s.rules.mode!=='custom'){
-   const el=$('#seat'+u.p+' .tag')
-   if(el){el.dataset.safe='✓ Đã hô';setTimeout(()=>{delete el.dataset.safe},Math.max(0,u.until-Date.now()-offset))}
-   return
-  }
-  if(!wait&&(mine||!s.counts[s.me]))return
+  if(s.done||!unoWaiting(s,Date.now()+offset))return
+  const mine=u.p===s.me
   const ring=$('#seat'+u.p+' .portrait')
-  if(wait)ring?.classList.add('race16')
-  const bar=$('#actions')
-  const b=button(bar,'UNO!',()=>reportUno(u.id,s.me))
-  b.className='unoRace'
+  ring?.classList.add('race16')
+  const canAct=s.counts[s.me]&&(mine||s.rules.catchUno)
+  const b=canAct?button($('#actions'),'UNO!',()=>{
+   if(state!==s||!unoWaiting(s,Date.now()+offset))return
+   if(session)return requestGame('move',-3,{windowId:u.id})
+   if(play(game,who,s.me,-3,{windowId:u.id}))afterMove(s.me)
+  }):null
+  if(b){b.className='unoRace';b.dataset.intent=mine?'call':'catch'}
   const tick=()=>{
    const now=Date.now()+offset
    if(s!==state||now>=u.until){
-    clearInterval(windowTimer);ring?.classList.remove('race16');b.remove()
-    if(s===state&&wait){if(!session&&settleUno(game,who))return afterMove(game.turn);render();if(!session)queueBot()}
+    clearInterval(windowTimer);ring?.classList.remove('race16');b?.remove()
+    if(s===state){
+     if(!session&&settleUno(game,who))return afterMove(game.turn)
+     render();if(!session)queueBot()
+    }
     return
    }
-   const left=((u.until-now)/1000).toFixed(1)
-   const ratio=Math.min(100,Math.max(0,(u.until-now)/((2000+(s.networkGrace||0))/100)))+'%'
-   b.style.setProperty('--time14',ratio);ring?.style.setProperty('--time16',ratio)
-   b.disabled=now<(mine?u.unlock:u.catchAt)||!s.counts[s.me]
-   b.textContent=(mine?(b.disabled?'🤐 Cấm Khẩu':'Hô UNO!'):u.called?'Đã hô · +1 nếu bắt':'Bắt UNO!')+' · '+left+'s'
-   if(!session&&wait&&u.until-now<380){
-    if(!mine||s.rules.level!=='easy')reportUno(u.id,mine?s.counts.findIndex((n,k)=>k>0&&n):u.p)
+   const left=(Math.ceil((u.until-now)/100)/10).toFixed(1)
+   const ratio=Math.min(100,(u.until-now)*100/unoWindowMs)+'%'
+   ring?.style.setProperty('--time16',ratio)
+   if(b){
+    b.style.setProperty('--time14',ratio)
+    b.textContent=(mine?'Hô UNO!':'Bắt UNO!')+' · '+left+'s'
    }
+   if(!session&&botUno(game,who,i=>i!==0,now))afterMove(game.lastAction.actor)
   }
-  windowTimer=setInterval(tick,75);tick()
+  windowTimer=setInterval(tick,60);tick()
  }
  window.streetRender=s=>{
   const online=!!session&&!s.done&&s.me>=0

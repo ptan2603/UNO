@@ -13,7 +13,7 @@ const {code,key}=first.packet
 const seats=[key]
 const send=(n,op,extra={})=>call({op,code,key:seats[n],...extra})
 assert((await call({op:'join',name:'A',code,password:'no'})).error)
-for(let i=1;i<8;i++){
+for(let i=1;i<10;i++){
  const j=await call({op:'join',name:'P'+i,code,password:'abc'})
  seats.push(j.packet.key)
  assert.equal(j.packet.avatars[0],6);assert.equal(j.packet.frames[0],2)
@@ -33,16 +33,20 @@ assert.equal((await send(0,'sync')).chat[0].text,'Xin chào')
 assert((await send(1,'move',{rev:start.packet.rev,i:0})).error)
 let d=start.packet
 for(let i=0;i<700&&!d.state.done;i++){
- const n=d.state.turn
+ const u=d.state.uno,racing=u&&!u.called
+ const n=racing?u.p:d.state.turn
  const current=(await send(n,'sync')).packet
- const move={rev:current.rev,...lib.strategy(current.state)}
+ const move={rev:current.rev,...(racing?{i:-3,windowId:u.id}:lib.strategy(current.state))}
  const results=await Promise.all([send(n,'move',move),send(n,'move',move)])
  assert.equal(results.filter(r=>r.notice).length,1)
  d=results[0].packet
 }
 assert(d.state.done)
 assert.deepEqual((await send(0,'resume')).packet.state.scores,d.state.scores)
-console.log('Cloud OK: private room, 8 seats, spectator, chat, concurrent moves, finish, resume')
+assert((await send(1,'backRoom',{rev:d.rev})).error)
+const returned=(await send(0,'backRoom',{rev:d.rev})).packet
+assert(!returned.state&&returned.code===code&&returned.who.length===10&&returned.ready[0]&&!returned.ready[1])
+console.log('Cloud OK: private room, 10 seats, spectator, chat, concurrent moves, finish, resume')
 
 // Concurrent queue entries must agree on a single table and keep hands private.
 const search=name=>call({op:'create',quick:true,name})

@@ -31,7 +31,7 @@ function effect16(s,a){
  if(n==='⌛')return 'Sau 3 lượt · +4'
  if(n==='◐')return 'Chỉ lá số trong 1 vòng'
  if(n==='◉?')return 'Chọn lá bốc kế tiếp'
- if(n==='×'&&(!s.rules.call||!s.rules.catchUno))return 'Bỏ lượt '+who[forward]
+ if(n==='×')return 'Bỏ lượt '+who[forward]
  if(pickTarget(n))return skills[n]+' · Chọn người'
  return names[a.c]+' · '+a.n
 }
@@ -64,7 +64,7 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
    sortedHand(s).forEach(({a,i},k)=>{
     const b=hand.children[k]
     if(!b)return
-    const hint=active&&legal(s,a,i)?effect16(s,a):descriptions[a.n]||'Cùng màu hoặc cùng số'
+    const hint=s.hand.length===1&&skills[a.n]?'Chỉ được về bằng lá số':active&&legal(s,a,i)?effect16(s,a):descriptions[a.n]||'Cùng màu hoặc cùng số'
     const label=names[a.c]+' '+(skills[a.n]||a.n)+' · '+hint
     b.title=label;b.setAttribute('aria-label',label)
    })

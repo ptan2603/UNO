@@ -68,18 +68,18 @@ async function test(){
  a.sendOp('bot');await wait(()=>a.d.bots[1])
  a.sendOp('remove',{i:1});await wait(()=>a.d.who.length===1)
  const group=[a]
- for(let i=1;i<8;i++){
+ for(let i=1;i<10;i++){
   const c=await open({op:'join',name:'P'+i,code})
   group.push(c)
   c.sendOp('ready');await wait(()=>c.d.ready[i])
  }
  assert((await open({op:'join',name:'Extra',code})).err)
- await wait(()=>a.d.ready[7])
+ await wait(()=>a.d.ready[9])
  const b=group[1]
  b.sendOp('start');await wait(()=>b.err);b.err=null
  a.sendOp('start',{rules:{seconds:0}})
  await wait(()=>group.every(c=>c.d.state))
- assert.equal(new Set(group.map(c=>c.d.key)).size,8)
+ assert.equal(new Set(group.map(c=>c.d.key)).size,10)
  for(const c of group){
   assert(!c.d.state.hands&&!c.d.state.deck&&!c.d.keys)
   assert.equal(c.d.state.hand.length,7)
@@ -96,11 +96,12 @@ async function test(){
  a=group[0]=await open({op:'resume',code,key})
  assert.deepEqual(a.d.state.hand,before)
  assert.equal(a.d.chat[0].text,'Xin chào!')
- console.log('8 players, ready, private hands, chat, emoji, resume OK')
+ console.log('10 players, ready, private hands, chat, emoji, resume OK')
  for(let i=0;i<1000&&!a.d.state.done;i++){
-  const c=group[a.d.state.turn],rev=a.d.rev
+  const u=a.d.state.uno,racing=u&&!u.called
+  const c=group[racing?u.p:a.d.state.turn],rev=a.d.rev
   await wait(()=>c.d.rev===rev)
-  c.sendOp('move',strategy(c.d.state))
+  c.sendOp('move',racing?{i:-3,windowId:u.id}:strategy(c.d.state))
   await wait(()=>a.d.rev>rev)
  }
  assert(a.d.state.done)

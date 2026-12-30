@@ -76,7 +76,7 @@ function savePlayer(){
 }
 function soloNames(count=3){
  const name=player.name||'Bạn'
- return [name,...['Mai','An','Bảo','Linh','Hà','Khoa','Minh','Lan'].filter(n=>n!==name).slice(0,count)]
+ return [name,...['Mai','An','Bảo','Linh','Hà','Khoa','Minh','Lan','Tâm','Vy'].filter(n=>n!==name).slice(0,count)]
 }
 const historyKey=profileScope+'sd.results.v1'
 let memoryBook={rows:[],totals:{},seen:[]}

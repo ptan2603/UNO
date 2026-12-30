@@ -40,7 +40,8 @@ with sync_playwright() as pw:
         p.wait_for_timeout(500)
         assert p.locator('footer').evaluate('el=>el.scrollLeft>0')
         click(p.locator('#smart14'))
-        assert p.locator('footer .card:visible').count()==1
+        assert p.locator('footer .card:visible').count()==30
+        assert p.locator('footer .card').first.is_enabled()
         click(p.locator('#smart14'))
         click(p.locator('#extra14'))
         click(p.locator('.switch14').first)
@@ -52,8 +53,9 @@ with sync_playwright() as pw:
           game.hands[0]=[{n:'+4',c:0}]
           state=view(game,0);previous=state;render()
         }""")
+        assert p.locator('footer .card').is_disabled()
+        p.evaluate("game.hands[0]=[{n:7,c:0}];state=view(game,0);render()")
         click(p.locator('footer .card'))
-        click(label('Đánh lá này'))
         click(label('Xem lại & chia sẻ'))
         with p.expect_download() as download:
             click(label('Tải ảnh thành tích'))

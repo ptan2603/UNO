@@ -4,8 +4,8 @@
 
 ## Sắc Đèn 1.1.0
 
-- Chọn **Đấu nhanh 1–1** hoặc chọn 1–7 đối thủ trong **Đấu với máy**. Nhịp máy có ba mức. Máy mức Dễ chọn ngẫu nhiên, mức Thường và Khó có ưu tiên theo từng nhân vật.
-- Chạm lá sáng để đánh, giữ khoảng 0,4 giây để đọc mô tả, kéo lên bàn để đánh. Vuốt ngang khi có nhiều lá. Nhấn **Báo một lá** trước khi đánh lá áp chót.
+- Chọn **Đấu nhanh 1–1** hoặc chọn 1–9 đối thủ trong **Đấu với máy**. Nhịp máy có ba mức. Máy mức Dễ chọn ngẫu nhiên, mức Thường và Khó có ưu tiên theo từng nhân vật.
+- Chạm lá sáng để đánh, giữ khoảng 0,4 giây để đọc mô tả, kéo lên bàn để đánh. Vuốt ngang khi có nhiều lá. Sau khi đánh còn một lá, nhấn Hô UNO.
 - **Lưu ván** lưu một mốc đấu máy trên trình duyệt hiện tại. **Tiếp tục** khôi phục cả thời gian còn lại lúc lưu. Ván kết thúc sẽ xoá mốc tương ứng. Phòng trực tuyến vẫn dùng **Mã ghế**, không lưu bài đối thủ vào trình duyệt.
 - Bật **Đọc lượt tiếng Việt** trong **Cài đặt**. Trình duyệt cần hỗ trợ SpeechSynthesis và giọng vi-VN. Game không dùng micro. Tắt tiếng được ưu tiên.
 - Mỗi ván hoàn thành cộng 10 XP, thắng cộng thêm 20 XP. Cứ 100 XP tăng một cấp. Mục tiêu ngày tính ba ván theo giờ thiết bị. Thống kê này dùng lịch sử trên máy, không dùng cho xếp hạng trực tuyến.
@@ -20,7 +20,7 @@ Khi chia và rút, bài bay từ chồng bốc đến từng tay. Lá của bạ
 
 ## Bản vá 1.0.2
 
-Chọn Chơi cùng bạn để vào phòng, tạo phòng hoặc xem trận. Bấm vào ảnh để đổi đại diện. Khi tạo phòng, chọn trực tiếp 2–8 ghế. Dùng Rời phòng ở đầu phòng chờ để quay lại. Chọn Đấu với máy để chọn từ 1 đến 7 đối thủ và độ khó Dễ, Thường hoặc Khó. Mặc định có 3 máy ở mức Thường. Mở Chỉnh luật chơi trước khi chia bài.
+Chọn Chơi cùng bạn để vào phòng, tạo phòng hoặc xem trận. Bấm vào ảnh để đổi đại diện. Khi tạo phòng, chọn trực tiếp 2–10 ghế. Dùng Rời phòng ở đầu phòng chờ để quay lại. Chọn Đấu với máy để chọn từ 1 đến 9 đối thủ và độ khó Dễ, Thường hoặc Khó. Mặc định có 3 máy ở mức Thường. Mở Chỉnh luật chơi trước khi chia bài.
 
 ## V16 · Bản 1.0
 
@@ -97,7 +97,7 @@ Mở http://localhost:3000. Để chơi riêng với máy, có thể mở Sac-De
 
 1. Chọn Chơi cùng bạn, nhập biệt danh, chọn avatar, bấm Tạo phòng rồi Mở phòng. Chia sẻ link hoặc mã.
 2. Nếu dùng Wi-Fi chung, bạn bè mở địa chỉ IPv4 của máy chủ được in trong terminal. Kiểm tra link mời dùng IP mạng Wi-Fi thay vì localhost hoặc IP của VPN. Mã phòng chỉ có hiệu lực trên cùng máy chủ.
-3. Khách bấm Sẵn sàng. Chủ phòng có thể thêm hoặc gỡ máy, chọn luật và chia bài khi có 2–8 ghế.
+3. Khách bấm Sẵn sàng. Chủ phòng có thể thêm hoặc gỡ máy, chọn luật và chia bài khi có 2–10 ghế.
 4. Dùng Chat để nhắn tối đa 160 ký tự. Phòng giữ 30 tin gần nhất. Người có mã được phép vào khi phòng đang chờ. Tránh chia sẻ nội dung nhạy cảm.
 5. Vòng vàng hiển thị thời gian. ⚙ là máy, ◌ là ghế mất kết nối. Số sau tên là số bài thực. Bàn đông rút gọn hình bài úp.
 6. Khi mất mạng, giữ tab cũ để tự kết nối lại hoặc tải lại đúng tab. Mốc 20 giây tính từ lúc máy chủ phát hiện mất kết nối. Đồng hồ lượt vẫn chạy. Sau mốc này, phòng chờ bỏ ghế, còn trong ván máy đi thay khi có người khác trực tuyến. Khi quay lại, người chơi nhận lại bài hiện tại. Quyền chủ phòng đã chuyển sẽ không tự trả lại.
@@ -128,9 +128,9 @@ Sửa template.txt, theme.css, engine.js, effects.js hoặc client.js, chạy np
 
 Không đăng ký hoặc đăng nhập. Trình duyệt lưu biệt danh và avatar trên thiết bị. Không đặt mật khẩu phòng trùng với mật khẩu dịch vụ khác. Mật khẩu phòng là tùy chọn và không được đưa vào link mời.
 
-- Tạo bàn có tên và 2–8 ghế. Chủ phòng có thể gỡ người chơi hoặc BOT trong lúc chờ. Gỡ ghế không chặn người đó vào lại. Tối đa 12 khán giả được xem bài công khai, số lá còn lại và bảng điểm, không được xem bài riêng hay chat.
+- Tạo bàn có tên và 2–10 ghế. Chủ phòng có thể gỡ người chơi hoặc BOT trong lúc chờ. Gỡ ghế không chặn người đó vào lại. Tối đa 12 khán giả được xem bài công khai, số lá còn lại và bảng điểm, không được xem bài riêng hay chat.
 - Bấm Mã ghế và lưu riêng chuỗi đó trước khi đóng tab. Để vào lại, nhập mã phòng ở mục Vào phòng, mở Khôi phục ghế đã chơi, nhập mã ghế và bấm Lấy lại ghế. Không chia sẻ mã ghế. Mỗi ghế chỉ cho một kết nối. Mã mất hiệu lực khi chủ động rời phòng, bị gỡ ghế, phòng bị xóa hoặc máy chủ khởi động lại. Người chơi đã rời hẳn không thể khôi phục bằng biệt danh.
-- Trong Ván mới hoặc phòng chờ, có thể bật đánh nhóm và xếp hạng. Chọn lá hợp lệ đầu tiên, chọn thêm những lá cùng số, báo một lá nếu cần rồi xác nhận. Lá cuối quyết định màu.
+- Trong Ván mới hoặc phòng chờ, có thể bật đánh nhóm và xếp hạng. Chọn lá hợp lệ đầu tiên, chọn thêm những lá cùng số rồi xác nhận. Lá cuối quyết định màu.
 - Nếu bật xếp hạng, người hết bài dừng chơi, những người khác tiếp tục cho tới khi chỉ còn một người. Nếu tắt, ván kết thúc ngay khi có người thắng. Những người còn lại xếp theo số lá còn trên tay.
 - Điểm mỗi ván bằng số người trừ thứ hạng, bằng số lá thì cùng hạng ở chế độ thắng nhanh. Loạt 3 hoặc 5 ván giữ điểm trong RAM. Sau ván cuối, Chơi lại sẽ đặt lại điểm. Không có hồ sơ hoặc bảng xếp hạng lâu dài.
 - BOT Dễ chọn ngẫu nhiên nước hợp lệ, Thường dùng chiến thuật V6 và có thể đánh nhóm, Khó cân nhắc thêm việc giữ Khiên, đổi bài và cản người gần thắng.
@@ -153,3 +153,11 @@ Kiểm tra bằng npm test và node benchmark.js. Nếu có bản trước đã 
 - first đếm số byte nội dung HTML, phông và hai ảnh trong lần tải đầu có hỗ trợ gzip.
 - reload đếm số byte nội dung gửi lại khi xác thực cùng tài nguyên bằng If-None-Match. Phản hồi HTTP 304 vẫn có tiêu đề và phát sinh yêu cầu mạng.
 - chat đếm byte JSON từ máy chủ tới cả 8 người khi gửi 16 tin thử. events là số lượt nhận, dự kiến 128. Không tính tiêu đề HTTP, khung WebSocket, dữ liệu mạng khác hay thời gian chờ. Bản V8 gửi kèm bài ngẫu nhiên nên kết quả có thể chênh nhẹ giữa các lần chạy.
+
+### Tra cứu và điều khiển bàn
+- Nút **Thẻ chức năng** mở 28 kỹ năng. Tìm theo ký hiệu, tên hoặc hiệu ứng, có thể gõ không dấu. Đồng hồ vẫn chạy.
+- +4 và +6 không mang màu. Lượt thường đánh trên mọi màu và giữ màu đang sáng. Luật cộng dồn, đóng băng và giới hạn về đích vẫn áp dụng.
+- Chỉ được về bằng lá số. Khi bật báo bài, sau khi đánh còn đúng một lá, bấm **Hô UNO** (U). Đối thủ có thể **Bắt UNO** (B) ngay nếu luật cho phép. Cả hai dùng chung 4 giây. Lệnh hợp lệ đầu tiên quyết định kết quả. Cấm Khẩu bỏ lượt kế tiếp. Phạt 2 lá khi bị bắt hoặc khi hết giờ nếu bật phạt nghiêm hay tắt bắt nhưng vẫn bật hô.
+- Tay bài dài có mũi tên chuyển trang, chỉ số vị trí và hỗ trợ vuốt ngang. Bấm Đánh được để đưa lá hợp lệ lên đầu mà vẫn thấy đủ bài.
+- Trong phòng thường, chủ phòng bấm **Về phòng chơi** sau ván để giữ mã và ghế, mời thêm người nếu còn chỗ. Khách xác nhận lại sẵn sàng. Về phòng kết thúc loạt ván. Chọn **Ván tiếp theo** để giữ điểm trong loạt.
+- Khi đấu máy, bấm **Chọn lại bàn máy** để chọn lại số đối thủ và chế độ chơi.

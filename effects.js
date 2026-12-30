@@ -12,8 +12,8 @@ function tone(hz,delay=0,len=.12){
  osc.start(t);osc.stop(t+len)
 }
 function seats(s){
- const pos=[[],[],['south','north'],['south','west','east'],['south','west','north','east']][who.length]||['south',...(['sw','west','nw','north','ne','east','se'].filter((_,i)=>({5:[0,2,4,6],6:[0,2,3,4,6],7:[0,1,2,4,5,6],8:[0,1,2,3,4,5,6]})[who.length].includes(i)))]
- $('#arena').className=who.length>4?'wide':''
+ const pos=who.length>=9?['south','sw','west','nw','upperLeft',...(who.length===10?['north']:[]),'upperRight','ne','east','se']:[[],[],['south','north'],['south','west','east'],['south','west','north','east']][who.length]||['south',...(['sw','west','nw','north','ne','east','se'].filter((_,i)=>({5:[0,2,4,6],6:[0,2,3,4,6],7:[0,1,2,4,5,6],8:[0,1,2,3,4,5,6]})[who.length].includes(i)))]
+ $('#arena').className=who.length>=9?'wide crowded':who.length>4?'wide':''
  paint('nav',()=>who.map((w,i)=>{
   const n=s.counts[i],k=Math.min(7,n)
   const backs=i===s.me?'':'<div class=backs>'+Array.from({length:k},(_,j)=>'<b class=mini style="--tilt:'+((j-(k-1)/2)*4)+'deg">✧</b>').join('')+'</div>'
@@ -44,7 +44,7 @@ function fly(a,b,delay=0,card=null){
   {opacity:1,offset:.52,transform:pose(.52,Math.min(65,Math.hypot(x,y)*.21),36,16,1.52)},
   {opacity:1,offset:.88},
   {opacity:0,transform:pose(1,0,8,3,1.2)}
- ],{duration:345,delay,easing:'cubic-bezier(.2,.55,.45,1)',fill:'both'},true)
+ ],{duration:card?345:960,delay,easing:'cubic-bezier(.2,.55,.45,1)',fill:'both'},true)
 }
 // One filtered noise burst per action, even for multi-card plays.
 function paperSound(draw){
@@ -108,7 +108,7 @@ function deliver(s,actor,amount,opening=false){
  const targets=mine?document.querySelectorAll('footer .card'):seat?.querySelectorAll('.mini')
  const order=mine?sortedHand(s):[]
  const total=Math.min(amount,opening?7:12)
- const spacing=opening?Math.min(126,Math.round(1220/(7*who.length))):Math.min(100,Math.round(640/total))
+ const spacing=opening?Math.min(126,Math.round(1220/(7*who.length))):Math.min(155,Math.round(950/total))
  for(let k=0;k<total;k++){
   const idx=mine?order.findIndex(item=>item.i===s.hand.length-total+k):Math.max(0,(targets?.length||0)-total+k)
   const target=targets?.[idx]
@@ -116,7 +116,7 @@ function deliver(s,actor,amount,opening=false){
   const onScreen=dest&&dest[0]>0&&dest[0]<window.innerWidth&&dest[1]>0&&dest[1]<window.innerHeight
   if(!onScreen)dest=point(seat)
   if(!dest)continue
-  const delay=spacing*(opening?k*who.length+actor:k),duration=opening?395:510
+  const delay=spacing*(opening?k*who.length+actor:k),duration=opening?395:850
   const x=dest[0]-origin[0],y=dest[1]-origin[1],side=x<0?-1:1
   const e=document.createElement('div')
   e.className='flying delivery'

@@ -15,14 +15,14 @@ function openNet(){
  applyPlayer()
  net.showModal()
 }
-let announced=false,offset=0
+let offset=0
 const selection=$('#choice')
 function chosenBotOption(name){
  return $('#setup input[name='+name+']:checked').value
 }
 function preferences(prefix){
  const input=k=>$('#'+prefix+k)
- return {balance:input('Balance')?.value,trial:!!input('Trial')?.checked,friendly:!!input('Friendly')?.checked,expansion:!!input('Expansion')?.checked,mode:input('Mode').value,free:input('Free').checked,catchUno:input('CatchUno').checked,numberEnd:input('NumberEnd').checked,noWild:input('NoWild').checked,strict:input('Strict').checked,duel:input("Duel").checked,rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
+ return {balance:input('Balance')?.value,trial:!!input('Trial')?.checked,friendly:!!input('Friendly')?.checked,expansion:!!input('Expansion')?.checked,mode:input('Mode').value,free:input('Free').checked,catchUno:input('CatchUno').checked,strict:input('Strict').checked,duel:input("Duel").checked,rank:input('Rank').checked,multi:input('Multi').checked,level:prefix==='local'?chosenBotOption('difficulty'):input('Level').value,rounds:+input('Rounds').value,seconds:+input('Time').value,stack:input('Stack').checked,instant:input('Instant').checked,call:input('Call').checked}
 }
 function goHome(){
  if(typeof streetClose==='function')streetClose()
@@ -74,11 +74,16 @@ function start(carry=false){
  game=deal(who,preferences('local'),carry?game:null)
  if(typeof beginStats==='function')beginStats()
  state=view(game,0)
- announced=false
  render()
 }
+function returnToRoom(){
+ if(!state?.done)return
+ if(!session){goHome();newTable();return}
+ if(session.me!==hostIndex||roster?.cup||roster?.queued)return
+ if(state.stage<state.rules.rounds&&!confirm('Về phòng sẽ kết thúc loạt ván và đặt lại điểm. Tiếp tục?'))return
+ requestGame('backRoom')
+}
 function replay(){if(session)requestGame('start');else start(true)}
-function toggleCall(){announced=!announced;render()}
 // Cache only elements whose children are owned by the renderer.
 const lastMarkup=new WeakMap()
 function paint(selector,make,key){
@@ -103,19 +108,18 @@ function render(){
  const hint=hunt?'Đỡ hoặc bốc '+hunt:s.debt?'Chống đỡ hoặc bốc '+s.debt+' lá':s.drawn>=0?'Đánh lá vừa bốc hoặc giữ lại':!playable?'Bốc một lá':draw?'Đánh hoặc bốc':'Bấm lá sáng để đánh'
  $('#message h2').textContent=s.done?(s.finish[0]===s.me?'Bạn thắng!':who[s.finish[0]]+' thắng!'):(s.dir===1?'↻ ':'↺ ')+(s.bonus?'Lượt thưởng · ':'Lượt của ')+who[s.turn]+(active?' — '+hint:'…')
  $('#log').textContent=s.msg+(s.debt?' → '+who[s.turn]+' đỡ hoặc bốc '+(hunt||s.debt):'')
- if(unoWaiting(s,Date.now()+offset))$('#message h2').textContent='Chờ '+who[s.uno.p]+' hô UNO!'
+ if(unoWaiting(s,Date.now()+offset))$('#message h2').textContent=s.me===s.uno.p?'Còn 1 lá · Hô UNO ngay!':who[s.uno.p]+' còn 1 lá!'
  if(s.remainingTurns<=10&&!s.done)$('#log').textContent='Còn '+s.remainingTurns+' lượt · '+$('#log').textContent
  if(s.frozen===s.me&&active)$('#log').textContent='❄ Khóa kỹ năng · '+$('#log').textContent
  if(active&&playable&&$('#coach').checked){
   const pick=strategy(s).i
   if(pick>=0)$('#log').textContent+=' · Gợi ý '+(skills[s.hand[pick].n]||s.hand[pick].n)+marks[s.hand[pick].c]
  }
+ const backRoom=$('#backRoom')
+ backRoom.hidden=!s.done||!!session&&(session.me!==hostIndex||!!roster?.cup||!!roster?.queued)
+ backRoom.textContent=session?'Về phòng chơi':'Chọn lại bàn máy'
  $('#again').hidden=!s.done||!!session&&session.me!==hostIndex
- const canLeaveOne=s.rules.multi&&s.drawn<0&&s.hand.length>2&&s.hand.some((a,i)=>
-  typeof a.n==='number'&&can(a,i)&&s.hand.filter(b=>b.n===a.n).length>=s.hand.length-1)
- const canSwapOne=s.hand.length>1&&s.hand.some((a,i)=>a.n==='⇄'&&can(a,i))&&s.counts.some((n,p)=>p!==s.me&&n===1)
- const mayCall=s.hand.some((a,i)=>['✉','✿'].includes(a.n)&&s.hand.length===3&&can(a,i))||s.hand.some((a,i)=>['⟳','↻','✧'].includes(a.n)&&can(a,i)&&s.counts.includes(1))||s.hand.length===2&&s.hand.some((a,i)=>a.n!=="⇄"&&can(a,i))||canLeaveOne||canSwapOne
- $('#actions').innerHTML=(active&&(s.silent!==s.me||s.hand.some((a,i)=>a.n==='⬡'&&can(a,i)))&&s.rules.call&&mayCall?'<button class="'+(announced?'on':'gold')+'" onclick="toggleCall()">'+(announced?'✓ Đã báo một lá':(s.hand.length>2&&canSwapOne?'Báo trước khi đổi':'Hô UNO!'))+'</button>':'')+(active&&s.drawn>=0?'<button onclick="move(-2)">Giữ lá vừa bốc</button>':'')
+ $('#actions').innerHTML=(active&&s.drawn>=0?'<button onclick="move(-2)">Giữ lá vừa bốc</button>':'')
  $('#tools').hidden=false
  $('#tools button:first-child').hidden=$('#tools button:nth-child(2)').hidden=s.done||s.me<0
  $('#tools button:first-child').className=sortMode==='color'?'on':''
@@ -126,7 +130,7 @@ function render(){
  $('#scoreBox').innerHTML=s.done?roundResult(s):''
  $('#again').textContent=s.stage<s.rules.rounds?'Ván tiếp theo':'Chơi lại'
  $('#reactions').hidden=s.me<0||s.done
- paint('footer',()=>sortedHand(s).map(({a,i})=>face(a,active&&can(a,i)?'selectCard('+i+')':'')).join(''),JSON.stringify([s.hand,sortMode,active,active&&s.color,active&&s.topCard.n,s.debt,s.drawn,s.counts,s.frozen,s.lastSilence,s.dark,s.mirrored,s.redirected,s.deckSize]))
+ paint('footer',()=>sortedHand(s).map(({a,i})=>face(a,active&&can(a,i)?'selectCard('+i+')':'')).join(''),JSON.stringify([s.hand,sortMode,active,active&&s.color,active&&s.topCard.n,s.debt,s.drawn,s.counts,s.frozen,s.dark,s.mirrored,s.redirected,s.deckSize]))
  $('#info').textContent=['Ván '+s.stage+'/'+s.rules.rounds,s.rules.rank?'Xếp hạng':'Thắng nhanh',s.rules.multi?'Đánh nhóm':'Đánh đơn',s.rules.call?'Báo một lá':'Tắt báo bài',s.rules.stack?'Cộng dồn':'Không cộng dồn',s.rules.instant?'Được đánh lá vừa bốc':'Bốc xong qua lượt'].join('  ·  ')
  if(s.done){
   const result=who.map((w,i)=>w+' · '+s.counts[i]).join('　')
@@ -140,6 +144,8 @@ function render(){
  if(typeof render14==='function')render14(s,active)
  if(typeof render15==='function')render15(s,active)
  if(typeof polish16==='function')polish16(s,active)
+ if(active&&s.hand.length===1&&typeof s.hand[0].n!=='number')
+  $('#log').textContent='Chỉ lá số được về đích. Hãy bốc bài.'
 }
 function selectCard(i){
  if(typeof confirm15==="function"&&confirm15(i))return
@@ -157,15 +163,13 @@ function commitCard15(i){
   bundle=[i];groupDialog();return
  }
  const color=['◈','+?'].includes(n)
- if(!color&&(!pickTarget(n)||n==='×'&&(!state.rules.catchUno||!state.rules.call)||n==='⇄'&&state.hand.length===1))return move(i)
+ if(!color&&(!pickTarget(n)||n==='⇄'&&state.hand.length===1))return move(i)
  $('#choice h1').textContent=color?'Chọn màu':skills[n]+' · Chọn người'
- $('#options').innerHTML=(color?names:who).map((label,k)=>!color&&(allyBlocked(state.rules,state.me,k,n)||k===state.me||!state.counts[k]||n==='×'&&(state.counts[k]!==2||state.lastSilence===k))?'':'<button style="background:'+(color?colors[k]:'#285061')+';color:white" onclick="move('+i+',{'+(color?'color':'target')+':'+k+'})">'+(color?label:(state.rules.mode==='teams'?(k%2===state.me%2?'🤝 Cùng đội · ':'🎯 Đối thủ · '):'')+label+' · '+state.counts[k]+' lá'+(n==='⇄'?' · Bạn nhận '+state.counts[k]+', trả '+(state.hand.length-1):''))+'</button>').join('')
+ $('#options').innerHTML=(color?names:who).map((label,k)=>!color&&(allyBlocked(state.rules,state.me,k,n)||k===state.me||!state.counts[k])?'':'<button style="background:'+(color?colors[k]:'#285061')+';color:white" onclick="move('+i+',{'+(color?'color':'target')+':'+k+'})">'+(color?label:(state.rules.mode==='teams'?(k%2===state.me%2?'🤝 Cùng đội · ':'🎯 Đối thủ · '):'')+label+' · '+state.counts[k]+' lá'+(n==='⇄'?' · Bạn nhận '+state.counts[k]+', trả '+(state.hand.length-1):''))+'</button>').join('')
  selection.showModal()
 }
 function move(i,o={}){
  selection.close()
- const leavesOne=i>=0&&(state.hand[i]?.n==='⇄'&&state.hand.length>1?state.counts[o.target]===1:state.hand.length-(o.group?.length||0)===2)
- o.call=(leavesOne||['✉','✿','⟳','↻','✧'].includes(state.hand[i]?.n))&&(announced||!session&&!state.rules.rank&&$('#assistCall').checked)
  if(session)return requestGame('move',i,o)
  const p=game.turn
  if(expire(game,who)||play(game,who,p,i,o))afterMove(p)
@@ -173,7 +177,6 @@ function move(i,o={}){
 function afterMove(p){
  if(typeof countMove==='function')countMove()
  clearTimeout(timer)
- announced=false
  selection.close()
  state=view(game,0)
  render()
@@ -184,7 +187,8 @@ function queueBot(){
   const prev=game.turn
   autoMove(game,who)
   afterMove(prev)
- },typeof botDelay==="function"?botDelay():800)
+ },Math.max(typeof botDelay==="function"?botDelay():800,
+  game.lastAction?.kind==='draw'?850+Math.min(950,155*(game.lastAction.amount-1)):game.topCard.n==='⇄'?1350:0))
 }
 function updateClock(){
  $('#clock').classList?.remove('urgent')
@@ -326,7 +330,6 @@ function applyPacket(d){
  const sameTurn=state&&d.state&&state.turn===d.state.turn&&state.deadline===d.state.deadline&&state.me===d.state.me&&state.msg===d.state.msg&&state.left===d.state.left&&JSON.stringify(state.hand)===JSON.stringify(d.state.hand)&&!d.state.done
  state=d.state
  if(!sameTurn){
-  announced=false
   selection.close()
  }
  $('#hostSettings').hidden=session.me!==hostIndex
