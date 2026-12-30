@@ -137,10 +137,17 @@ if(typeof window!=="undefined"&&document.addEventListener){
  function results(s){
   const podium=document.createElement('div')
   podium.id='podium'
-  for(const i of s.finish.filter(i=>roundRank(s,i)<=3)){
+  const leaders=s.finish.filter(i=>roundRank(s,i)<=3)
+  const heroes=tableHeroes()
+  if(leaders.length>3)podium.className='tied'
+  for(const i of leaders){
    const place=document.createElement('b')
-   place.textContent=['🥇','🥈','🥉'][roundRank(s,i)-1]+' '+who[i]
-   place.insertAdjacentHTML('afterbegin',portrait(tableHeroes()[i],0,roundRank(s,i)===1?'cheer':''))
+   const rank=roundRank(s,i)
+   place.dataset.rank=rank
+   const name=document.createElement('span')
+   name.textContent=['🥇','🥈','🥉'][rank-1]+' '+who[i]
+   place.insertAdjacentHTML('afterbegin',portrait(heroes[i],0,rank===1?'cheer':''))
+   place.append(name)
    podium.append(place)
   }
   const detail=document.createElement('p')

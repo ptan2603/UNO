@@ -73,7 +73,11 @@ def check(p, folder=None):
       afterMove(1);clearTimeout(timer)
       const actor=document.querySelector('#seat1 .portrait')
       clearTimeout(actor.moodTimer)
-      return actor.classList.contains('dismay')&&getComputedStyle(actor.firstChild).animationName==='shockHero'
+      seats({...state,turn:3,counts:state.counts.map((n,i)=>i===2?1:n)})
+      const stable=actor===document.querySelector('#seat1 .portrait')
+        &&document.querySelector('#seat3.live')&&document.querySelector('#seat2.critical .cardsLeft').textContent.includes('1')
+      seats(state)
+      return !!stable&&actor.classList.contains('dismay')&&getComputedStyle(actor.firstChild).animationName==='shockHero'
     }""")
     shot('boc-phat')
     p.evaluate("""()=>{

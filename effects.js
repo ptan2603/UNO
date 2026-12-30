@@ -15,14 +15,26 @@ function seats(s){
  const pos=who.length>=9?['south','sw','west','nw','upperLeft',...(who.length===10?['north']:[]),'upperRight','ne','east','se']:[[],[],['south','north'],['south','west','east'],['south','west','north','east']][who.length]||['south',...(['sw','west','nw','north','ne','east','se'].filter((_,i)=>({5:[0,2,4,6],6:[0,2,3,4,6],7:[0,1,2,4,5,6],8:[0,1,2,3,4,5,6]})[who.length].includes(i)))]
  $('#arena').className=who.length>=9?'wide crowded':who.length>4?'wide':''
  const heroes=tableHeroes()
- paint('nav',()=>who.map((w,i)=>{
-  const n=s.counts[i]
+ // Retain the animated portraits across moves, even when the next bot is fast.
+ paint('nav',()=>who.map((_,i)=>{
   const slot=pos[(i+who.length-s.me)%who.length]
-  const label=(s.finish.includes(i)?'#'+roundRank(s,i)+' ':'')+(roster?.bots[i]?'⚙ ':roster?.away[i]?'◌ ':'')+w
-  return '<div id="seat'+i+'" class="seat '+slot+(n===1?' critical':'')+(i===s.turn?' live':'')+'">'+
+  return '<div id="seat'+i+'" class="seat '+slot+'">'+
    portrait(heroes[i],roster?.frames?.[i]??(i===0?player.frame:0))+
-   '<div class=tag><span class=seatName>'+label+'</span><span class=cardsLeft>· '+n+(n===1?' ⚑':'')+'</span></div></div>'
- }).join(''),JSON.stringify([who,s.counts,s.turn,s.me,s.finish,heroes,roster?.frames,player.icon,player.frame,roster?.away,roster?.bots,s.rules.rank]))
+   '<div class=tag><span class=seatName></span><span class=cardsLeft></span></div></div>'
+ }).join(''),JSON.stringify([s.matchId,round,who,s.me,heroes,roster?.frames,player.frame]))
+ const seats=$('nav').children
+ who.forEach((w,i)=>{
+  const seat=seats?.[i]
+  if(!seat)return
+  const n=s.counts[i]
+  seat.classList.toggle('critical',n===1)
+  seat.classList.toggle('live',i===s.turn)
+  const name=seat.querySelector('.seatName'),count=seat.querySelector('.cardsLeft')
+  const label=(s.finish.includes(i)?'#'+roundRank(s,i)+' ':'')+(roster?.bots[i]?'⚙ ':roster?.away[i]?'◌ ':'')+w
+  const cards='· '+n+(n===1?' ⚑':'')
+  if(name.textContent!==label)name.textContent=label
+  if(count.textContent!==cards)count.textContent=cards
+ })
  $('#direction').textContent=s.dir===1?'↻':'↺'
 }
 function point(el){
@@ -110,15 +122,22 @@ function deliver(s,actor,amount,opening=false){
  if(!origin)return
  const mine=actor===s.me,seat=$('#seat'+actor)
  const targets=mine?document.querySelectorAll('footer .card'):[]
+ // Aim below the face, where the character holds the fan of cards.
+ const figure=seat?.querySelector?.('.portrait')?.getBoundingClientRect()
+ const palm=figure?[figure.left+figure.width*.5,figure.top+figure.height*.76]:point(seat)
+ const small=opening&&who.length>4&&!mine
+ const size=mine?1.18:Math.min(small ? .55 : .86,(figure?.width??120)/145)
  const order=mine?sortedHand(s):[]
  const total=Math.min(amount,opening?7:12)
  const spacing=opening?Math.min(126,Math.round(1220/(7*who.length))):Math.min(155,Math.round(950/total))
  for(let k=0;k<total;k++){
-  const idx=mine?order.findIndex(item=>item.i===s.hand.length-total+k):Math.max(0,(targets?.length||0)-total+k)
+  // On a full table stagger the visible fans rather than stacking 70 backs.
+  if(small&&k%2)continue
+  const idx=order.findIndex(item=>item.i===s.hand.length-total+k)
   const target=targets?.[idx]
   let dest=point(target)
   const onScreen=dest&&dest[0]>0&&dest[0]<window.innerWidth&&dest[1]>0&&dest[1]<window.innerHeight
-  if(!onScreen)dest=point(seat)
+  if(!onScreen)dest=palm
   if(!dest)continue
   const delay=spacing*(opening?k*who.length+actor:k),duration=opening?395:850
   const x=dest[0]-origin[0],y=dest[1]-origin[1],side=x<0?-1:1
@@ -129,20 +148,20 @@ function deliver(s,actor,amount,opening=false){
   e.style.left=origin[0]-24+'px'
   e.style.top=origin[1]-34+'px'
   document.body.append(e)
-  const scale=mine&&onScreen?Math.min(2,target.getBoundingClientRect().width/48):.64
+  const scale=mine&&onScreen?Math.min(2,target.getBoundingClientRect().width/48):size*.52
   cardMotion(e,[
-   {transform:'scale(1.15)',opacity:0},
+   {transform:'scale('+size+')',opacity:0},
    {offset:.12,opacity:1},
-   {offset:.5,transform:'translate('+(x*.52+side*20)+'px,'+(y*.5-48)+'px) rotate('+side*19+'deg) scale(1.18)',opacity:1},
-   {offset:.86,opacity:1},
+   {offset:.5,transform:'translate('+(x*.52+side*20)+'px,'+(y*.5-(mine?48:9))+'px) rotate('+side*19+'deg) scale('+size+')',opacity:1},
+   {offset:mine ? .86 : .67,opacity:1},
    {transform:'translate('+x+'px,'+y+'px) rotateY('+(mine?89:0)+'deg) scale('+scale+')',opacity:0}
   ],{duration,delay,easing:'cubic-bezier(.24,.57,.35,1)',fill:'backwards'},true)
-  if(target&&onScreen&&(mine||opening)){
-   cardMotion(target,mine?[
+  if(target&&onScreen){
+   cardMotion(target,[
     {opacity:0,transform:'perspective(550px) rotateY(-90deg) translateY(-6px)'},
     {offset:.74,opacity:1,transform:'perspective(550px) rotateY(7deg) translateY(-5px)'},
     {transform:'perspective(550px) rotateY(0deg)'}
-   ]:[{opacity:0},{opacity:1}],{duration:mine?235:130,delay:delay+duration-85,easing:'ease-out',fill:'backwards'})
+   ],{duration:235,delay:delay+duration-85,easing:'ease-out',fill:'backwards'})
   }
  }
  if(!opening)cardMotion(deck,[{scale:1},{scale:.91},{scale:1}],{duration:320})

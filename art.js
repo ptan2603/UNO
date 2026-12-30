@@ -30,6 +30,10 @@ function decorate(){
  $('#motifs').innerHTML=backDesign()+backDesign()
  $('#lights').innerHTML=Array.from({length:32},(_,i)=>'<i style="left:'+((i*43)%100)+'%;top:'+((i*71)%100)+'%;animation-delay:-'+(i*.7)+'s"></i>').join('')
 }
+function glowHero(seat,color,duration,iterations=1){
+ const dim={filter:'drop-shadow(0 0 0 transparent)'}
+ seat?.animate?.([dim,{offset:.36,filter:'drop-shadow(0 0 3px '+color+') drop-shadow(0 0 8px '+color+')'},dim],{duration,iterations})
+}
 function castSpell(s,actor){
  if(!allowMotion())return
  const n=s.topCard.n
@@ -38,12 +42,12 @@ function castSpell(s,actor){
  if(!skills[n])return
  const box=$('#spell')
  box.innerHTML='<span>'+n+'　'+skills[n]+'</span>'
- box.animate([{opacity:0,transform:'translateY(12px) scale(.75)'},{opacity:1,offset:.18,transform:'none'},{opacity:1,offset:.72},{opacity:0,transform:'translateY(-20px)'}],{duration:1080,fill:'forwards'})
+ box.animate([{opacity:0,transform:'scale(.82)'},{opacity:1,offset:.18,transform:'none'},{opacity:1,offset:.72},{opacity:0,transform:'scale(.96)'}],{duration:1080,fill:'forwards'})
  let victim=s.lastAction?.target??(s.debt?s.turn:actor)
  if(n==='⊘'){do{victim=(victim+s.dir+who.length)%who.length}while(!s.counts[victim]&&victim!==actor)}
  const seat=$('#seat'+victim+' .portrait')
  if(n==='⊘'||s.debt||s.lastAction?.target!=null)seat?.animate([{translate:'0'},{translate:'6px'},{translate:'-6px'},{translate:'0'}],{duration:170,iterations:3})
- else if(n==='⬡'||n==='✦')seat?.animate([{boxShadow:'0 0 0 0 #fff4ad'},{boxShadow:'0 0 0 25px #ffd57400'}],{duration:560,iterations:2})
+ else if(n==='⬡'||n==='✦')glowHero(seat,'#ffe28d',560,2)
  else if(n==='◈')$('#tone').animate([{scale:'1'},{scale:'1.45'},{scale:'1'}],650)
  else if(n==='⇄')$('footer').animate([{translate:'0'},{translate:'0 16px',opacity:.35},{translate:'0'}],500)
  else if(n==='↩')$('#tone').animate([{translate:'-15px'},{translate:'15px'},{translate:'0'}],450)

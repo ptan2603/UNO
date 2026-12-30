@@ -55,7 +55,7 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   }
   if(key!==prev&&s.lastAction?.kind==='play'&&!s.done&&allowMotion()&&+$('.air15')?.dataset.q>0){
    const target=$('#seat'+(s.lastAction.target??s.turn)+' .portrait')
-   if(target&&s.debt)target.animate([{boxShadow:'0 0 0 0 #ffb85c'},{boxShadow:'0 0 0 12px transparent'}],520)
+   if(target&&s.debt)glowHero(target,'#ff895c',520)
   }
   prev=key
   cancelAnimationFrame(frame)
