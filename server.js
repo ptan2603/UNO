@@ -67,7 +67,7 @@ function send(ws,data){
 }
 function snapshot(r,p,initial=false){
  const me=r.seats.indexOf(p)
- return {...lobbyFields(r),me,limit:r.limit,title:r.title,audience:r.watchers.filter(w=>w.ws).length,avatars:r.seats.map((x,k)=>x.avatar??k%4),host:r.seats.indexOf(r.host),who:r.seats.map(x=>x.name),ready:r.seats.map(x=>x.ready),
+ return {...lobbyFields(r),me,limit:r.limit,title:r.title,audience:r.watchers.filter(w=>w.ws).length,host:r.seats.indexOf(r.host),who:r.seats.map(x=>x.name),ready:r.seats.map(x=>x.ready),
   bots:r.seats.map(x=>x.bot),away:r.seats.map(x=>!x.bot&&!x.ws),
   chat:initial?(p.watch?[]:r.chat):undefined,round:r.round,now:Date.now(),key:initial?p.key:undefined,code:r.code,rev:r.rev,state:r.g?view(r.g,me):null}
 }
@@ -198,7 +198,7 @@ async function handle(ws,m){
    r.lastTry=0
   }
   ensure(![...r.seats,...r.watchers].some(x=>x.name===m.name),'Tên đã được dùng.')
-  const p={watch,portalId:identity?.id,frame:[0,1,2,3].includes(m.frame)?m.frame:0,avatar:[0,1,2,3,4,5,6,7].includes(m.avatar)?m.avatar:0,name:m.name,key:crypto.randomUUID(),ready:!r.seats.length,bot:false}
+  const p={watch,portalId:identity?.id,frame:[0,1,2,3].includes(m.frame)?m.frame:0,avatar:Number.isInteger(m.avatar)&&m.avatar>=0&&m.avatar<10?m.avatar:0,name:m.name,key:crypto.randomUUID(),ready:!r.seats.length,bot:false}
   if(!r.seats.length)r.host=p
   if(watch)r.watchers.push(p);else r.seats.push(p)
   attach(ws,r,p);if(watch)presence(r,p);else broadcast(r,p);return

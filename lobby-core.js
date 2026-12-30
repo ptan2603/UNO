@@ -1,4 +1,4 @@
-const {settings,deal}=require('./engine')
+const {settings,deal,assignHeroes}=require('./engine')
 function returnRoom(r,host,guard){
  guard(host&&r.g?.done&&!r.cup&&!r.queued,'Chỉ chủ phòng thường được về phòng sau khi ván kết thúc.')
  r.g=null
@@ -6,7 +6,7 @@ function returnRoom(r,host,guard){
  r.seats.forEach(p=>{p.ready=!!p.bot||p===r.host||p.id===r.host})
 }
 function lobbyFields(r){
- return {frames:r.seats.map(x=>x.frame||0),locked:!!r.locked,protectedRoom:!!r.secret,starts:r.starts||0,tableRules:r.tableRules||settings()}
+ return {avatars:assignHeroes(r.seats),frames:r.seats.map(x=>x.frame||0),locked:!!r.locked,protectedRoom:!!r.secret,starts:r.starts||0,tableRules:r.tableRules||settings()}
 }
 function countdown(r,t,connected){
  if(!r.starts)return false

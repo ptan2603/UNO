@@ -1,17 +1,3 @@
-function animal(i){
- const heads=[
- '<path fill="#e9643f" d="M28 48 7 23Q3 49 8 72L30 59Q75 98 94 49 71 6 28 48Z"/><path fill="#fff2cf" d="M36 42Q47 50 38 66L54 71Q64 56 53 33Z"/><path fill="#ffd78e" d="M52 54Q32 54 44 80L63 60Z"/><circle cx="76" cy="45" r="7" fill="#fff"/><circle cx="77" cy="46" r="4"/>',
- '<path fill="#b87350" d="M14 17 37 29Q50 24 63 29L86 17 81 52Q83 87 50 90 17 87 19 52Z"/><path fill="#fff2cf" d="M21 47Q36 24 50 45 64 24 79 47 83 70 50 78 17 70 21 47Z"/><path fill="#f0a439" d="M43 59H57L50 70Z"/>',
- '<path fill="#f77e36" d="M11 13 43 32H57L89 13 83 60 50 88 17 60Z"/><path fill="#fff1d7" d="M14 52Q41 55 50 73 59 55 86 52 82 77 50 88 18 77 14 52Z"/><ellipse cx="50" cy="74" rx="7" ry="5"/>',
- '<g fill="#ae6946"><circle cx="24" cy="28" r="15"/><circle cx="76" cy="28" r="15"/><ellipse cx="50" cy="55" rx="37" ry="33"/></g><ellipse cx="50" cy="68" rx="19" ry="14" fill="#ffe4b5"/><ellipse cx="50" cy="63" rx="7" ry="5"/>'
- ]
- const eyes=i===4?'':[34,66].map(x=>'<circle cx="'+x+'" cy="50" r="'+(i===5?10:5)+'"/><circle cx="'+(x-2)+'" cy="48" r="2" fill="white"/>').join('')
- return '<svg viewBox="0 0 100 100" fill="#291d2f" role="img" aria-label="'+petNames[i]+'"><circle cx="50" cy="50" r="50" fill="'+['#176277','#453152','#20645d','#69394c'][i-4]+'"/><path fill="#ffdd7b" d="M50 4 52 11 59 13 52 15 50 22 48 15 41 13 48 11Z"/>'+heads[i-4]+eyes+'</svg>'
-}
-function portrait(i,frame=0){
- const k=Number.isInteger(i)&&i>=0&&i<8?i:0
- return '<div class="portrait rim'+frame+'">'+(k>3?animal(k):'<div class="pet pet'+k+'" role=img aria-label="'+petNames[k]+'"></div>')+'</div>'
-}
 function rays(n,length){
  return Array.from({length:n},(_,k)=>'<path transform="rotate('+360*k/n+' 50 50)" d="M50 4Q'+(50+length)+' 20 50 40Q'+(50-length)+' 20 50 4Z"/>').join('')
 }

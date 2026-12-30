@@ -14,7 +14,7 @@ function packet(r,p,now,initial){
  const me=r.seats.indexOf(p)
  return {...lobbyFields(r),cup:r.cup,listed:!!r.listed,watchable:r.watchable!==false,
   signals:me>=0?r.signals?.filter(x=>x.side===me%2):undefined,queued:r.queued||0,now,me,code:r.code,rev:r.rev,title:r.title,limit:r.limit,host:r.seats.findIndex(x=>x.id===r.host),round:r.round,
-  key:initial?p.key:undefined,who:people(r),ready:r.seats.map(x=>x.ready),avatars:r.seats.map(x=>x.avatar),
+  key:initial?p.key:undefined,who:people(r),ready:r.seats.map(x=>x.ready),
   away:r.seats.map(x=>!x.bot&&!online(x,now)),bots:r.seats.map(x=>x.bot),audience:r.watchers.filter(x=>online(x,now)).length,
   state:r.g?view(r.g,me):null}
 }
@@ -142,7 +142,7 @@ async function roomAPI(db,m,addr,identity){
    if(quick&&identity)check(!r.seats.some(x=>x.portalId===identity.id),'Bạn đã ở hàng chờ.')
    if((quick||r.cup)&&people(r).includes(m.name))m.name='Khách '+crypto.randomUUID().slice(0,6)
    check(!all(r).some(x=>x.name===m.name),'Tên đã được dùng.')
-   p={id:crypto.randomUUID(),portalId:identity?.id,name:m.name,key:crypto.randomUUID(),frame:[0,1,2,3].includes(m.frame)?m.frame:0,avatar:[0,1,2,3,4,5,6,7].includes(m.avatar)?m.avatar:0,ready:creating||quick||!!(r.cup&&!watch&&!r.seats.length),time:t,bot:false,watch}
+   p={id:crypto.randomUUID(),portalId:identity?.id,name:m.name,key:crypto.randomUUID(),frame:[0,1,2,3].includes(m.frame)?m.frame:0,avatar:Number.isInteger(m.avatar)&&m.avatar>=0&&m.avatar<10?m.avatar:0,ready:creating||quick||!!(r.cup&&!watch&&!r.seats.length),time:t,bot:false,watch}
    if(creating||r.cup&&!watch&&!r.seats.length)r.host=p.id
    ;(watch?r.watchers:r.seats).push(p)
    if(r.cup)r.seats.sort((a,b)=>r.cupSeats.indexOf(a.portalId)-r.cupSeats.indexOf(b.portalId))

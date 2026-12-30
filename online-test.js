@@ -35,8 +35,9 @@ async function test(){
  assert.equal(owner.d.avatars[0],7);assert.equal(owner.d.frames[0],3)
  assert((await open({op:'join',name:'Kim',code:protectedCode,password:'x'})).err)
  await delay(400)
- const extra=await open({op:'join',name:'Kim',code:protectedCode,password:'abc'})
+ const extra=await open({op:'join',name:'Kim',avatar:9,code:protectedCode,password:'abc'})
  await wait(()=>owner.d.who.length===2)
+ assert.deepEqual(owner.d.avatars,[7,9])
  assert((await open({op:'join',name:'Chi',code:protectedCode,password:'abc'})).err)
  extra.sendOp('lock');await wait(()=>extra.err);extra.err=null
  owner.sendOp('lock');await wait(()=>owner.d.locked)

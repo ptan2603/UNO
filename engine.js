@@ -1,3 +1,15 @@
+// Seat order follows the table clockwise from the local tiger. Human choices
+// take priority. Allocate the remaining characters deterministically to bots.
+function assignHeroes(seats){
+ const order=[3,8,6,2,1,4,5,7,9,0]
+ const used=new Set(seats.filter(p=>!p.bot).map(p=>p.avatar))
+ return seats.map((p,i)=>{
+  if(!p.bot)return p.avatar
+  const id=used.has(order[i])?order.find(k=>!used.has(k)):order[i]
+  used.add(id)
+  return id
+ })
+}
 function shuffle(a){
  const rng=globalThis.crypto
  const words=rng?.getRandomValues?new Uint32Array(Math.max(1,a.length)):null
@@ -420,4 +432,4 @@ function expire(g,players){
  g.msg='Hết giờ · '+g.msg
  return true
 }
-if(typeof module!=='undefined')module.exports={botUno,settleUno,unoWaiting,settings,deal,play,view,legal,strategy,expire,autoMove,resetTime}
+if(typeof module!=='undefined')module.exports={assignHeroes,botUno,settleUno,unoWaiting,settings,deal,play,view,legal,strategy,expire,autoMove,resetTime}

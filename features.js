@@ -1,9 +1,5 @@
 let avatar=0,sortMode='',bundle=[]
 let netMode='join'
-function togglePets(open=$('#avatars').hidden){
- $('#avatars').hidden=!open
- $('#petChoice').setAttribute?.('aria-expanded',String(open))
-}
 function setNetMode(mode){
  if((mode==='create')!==(netMode==='create'))$('#roomPass').value=''
  netMode=mode
@@ -19,13 +15,6 @@ function setNetMode(mode){
  $('#passLabel').textContent=mode==='create'?'Mật khẩu (tùy chọn)':'Mật khẩu (nếu có)'
  $('#roomPass').placeholder=mode==='create'?'Để trống nếu không cần mật khẩu':'Mật khẩu phòng'
  $('#netAction').textContent={join:'Tham gia',create:'Mở phòng',watch:'Vào xem'}[mode]
- togglePets(false)
-}
-function pickAvatar(i){
- avatar=i
- $('#petChoice').innerHTML=portrait(i,player.frame)+'<span>✎</span>'
- togglePets(false)
- $('#avatars').innerHTML=petNames.map((n,k)=>'<button aria-label="'+n+'" class="'+(i===k?'on':'')+'" onclick="pickAvatar('+k+')">'+portrait(k,player.frame)+'</button>').join('')
 }
 function loadPrefs(){
  applyPlayer()

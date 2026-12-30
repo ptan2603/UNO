@@ -1,0 +1,155 @@
+/* Five columns, two rows each for the relaxed, cheering and upset poses. */
+.portrait .chibi{
+ display:block;width:100%;aspect-ratio:1;
+ background:asset(chibi) var(--cx) var(--pose,var(--cy))/500% 600% no-repeat;
+}
+.portrait.cheer,.portrait.race16{--pose:calc(var(--cy) + 40%)}
+.portrait.dismay{--pose:calc(var(--cy) + 80%)}
+.portrait:not(.seat .portrait) .chibi{border-radius:50%;background-color:#102542}
+#avatarList{grid-template-columns:repeat(5,minmax(0,1fr))}
+#home #homeHero,#setup #localHero,#net #petChoice{
+ display:flex;align-items:center;gap:14px;width:100%;margin:0 auto 14px;padding:4px 18px 4px 10px;
+ border:1px solid #be9b635c;border-radius:15px;text-align:left;
+ background:linear-gradient(105deg,#51304a,#213754 46%,#10223a);color:#cad6e9;
+}
+:is(#home,#setup,#net) .heroChip .portrait{width:61px;margin:0;padding:0;background:none;box-shadow:none}
+:is(#home,#setup,#net) .heroChip .chibi{border-radius:0;background-color:transparent}
+.heroChip>span{font-size:12px;font-weight:550;letter-spacing:.02em}
+.heroChip b{display:block;color:#ffe2a4;font:700 18px Lora,serif;margin-top:2px}
+.heroChip>i{margin-left:auto;font:28px system-ui;color:#ffe2a4}
+.heroChip:is(:hover,:focus-visible){outline:2px solid #ffcf7f}
+#chibiPicker{width:min(850px,96vw);max-height:94dvh;padding:clamp(14px,3vw,32px);overflow:auto}
+#chibiPicker h1{margin:2px 30px 22px;color:#ffdfa3;font:700 clamp(21px,3vw,32px) Lora,serif}
+#chibiPicker #avatars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1vw,13px);max-width:none;margin:0}
+#chibiPicker #avatars button{
+ position:relative;width:100%;height:100%;padding:4px 2px 10px;border-radius:16px;
+ color:#ffedcf;font-size:clamp(11px,1.3vw,14px);border:1px solid #7895b05c;
+ background:radial-gradient(ellipse at 50% 68%,#335c6d,#101f38 75%);
+}
+#chibiPicker #avatars .portrait{width:100%;background:none;box-shadow:none;padding:0;margin:0 auto 4px}
+#chibiPicker #avatars .chibi{background-color:transparent;border-radius:0}
+#chibiPicker #avatars button:is(:hover,:focus-visible){border-color:#ffd99e}
+#chibiPicker #avatars button[aria-pressed=true]{
+ border-color:#ffde84;box-shadow:inset 0 0 0 1px #ffda79,0 0 16px #fbc56c38;
+ background:radial-gradient(ellipse at center,#a96932,#462344);color:#ffeaac
+}
+#chibiPicker button[aria-pressed=true]:after{
+ content:'✓';position:absolute;top:4px;right:5px;background:#ffda80;border-radius:100%;
+ width:22px;line-height:22px;color:#1b2535;font-weight:900;
+}
+#confirmHero{margin:22px auto 0;min-width:48%;padding:12px 20px}
+@media(max-width:580px){
+ #chibiPicker #avatars{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #chibiPicker #avatars button:last-child{grid-column:2}
+ #chibiPicker #avatars .portrait{max-width:14dvh}
+ #confirmHero{position:sticky;bottom:0;margin-top:10px;z-index:2;box-shadow:0 0 18px 5px #031329}
+}
+@media(max-height:610px){
+ #chibiPicker #avatars .portrait{max-width:23dvh}
+ #chibiPicker h1{margin-bottom:8px}
+ #confirmHero{margin-top:8px}
+}
+#podium b .portrait{display:inline-block;vertical-align:middle;width:52px;background:none;padding:0;box-shadow:none}
+#podium b .portrait .chibi{background-color:transparent;border-radius:0}
+
+/* Measure against the space left by the hand, not the viewport. */
+#desk #arena{container-type:size}
+#desk #arena nav{
+ --actor:min(14cqw,27cqh);
+ --label:clamp(10px,min(1.55cqw,3cqh),15px);
+}
+#desk #arena:not(.wide) nav{--actor:min(24cqw,27cqh)}
+#desk #arena .seat{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ width:20%;gap:0;line-height:1;z-index:1;
+}
+#desk #arena nav .seat .portrait{
+ width:var(--actor);flex:none;position:relative;padding:0;margin:0;
+ border:0;border-radius:0;box-shadow:none;background:none;outline:none;
+}
+#desk #arena nav .seat .portrait:after{display:none}
+#desk #arena .seat .chibi{position:relative;filter:drop-shadow(0 3px 3px #08081b8a);transform-origin:50% 91%}
+#desk #arena .seat .tag{
+ display:flex;align-items:center;justify-content:center;position:relative;gap:.22em;flex:none;
+ padding:.36em .85em;margin-top:-.75em;max-width:98%;border:1px solid #dbad65;
+ font-size:var(--label);line-height:1.12;white-space:nowrap;overflow:hidden;
+}
+#desk #arena .tag .seatName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+#desk #arena .tag .cardsLeft{flex:none}
+#desk #arena .live .tag{background:linear-gradient(#ffedb3,#ffc45d);color:#251730;box-shadow:0 0 0 2px #643028,0 0 13px #ffb62f}
+#desk #arena .seat.live .portrait:before,#desk #arena .seat.critical .portrait:before{
+ content:'';position:absolute;left:-4%;bottom:0;width:108%;height:13%;border-radius:50%;
+ border:2px solid #ffe488;background:#ffbd516b;box-shadow:0 0 13px 4px #ffae35,inset 0 0 6px gold;
+}
+#desk #arena .seat.critical .portrait:before{border-color:#ffd9ca;box-shadow:0 0 12px 4px tomato}
+#desk #arena .seat.north{left:50%;top:-1%;transform:translateX(-50%)}
+#desk #arena .seat.upperLeft,#desk #arena .seat.upperRight{top:4%;left:31%;transform:translateX(-50%)}
+#desk #arena .seat.upperRight{left:69%}
+#desk #arena .seat.nw,#desk #arena .seat.ne{top:12%;left:14%;transform:translateX(-50%)}
+#desk #arena .seat.ne{left:86%}
+#desk #arena .seat.west,#desk #arena .seat.east{top:55%;left:7.5%;transform:translate(-50%,-50%)}
+#desk #arena .seat.east{left:92.5%}
+#desk #arena .seat.sw,#desk #arena .seat.se{left:23%;top:auto;bottom:4%;transform:translateX(-50%)}
+#desk #arena .seat.se{left:77%}
+#desk #arena .seat.south{left:50%;top:auto;bottom:0;transform:translateX(-50%)}
+#desk #arena .felt{inset:22% 4% 10%}
+#desk #arena #center{top:51%}
+#desk #arena #center section button.card{width:min(11cqw,17cqh);min-width:0}
+#desk #arena #center section label{font-size:clamp(10px,2.6cqh,13px);gap:1.5cqh}
+#desk #arena #bar{margin-bottom:2cqh}
+#desk #arena #bar :is(#tone,#clock){padding:.25em .72em;font-size:clamp(10px,3.2cqh,17px)}
+/* Raise the outer players on a full-width table. Leave the two central
+   seats clear of the clock and the card buttons even on short screens. */
+body:has(#desk:not([hidden])) .sky:after{background:linear-gradient(#020d2636,#03132a30 50%,#041029c9 79%,#041029f5)}
+@container (aspect-ratio > 8/5){
+ #desk #arena .seat:not(.south,.north){--actor:min(15cqw,32cqh)}
+ #desk #arena .seat:is(.upperLeft,.upperRight){top:2%}
+ #desk #arena .seat.nw{left:17%}
+ #desk #arena .seat.ne{left:83%}
+ #desk #arena .seat.west{left:5%}
+ #desk #arena .seat.east{left:95%}
+ #desk #arena .seat.sw{left:21%}
+ #desk #arena .seat.se{left:79%}
+ #desk #arena .seat:is(.sw,.se){bottom:1%}
+ #desk #arena .seat:is(.west,.east){width:16%}
+ #desk #arena .seat:is(.upperLeft,.upperRight,.nw,.ne){width:15%}
+}
+@container (max-aspect-ratio: 8/5){
+ #desk #arena nav{--actor:17cqw}
+ #desk #arena .seat.west{left:11%}
+ #desk #arena .seat.east{left:89%}
+ #desk #arena .seat.nw{left:10%}
+ #desk #arena .seat.ne{left:90%}
+ #desk #arena .seat.sw{left:16%}
+ #desk #arena .seat.se{left:84%}
+ #desk #arena .seat .tag{padding:.4em .44em}
+ #desk #arena .seat.south{width:28%}
+ #desk #arena .seat.south .portrait{width:min(23cqw,25cqh)}
+ #desk #arena #center section button.card{width:min(17cqw,17cqh)}
+ #desk #arena #center section{gap:7cqw}
+ #desk #arena .felt{inset:19% 3% 11%}
+}
+@container (max-height:350px){
+ #desk #arena nav,#desk #arena:not(.wide) nav{--actor:min(16cqw,23cqh)}
+ #desk #arena .seat .tag{font-size:10px;padding:2px 4px}
+ #desk #arena #center section button.card{width:min(15cqw,16cqh)}
+ #desk #arena #center section label{gap:2px}
+ #desk #arena #bar{margin:0 auto 2px}
+}
+/* Keep the frame colour visible on the nameplate. */
+#desk #arena .seat .rim1+.tag{border-color:#7effd7}
+#desk #arena .seat .rim2+.tag{border-color:#ff9bb1}
+#desk #arena .seat .rim3+.tag{border-color:#cb9aff}
+.portrait:is([data-hero="1"],[data-hero="4"]){--jump:-14%;--tilt:-5deg}
+.portrait:is([data-hero="0"],[data-hero="6"],[data-hero="8"]){--jump:-6%;--tilt:8deg}
+.portrait:is([data-hero="2"],[data-hero="7"]){--jump:-5%;--tilt:-7deg}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.lowMotion) .seat .chibi{animation:breatheHero 4s var(--delay) ease-in-out infinite}
+ html:not(.lowMotion) .seat .playCard .chibi{animation:castHero .42s ease-out}
+ html:not(.lowMotion) :is(.portrait.cheer,.race16,#avatars button[aria-pressed=true] .portrait) .chibi{animation:cheerHero .6s ease-out}
+ html:not(.lowMotion) .seat .dismay .chibi{animation:shockHero .6s ease-in-out}
+}
+@keyframes breatheHero{50%{translate:0 -2%}}
+@keyframes castHero{45%{translate:0 -6%;rotate:-4deg}}
+@keyframes cheerHero{30%{translate:0 var(--jump,-9%);rotate:var(--tilt,4deg)}70%{translate:0 -3%;rotate:-3deg}}
+@keyframes shockHero{20%,60%{translate:-4%}40%,80%{translate:4%}}

@@ -14,12 +14,13 @@ const seats=[key]
 const send=(n,op,extra={})=>call({op,code,key:seats[n],...extra})
 assert((await call({op:'join',name:'A',code,password:'no'})).error)
 for(let i=1;i<10;i++){
- const j=await call({op:'join',name:'P'+i,code,password:'abc'})
+ const j=await call({op:'join',name:'P'+i,avatar:(6+i)%10,code,password:'abc'})
  seats.push(j.packet.key)
  assert.equal(j.packet.avatars[0],6);assert.equal(j.packet.frames[0],2)
  assert((await send(i,'ready',{rev:j.packet.rev})).packet.ready[i])
 }
 const {packet:lobby}=await send(0,'sync')
+assert.deepEqual(lobby.avatars,[6,7,8,9,0,1,2,3,4,5])
 const countdown=await send(0,'start',{rev:lobby.rev,rules:{seconds:0,rank:true,multi:true}})
 assert(countdown.packet.starts&&!countdown.packet.state)
 await new Promise(r=>setTimeout(r,3050))

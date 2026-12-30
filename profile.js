@@ -1,12 +1,11 @@
-const petNames=['Mèo','Thỏ','Gấu trúc','Cún','Cá chép','Cú đêm','Cáo','Gấu nâu']
 const frameNames=['Vàng','Ngọc','Hồng','Tím']
 const nicknameOK=s=>typeof s==='string'&&/^[-\p{L}\p{M}\d_ ]{1,16}$/u.test(s)&&s.trim().length>0
-const player={name:'',icon:0,frame:0,table:0,back:0}
+const player={name:'',icon:3,frame:0,table:0,back:0}
 let draft,storeOK=true
 try{
  const raw=JSON.parse(localStorage.getItem(profileScope+'sd.look')||'{}')
  for(const k of ['table','frame','back'])if([0,1,2,3].includes(raw?.[k]))player[k]=raw[k]
- const name=localStorage.getItem(profileScope+'sd.name'),icon=Number(localStorage.getItem(profileScope+'sd.avatar'))
+ const name=localStorage.getItem(profileScope+'sd.name'),icon=Number(localStorage.getItem(profileScope+'sd.avatar')??3)
  if(nicknameOK(name))player.name=name
  if(petNames[icon]&&Number.isInteger(icon))player.icon=icon
 }catch{storeOK=false}

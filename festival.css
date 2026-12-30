@@ -36,8 +36,6 @@ input{background:#06142cc9;border-color:#d9bd8566}
 input::placeholder{color:#acbace}
 #roster article{background:#081832ab;border-color:#a7c5ee33}
 #avatars .portrait{width:55px}
-.pet{width:100%;aspect-ratio:1;border-radius:50%;background:asset(friends) 0 0/200% 200%;box-shadow:0 0 0 2px #1d1830,inset 0 0 0 1px #fff5}
-.pet1{background-position:100% 0}.pet2{background-position:0 100%}.pet3{background-position:100% 100%}
 .portrait{background:linear-gradient(#f7d699,#8d5137);padding:4px}
 .live .portrait{background:conic-gradient(#ffdc75 var(--progress,100%),#352b38 0);box-shadow:0 0 0 2px #71362b,0 0 22px 3px #ffb93599}
 .live .tag{background:linear-gradient(#ffe8a6,#feb967);border-color:#ffe19a}

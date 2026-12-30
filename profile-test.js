@@ -9,6 +9,11 @@ function run(test){
   localStorage:{getItem:k=>db.get(k)||null,setItem:(k,v)=>db.set(k,v)},location:{protocol:'file:'},setInterval(){},setTimeout(){},clearTimeout(){}})
 }
 run(`
+for(let avatar=0;avatar<10;avatar++){
+ const cast=assignHeroes(Array.from({length:10},(_,i)=>({avatar,bot:i!==0})))
+ assert.equal(cast[0],avatar)
+ assert.equal(new Set(cast).size,10)
+}
 assert.equal(player.name,'Mai')
 assert.equal(player.icon,3)
 assert.equal(new Set(soloNames()).size,4)

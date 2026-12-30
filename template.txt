@@ -62,6 +62,7 @@ section{min-height:218px}footer{padding-top:12px}
 </div>
 <div class=salon20>
 <h2>Vào bàn</h2>
+<button class=heroChip id=homeHero onclick="openCharacters()"></button>
 <div class=menu><button onclick="openNet()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M8 4a3 3 0 1 0 .01 6A3 3 0 0 0 8 4M16 4a3 3 0 0 1 0 6M17 13q5 0 5 6"/></svg>Chơi cùng bạn</button><button onclick="newTable()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v4M6 7h12q3 0 3 3v7q0 3-3 3H6q-3 0-3-3v-7q0-3 3-3M9 12v2m6-2v2M1 12v3m22-3v3"/></svg>Đấu với máy</button></div>
 <div class=homeExtras><button class=gold onclick="hub15()">🏮 Phố Hội · Sảnh &amp; Cúp</button><button hidden id=resumeRound onclick="resumeRoundNow()">Tiếp tục</button><button onclick="duelNow()">Đấu máy 1–1</button></div>
 <div id=journey></div><div class=homeExtras><button onclick="market()">Chợ Đêm</button><button id=quests onclick="openQuests()">Nhiệm vụ</button><button onclick="learn()">Học chơi</button><button hidden id=installGame onclick="installApp()">Cài game</button></div>
@@ -110,7 +111,7 @@ section{min-height:218px}footer{padding-top:12px}
 <div id=lookPane>
 <div class=identityRow><div id=lookBadge></div><label>Biệt danh<input id=alias placeholder="Nhập biệt danh" maxlength=16 autocomplete=off></label></div>
 <div id=aliasError role=alert></div>
-<div class=prefTitle>ẢNH ĐẠI DIỆN</div><div id=avatarList class=looks></div>
+<div class=prefTitle>NHÂN VẬT</div><div id=avatarList class=looks></div>
 <div class=prefTitle>KHUNG VIỀN</div><div class=looks id=frameList></div>
 </div>
 <div id=stylePane hidden><div id=tableSample></div>
@@ -141,15 +142,22 @@ section{min-height:218px}footer{padding-top:12px}
 <input id=fxLevel type=range min=0 max=100 step=1 value=0 oninput="changeOption('fx',+this.value)"><button id=previewFx onclick="sampleFx()">♪ Nghe thử hiệu ứng</button><label class=prefRow>Tắt tất cả âm thanh<input type=checkbox role=switch id=muteOption onchange="changeOption('mute',this.checked)"></label><label class=prefRow>Tắt âm khi chuyển tab<input type=checkbox role=switch id=backgroundOption onchange="changeOption('background',this.checked)"></label><div class=prefTitle>HIỂN THỊ</div><label class=prefRow>Giảm chuyển động<input type=checkbox role=switch id=reduceOption onchange="changeOption('reduce',this.checked)"></label><div id=audioNote role=status></div>
 <div class=prefEnd><button onclick="removeSong(true);Object.assign(prefs,defaults);updateOptions()">Đặt lại mặc định</button><button class=gold onclick="$('#preferences').close()">Xong</button></div></dialog>
 <dialog id=report><h1></h1><div id=rows></div><button onclick="report.close()">Đóng</button></dialog>
+<dialog id=chibiPicker aria-labelledby=heroTitle>
+<button class=dismiss aria-label="Đóng" onclick="$('#chibiPicker').close()">×</button>
+<h1 id=heroTitle>Chọn nhân vật</h1>
+<div id=avatars role=group aria-label="Nhân vật Chibi"></div>
+<button class=gold id=confirmHero onclick="confirmHero()"></button>
+</dialog>
 <dialog id=net aria-labelledby=friendsTitle><button class=dismiss aria-label="Đóng" onclick="net.close()">×</button><h1 id=friendsTitle>Chơi cùng bạn</h1>
 <div id=formNet>
 <div class=switchRow role=group aria-label="Chọn cách tham gia">
 <button id=joining onclick="setNetMode('join')">Vào phòng</button>
 <button id=creating onclick="setNetMode('create')">Tạo phòng</button>
 <button id=watching onclick="setNetMode('watch')">Xem trận</button></div>
-<div class=whoLine><button id=petChoice aria-expanded=false aria-controls=avatars aria-label="Đổi ảnh đại diện" onclick="togglePets()"></button>
+<button type=button class=heroChip id=petChoice onclick="openCharacters()"></button>
+<div class=whoLine>
 <input id=nickname aria-label="Tên của bạn" placeholder="Tên của bạn" maxlength=16></div>
-<div id=avatars hidden></div>
+
 <div id=createOptions hidden><label><input type=checkbox id=listed15>Hiện ở Sảnh Phố Hội</label><label><input type=checkbox id=watch15 checked>Cho phép khán giả</label>
 <label class=field for=roomTitle>Tên phòng</label><input id=roomTitle maxlength=32 placeholder="Đêm Hội An">
 <fieldset class=seats><legend>Số ghế tối đa</legend><div><label><input type=radio name=cap value=2  onchange="document.getElementById('limit').value=this.value"><span>2</span></label><label><input type=radio name=cap value=3  onchange="document.getElementById('limit').value=this.value"><span>3</span></label><label><input type=radio name=cap value=4  onchange="document.getElementById('limit').value=this.value"><span>4</span></label><label><input type=radio name=cap value=5  onchange="document.getElementById('limit').value=this.value"><span>5</span></label><label><input type=radio name=cap value=6  onchange="document.getElementById('limit').value=this.value"><span>6</span></label><label><input type=radio name=cap value=7  onchange="document.getElementById('limit').value=this.value"><span>7</span></label><label><input type=radio name=cap value=8 onchange="document.getElementById('limit').value=this.value"><span>8</span></label><label><input type=radio name=cap value=9 onchange="document.getElementById('limit').value=this.value"><span>9</span></label><label><input type=radio name=cap value=10 checked onchange="document.getElementById('limit').value=this.value"><span>10</span></label></div></fieldset><input type=hidden id=limit value=10>
@@ -162,6 +170,7 @@ section{min-height:218px}footer{padding-top:12px}
 <details id=restoreSeat><summary>Khôi phục ghế đã chơi</summary><input id=seatKey type=password autocomplete=off placeholder="Mã ghế riêng" maxlength=36><button onclick="recoverSeat()">Lấy lại ghế</button></details></div>
 <p id=warn role=alert></p></dialog>
 <dialog id=setup><button class=dismiss aria-label="Đóng" onclick="setup.close()">×</button><h1><img width=38 src="LOGO_DATA" alt="">Đấu với máy</h1>
+<button class=heroChip id=localHero onclick="openCharacters()"></button>
 <div class="botChoice opponents" role=group aria-label="Số đối thủ máy"><div class=choiceTitle>Số đối thủ máy</div><div class=tiles><label><input type=radio name=opponents value=1 ><span>1</span></label><label><input type=radio name=opponents value=2 ><span>2</span></label><label><input type=radio name=opponents value=3 checked><span>3</span></label><label><input type=radio name=opponents value=4 ><span>4</span></label><label><input type=radio name=opponents value=5 ><span>5</span></label><label><input type=radio name=opponents value=6 ><span>6</span></label><label><input type=radio name=opponents value=7 ><span>7</span></label><label><input type=radio name=opponents value=8 ><span>8</span></label><label><input type=radio name=opponents value=9 ><span>9</span></label></div></div>
 <div class="botChoice difficulty" role=group aria-label="Độ khó"><div class=choiceTitle>Độ khó</div><div class=tiles><label><input type=radio name=difficulty value=easy ><span><i aria-hidden=true><b class=lit></b><b class=dim></b><b class=dim></b></i>Dễ</span></label><label><input type=radio name=difficulty value=normal checked><span><i aria-hidden=true><b class=lit></b><b class=lit></b><b class=dim></b></i>Thường</span></label><label><input type=radio name=difficulty value=hard ><span><i aria-hidden=true><b class=lit></b><b class=lit></b><b class=lit></b></i>Khó</span></label></div></div>
 <label class=tempo>Nhịp máy <select id=tempo><option value=450>Nhanh</option><option value=850 selected>Vừa</option><option value=1500>Chậm</option></select></label>

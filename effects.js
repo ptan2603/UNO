@@ -14,11 +14,15 @@ function tone(hz,delay=0,len=.12){
 function seats(s){
  const pos=who.length>=9?['south','sw','west','nw','upperLeft',...(who.length===10?['north']:[]),'upperRight','ne','east','se']:[[],[],['south','north'],['south','west','east'],['south','west','north','east']][who.length]||['south',...(['sw','west','nw','north','ne','east','se'].filter((_,i)=>({5:[0,2,4,6],6:[0,2,3,4,6],7:[0,1,2,4,5,6],8:[0,1,2,3,4,5,6]})[who.length].includes(i)))]
  $('#arena').className=who.length>=9?'wide crowded':who.length>4?'wide':''
+ const heroes=tableHeroes()
  paint('nav',()=>who.map((w,i)=>{
-  const n=s.counts[i],k=Math.min(7,n)
-  const backs=i===s.me?'':'<div class=backs>'+Array.from({length:k},(_,j)=>'<b class=mini style="--tilt:'+((j-(k-1)/2)*4)+'deg">✧</b>').join('')+'</div>'
-  return '<div id="seat'+i+'" class="seat '+pos[(i+who.length-s.me)%who.length]+(n===1?' critical':'')+(i===s.turn?' live':'')+'">'+portrait(roster?.avatars?.[i]??(i===0?player.icon:i),roster?.frames?.[i]??(i===0?player.frame:0))+'<div class=tag>'+(s.finish.includes(i)?'#'+roundRank(s,i)+' ':'')+(roster?.bots[i]?'⚙ ':roster?.away[i]?'◌ ':'')+w+' · '+n+(n===1?' ⚑':'')+'</div>'+backs+'</div>'
- }).join(''),JSON.stringify([who,s.counts,s.turn,s.me,s.finish,roster?.avatars,roster?.frames,player.icon,player.frame,roster?.away,roster?.bots,s.rules.rank]))
+  const n=s.counts[i]
+  const slot=pos[(i+who.length-s.me)%who.length]
+  const label=(s.finish.includes(i)?'#'+roundRank(s,i)+' ':'')+(roster?.bots[i]?'⚙ ':roster?.away[i]?'◌ ':'')+w
+  return '<div id="seat'+i+'" class="seat '+slot+(n===1?' critical':'')+(i===s.turn?' live':'')+'">'+
+   portrait(heroes[i],roster?.frames?.[i]??(i===0?player.frame:0))+
+   '<div class=tag><span class=seatName>'+label+'</span><span class=cardsLeft>· '+n+(n===1?' ⚑':'')+'</span></div></div>'
+ }).join(''),JSON.stringify([who,s.counts,s.turn,s.me,s.finish,heroes,roster?.frames,player.icon,player.frame,roster?.away,roster?.bots,s.rules.rank]))
  $('#direction').textContent=s.dir===1?'↻':'↺'
 }
 function point(el){
@@ -105,7 +109,7 @@ function deliver(s,actor,amount,opening=false){
  const deck=$('section .back'),origin=point(deck)
  if(!origin)return
  const mine=actor===s.me,seat=$('#seat'+actor)
- const targets=mine?document.querySelectorAll('footer .card'):seat?.querySelectorAll('.mini')
+ const targets=mine?document.querySelectorAll('footer .card'):[]
  const order=mine?sortedHand(s):[]
  const total=Math.min(amount,opening?7:12)
  const spacing=opening?Math.min(126,Math.round(1220/(7*who.length))):Math.min(155,Math.round(950/total))
@@ -148,6 +152,7 @@ function effects(s){
  if(s===old)return
  if(document.hidden){previous=s;previousRound=round;sourcePoint=null;return}
  if(old&&previousRound===round&&s.msg===old.msg&&s.turn===old.turn&&s.left===old.left&&s.counts.join()===old.counts.join()){previous=s;return}
+ reactHeroes(s)
  const destination=point($('section label:last-child .card'))
  const from=i=>point($('#seat'+i))
  if(!s.done&&(!old||previousRound!==round)){

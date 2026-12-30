@@ -140,6 +140,7 @@ if(typeof window!=="undefined"&&document.addEventListener){
   for(const i of s.finish.filter(i=>roundRank(s,i)<=3)){
    const place=document.createElement('b')
    place.textContent=['🥇','🥈','🥉'][roundRank(s,i)-1]+' '+who[i]
+   place.insertAdjacentHTML('afterbegin',portrait(tableHeroes()[i],0,roundRank(s,i)===1?'cheer':''))
    podium.append(place)
   }
   const detail=document.createElement('p')
