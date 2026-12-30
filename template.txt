@@ -43,8 +43,8 @@ section{min-height:218px}footer{padding-top:12px}
 <p><b>Android và máy tính</b> · Mở menu trình duyệt, chọn Cài ứng dụng hoặc Thêm vào màn hình chính nếu có.</p>
 <p id=offlineInfo></p><button class=gold onclick="$('#installHelp').close()">Đóng</button></dialog>
 <div class=sky aria-hidden=true><div id=lights></div></div>
-<header><button id=identity onclick="openPlayer()" title="Hồ sơ và thống kê">Hồ sơ</button><strong><img src="LOGO_DATA" alt="" width=32> Sắc Đèn</strong><div id=room hidden></div><span id=ping hidden></span><div><button hidden id=saveRound onclick="saveRoundNow()">Lưu ván</button> <button hidden id=saveSeat onclick="saveKey()">Mã ghế</button> <button hidden id=chatToggle onclick="chatPanel()">Chat</button> <button hidden id=fullscreen onclick="toggleScreen()">⛶ Toàn màn hình</button> <button id=optionsBtn onclick="$('#preferences').showModal()" aria-haspopup="dialog">⚙ Cài đặt</button> <button id=skillIndex onclick="openSkills()">Thẻ chức năng</button> <button onclick="$('#rules').showModal();$('#rules').scrollTop=0">Luật chơi</button> <button id=leaveTable onclick="homePage()">Trang chủ</button></div></header>
-<aside id=chatPane hidden><button onclick="chatPanel()">Đóng</button><b> Trò chuyện</b><div id=chatLog aria-live=polite></div><form onsubmit="event.preventDefault();submitChat()"><input id=chatInput maxlength=160 placeholder="Nhắn cho cả phòng" required><button class=gold>Gửi</button></form></aside><main><div id=linkState role=status hidden><span id=linkText></span> <button onclick="retryNow()">Kết nối lại</button></div><div id=status role=status></div>
+<header><button id=identity onclick="openPlayer()" title="Hồ sơ và thống kê">Hồ sơ</button><strong><img src="LOGO_DATA" alt="" width=32> Sắc Đèn</strong><div id=room hidden></div><span id=ping hidden></span><div><button hidden id=saveRound onclick="saveRoundNow()">Lưu ván</button> <button hidden id=saveSeat onclick="saveKey()">Mã ghế</button> <button hidden id=chatToggle aria-controls=streetSocial aria-expanded=false onclick="chatPanel()">Chat</button> <button hidden id=fullscreen onclick="toggleScreen()">⛶ Toàn màn hình</button> <button id=optionsBtn onclick="$('#preferences').showModal()" aria-haspopup="dialog">⚙ Cài đặt</button> <button id=skillIndex onclick="openSkills()">Thẻ chức năng</button> <button onclick="$('#rules').showModal();$('#rules').scrollTop=0">Luật chơi</button> <button id=leaveTable onclick="homePage()">Trang chủ</button></div></header>
+<div id=chatPane hidden></div><main><div id=linkState role=status hidden><span id=linkText></span> <button onclick="retryNow()">Kết nối lại</button></div><div id=status role=status></div>
 <dialog id=collection><button class=dismiss aria-label="Đóng" onclick="collection.close()">×</button><h1>Đèn hội</h1><div id=missions></div></dialog>
 <dialog id=leaveDialog aria-labelledby=exitTitle>
 <h2 id=exitTitle>Rời phòng?</h2><p id=exitNote></p>
@@ -100,8 +100,8 @@ section{min-height:218px}footer{padding-top:12px}
 <div id=message><h2 aria-live=polite></h2><p id=log></p></div>
 <div hidden id=lastCard role=status></div><div id=scoreBox hidden></div><div id=actions></div><button hidden id=backRoom onclick="returnToRoom()">Về phòng chơi</button> <button hidden id=again class=gold onclick="replay()">Chơi lại</button>
 <div id=tools><button onclick="sortCards('color')">Theo màu</button><button onclick="sortCards('number')">Theo số</button><button onclick="openLog()">Lịch sử</button><button onclick="standings()">Điểm</button><button hidden id=smart14></button><button id=extra14 aria-label="Tùy chỉnh tay bài" onclick="options14()">•••</button></div><div id=handRail><button class="jump14 west" aria-label="Trang bài trước" aria-controls=cards>‹</button><footer id=cards aria-label="Bài trên tay" tabindex=0></footer><button class="jump14 east" aria-label="Trang bài sau" aria-controls=cards>›</button><small id=handTips></small></div>
-<aside id=streetSocial aria-label="Trò chuyện trong trận" hidden>
-<div class=chatHead><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4zM7 9h10M7 13h6"/></svg>Trò chuyện<button type=button aria-label="Thu gọn trò chuyện" onclick="toggleFeed()">−</button></div><div id=feed aria-live=polite></div><form onsubmit="event.preventDefault();streetSend()"><input id=liveText maxlength=160 autocomplete=off placeholder="Nhắn cả bàn…" aria-label="Nhắn cả bàn"><button>Gửi</button></form></aside>
+<aside id=streetSocial aria-label="Trò chuyện trong phòng" hidden>
+<div class=chatHead><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4zM7 9h10M7 13h6"/></svg>Trò chuyện<button type=button aria-label="Thu gọn trò chuyện" onclick="toggleFeed()">−</button></div><div id=feed role=log aria-live=polite aria-relevant=additions tabindex=0 aria-label="Tin nhắn trong phòng"></div><button id=latest16 type=button hidden></button><form onsubmit="event.preventDefault();streetSend()"><input id=liveText maxlength=160 autocomplete=off enterkeyhint=send placeholder="Nhắn cả phòng…" aria-label="Nhắn cả phòng"><button>Gửi</button></form></aside>
 <div id=reactions></div><div id=info></div>
 </div></main>
 <div hidden id=peek></div><div hidden id=notice role=status></div>
@@ -145,6 +145,11 @@ section{min-height:218px}footer{padding-top:12px}
 <dialog id=chibiPicker aria-labelledby=heroTitle>
 <button class=dismiss aria-label="Đóng" onclick="$('#chibiPicker').close()">×</button>
 <h1 id=heroTitle>Chọn nhân vật</h1>
+<div id=heroPreview>
+<div id=heroSample></div>
+<div><b id=heroName></b>
+<div id=heroTests role=group aria-label="Thử biểu cảm"><button onclick="sampleMood('playCard')">Đánh bài</button><button onclick="sampleMood('dismay')">Bốc phạt</button><button onclick="sampleMood('cheer')">Hô UNO</button></div>
+</div></div>
 <div id=avatars role=group aria-label="Nhân vật Chibi"></div>
 <button class=gold id=confirmHero onclick="confirmHero()"></button>
 </dialog>

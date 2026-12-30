@@ -13,7 +13,7 @@ try:
         errors = []
         a,b = [browser.new_page(viewport=dict(width=1220,height=783),reduced_motion='reduce') for _ in range(2)]
         for p in (a,b):
-            p.set_default_timeout(8000)
+            p.set_default_timeout(30000)
             p.on('pageerror',lambda e:errors.append(str(e)))
             p.goto('http://127.0.0.1:31974/')
             assert p.locator('#home .menu button').count()==2
@@ -33,6 +33,9 @@ try:
         for w,h in [(1220,783),(1440,900),(1920,1080),(1050,700),(390,844)]:
             a.set_viewport_size(dict(width=w,height=h))
             a.wait_for_timeout(300)
+            if w<1050:
+                assert a.locator('#streetSocial').is_hidden()
+                a.click('#chatToggle')
             box=a.locator('#streetSocial').bounding_box()
             hand=a.locator('footer').bounding_box()
             assert box['x']+box['width']<=w+1

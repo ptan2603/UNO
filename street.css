@@ -22,65 +22,13 @@ body[data-scene="2"] #arena .felt{background:radial-gradient(#2576a8,#0a243e)}
 body[data-win="1"] #podium{background:radial-gradient(#af6c2f,#462d1a);border:2px solid #ffe095;border-radius:20px}
 #desk #reactions button{font-size:16px;min-height:32px}
 #desk #reactions button:nth-child(-n+2){border:1px solid #ffcf7959;background:#11233c;font-size:13px;margin:0 3px}
-#streetSocial{background:#09192ee8;border:1px solid #ffcf784d;border-radius:14px;text-align:left;padding:10px}
-#streetSocial:not([hidden]){display:flex;flex-direction:column;gap:6px}
-#streetSocial form{display:flex;gap:5px;align-items:center}
-#liveText{min-width:0;flex:1;font-size:16px;padding:7px;margin:0;width:auto}
-#streetSocial button{padding:8px 12px;font-size:13px}
-#feed{overflow:auto;flex:1;overflow-wrap:anywhere;font-size:14px;line-height:1.5;white-space:pre-wrap}
-#feed b{color:#ffdc9b}
-#feed:empty:before{content:'Chào cả bàn bằng một tin nhắn!';color:#b1c6d6}
 .quip{position:absolute;top:25%;left:50%;translate:-50% -95%;width:max-content;max-width:160px;background:#fff2d4;color:#371e1b;border:2px solid #f7bb61;border-radius:14px;padding:6px 10px;box-shadow:0 5px 16px #09122575;line-height:1.25;font:bold 13px system-ui;overflow-wrap:anywhere;pointer-events:none;z-index:12}
 .north .quip,.nw .quip,.ne .quip{top:70%;translate:-50% 0}
 .seat:has(.quip){z-index:10}
 .toss{position:fixed;top:-18px;left:-18px;pointer-events:none;z-index:90;font-size:35px}
 #desk .unoRace{background:#8e2138;color:#fff4cb;border:2px solid #ffc959;font-weight:bold}
 #desk #actions button{font-size:13px}
-#streetSocial .chatHead{display:none}
-@media(min-width:1050px){
- .atTable #desk{position:relative;--chatWidth:clamp(246px,24vw,340px)}
- .atTable #streetSocial{
-  position:absolute;right:calc(50% - 50vw + 16px);bottom:10px;width:var(--chatWidth);
-  height:min(38dvh,308px);padding:14px;gap:10px;border:1px solid #dbb67199;
-  background:linear-gradient(145deg,#132943f7,#07152ef7);box-shadow:0 8px 24px #0006;
-  border-radius:18px;z-index:9
- }
- .atTable #desk :is(#handRail,#tools,#actions,#message,#reactions){
-  max-width:calc(100vw - 2 * var(--chatWidth) - 56px);margin-inline:auto
- }
- #streetSocial .chatHead{
-  display:flex;align-items:center;gap:9px;font:700 18px Georgia,serif;color:#ffe1a0;
-  border-bottom:1px solid #ffdf9238;padding-bottom:9px
- }
- .chatHead svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
- #streetSocial .chatHead button{margin-left:auto;font-size:21px;padding:0;width:32px;height:32px}
- #streetSocial #feed{min-height:0;scrollbar-width:thin}
- #streetSocial #feed>div{margin-bottom:6px;color:#e8f4ff}
- #streetSocial #feed b{color:#7ae2cc;margin-right:3px}
- #streetSocial #feed [data-seat="0"] b{color:#ffce83}
- #streetSocial #feed [data-seat="1"] b{color:#ffbaca}
- #streetSocial #feed [data-seat="3"] b{color:#a0c8ff}
- #streetSocial #liveText{height:42px;border-radius:11px;border-color:#e6c2824d;padding-inline:10px}
- #streetSocial form button{background:#ffd17b;color:#382509;height:42px;border-radius:11px;text-shadow:none}
- #streetSocial #latest16{position:absolute;bottom:62px;right:12px}
-}
-@media(max-width:1049px){
- #streetSocial{padding:2px 6px;width:100%;border:0;gap:2px}
- #streetSocial:not([hidden]){gap:2px}
- #feed{flex:0 0 32px;font-size:12px;line-height:16px;transition:opacity .4s}
- #feed.faded:not(:hover){opacity:.67}
- #liveText{height:32px}
- #streetSocial button{padding:5px 10px}
- .atTable #desk #arena,.atTable #desk #arena.wide{height:clamp(207px,100dvh - var(--headH,85px) - 390px - env(safe-area-inset-bottom),550px)}
- .atTable #desk #message{height:53px}
- .atTable #desk #tools{margin:0 auto}
- .atTable #desk #reactions button{min-height:28px}
- .atTable #desk #arena section .card{width:clamp(38px,7.4dvh,62px)}
-}
 @media(max-height:510px) and (orientation:landscape){
- .atTable #desk #arena,.atTable #desk #arena.wide{height:calc(100dvh - var(--headH,50px) - 18px)}
- #streetSocial{grid-column:2}
- #feed{flex-basis:16px}
  #desk #actions,#desk #actions:empty{height:35px}
 }
 @media(max-width:450px){

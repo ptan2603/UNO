@@ -1,6 +1,6 @@
 // Phố Đèn. Server time governs UNO and the seat owning the reaction.
 if(typeof window!=='undefined'&&document.documentElement&&document.createElement){
- const social=$('#streetSocial'),feed=$('#feed'),party=$('#party'),shop=$('#streetShop')
+ const party=$('#party'),shop=$('#streetShop')
  const muted=new Set(),phrases=['Chào anh em!','Hay đấy!','Cười chết mất','Chơi tiếp không?','Quá đỉnh!','Nể thật!','Non quá!','Gà thế!','Tuổi gì!','Khóc đi cưng!','Đỡ được không?','Lại đây bố cân!','Tha mình đi!','Đừng cộng nữa!','Cứu tui!','Xin đường sống!','Hết cứu rồi','Mình vô tội!']
  const props=['🥚','🍅','🩴','💣','🧊','🌹','🍺','🐔','💩','🧨','🧋','🎆','🐸','🥧','🪣','🐝','🐟','🧻','👑','🪭','☂️']
  const lines={'+2':'Nhận quà này!','+4':'Tặng bạn bốn lá!','+6':'Đại tiệc bắt đầu!','+?':'Bốc tới sáng luôn!','↩':'Trả lại nhé!','◉':'Soi gương nào!','⬡':'Không dễ thế đâu!','☾':'Quay xe!','⊘':'Ngồi im nhé!','×':'Im lặng nào!','◎':'Chính là bạn!','✉':'Lì xì nè!','⟳':'Đổi chỗ nào!','❄':'Đứng hình!','✹':'Mở hội!'}
@@ -10,7 +10,8 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   ['scene',['Bàn gốc','Đêm tím','Lam sương'],[0,40,60]],['trail',['Tung nhẹ','Sao rơi','Hoa đào'],[0,30,50]],
   ['voice',['Tự nhiên','Sóc nâu','Trầm ấm'],[0,40,40]],['win',['Hoa đăng','Mưa vàng'],[0,50]],
   ['pack',['Vui vẻ','Chọc ghẹo'],[0,30]]]
- let collapsed=false,target,throwTime=0,previousKey='',windowTimer,feedTimer,lastChat=''
+ let target,throwTime=0,previousKey='',windowTimer
+ const conversation=createTableChat(muted)
  function button(parent,name,action){
   const b=document.createElement('button')
   b.textContent=name;b.onclick=action;parent.append(b);return b
@@ -127,55 +128,10 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   }
   if(!party.open)party.showModal()
  }
- window.liveChat=chat=>{
-  if(!state||!session||state.me<0)return
-  const visible=chat.filter(c=>!muted.has(who.indexOf(c.name)))
-  const key=JSON.stringify(visible)
-  if(key===lastChat)return
-  lastChat=key
-  const atEnd=feed.scrollHeight-feed.scrollTop-feed.clientHeight<14
-  const first=feed.firstElementChild,top=feed.scrollTop
-  const removed=first&&visible[0]&&first.dataset.mid!==String(visible[0].id)?first.offsetHeight:0
-  feed.replaceChildren()
-  visible.slice(-30).forEach(c=>{
-   const row=document.createElement('div'),name=document.createElement('b')
-   row.dataset.mid=c.id;row.dataset.seat=who.indexOf(c.name);name.textContent=c.name+'  ';row.append(name,document.createTextNode(c.text));feed.append(row)
-  })
-  feed.scrollTop=atEnd?feed.scrollHeight:Math.max(0,top-removed)
-  let latest=$('#latest16')
-  if(!latest){
-   latest=button(social,'↓ Tin mới',()=>{feed.scrollTop=feed.scrollHeight;latest.hidden=true})
-   latest.id='latest16'
-   feed.onscroll=()=>{if(feed.scrollHeight-feed.scrollTop-feed.clientHeight<12)latest.hidden=true}
-  }
-  latest.hidden=atEnd
-  feed.classList.remove('faded')
-  clearTimeout(feedTimer);feedTimer=setTimeout(()=>feed.classList.add('faded'),5000)
-  const last=visible.at(-1)
-  if(last)pop(who.indexOf(last.name),last.text.slice(0,46))
- }
- window.streetSend=()=>{
-  const input=$('#liveText')
-  if(!input.value.trim()||!session||!state||state.done||state.me<0)return
-  if(socket?.readyState!==1){$('#status').textContent='Kết nối đang gián đoạn.';return}
-  requestGame('chat',null,{text:input.value.trim()})
-  input.value=''
-  if(innerWidth<1050)input.blur()
-  else input.focus()
- }
- window.toggleFeed=()=>{
-  collapsed=!collapsed
-  social.hidden=collapsed
-  if(collapsed)$('#chatToggle').focus()
-  else{feed.scrollTop=feed.scrollHeight;$('#liveText').focus()}
-  document.body.classList.toggle('atTable',!collapsed)
-  $('#chatToggle').textContent=collapsed?'Mở chat':'Ẩn chat'
- }
+ window.liveChat=conversation.update
  window.streetClose=()=>{
-  collapsed=false
-  $('#liveText').value='';feed.replaceChildren()
-  clearInterval(windowTimer);muted.clear();party.close();social.hidden=true
-  document.body.classList.remove('atTable');lastChat=previousKey=''
+  conversation.reset()
+  clearInterval(windowTimer);muted.clear();party.close();previousKey=''
  }
  function unoBar(s){
   clearInterval(windowTimer)
@@ -214,14 +170,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   windowTimer=setInterval(tick,60);tick()
  }
  window.streetRender=s=>{
-  const online=!!session&&!s.done&&s.me>=0
-  if(online){
-   $('#chatPane').hidden=true
-   $('#chatToggle').textContent=collapsed?'Mở chat':'Ẩn chat'
-  }else if(session)$('#chatToggle').textContent='Chat'
-  social.hidden=!online||collapsed
-  document.body.classList.toggle('atTable',online&&!collapsed)
-  if(online)liveChat(chatLines)
+  conversation.render(s)
   if(s.done)party.close()
   who.forEach((_,k)=>{
    const el=$('#seat'+k)

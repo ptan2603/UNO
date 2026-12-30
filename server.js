@@ -212,7 +212,7 @@ async function handle(ws,m){
   ensure(maySend(p,Date.now()),'Bạn gửi quá nhanh.')
   if(op==='chat'){
    ensure(typeof m.text==='string'&&m.text.trim()&&m.text.length<=160)
-   r.chat.push({name:p.name,text:m.text.trim()})
+   r.chat.push({id:(r.chat.at(-1)?.id||0)+1,name:p.name,text:m.text.trim()})
    if(r.chat.length>30)r.chat.shift()
    const message={event:'chat',item:r.chat.at(-1)}
    for(const seat of r.seats)if(seat.ws)send(seat.ws,message)

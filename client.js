@@ -41,7 +41,6 @@ function goHome(){
  if(net.open)net.close()
  selection.close()
  $('#report').close()
- $('#chatLog').textContent=''
  $('#chatToggle').textContent='Chat'
  $('#status').textContent=''
 }
@@ -306,8 +305,11 @@ function applyPacket(d){
  $('#leaveTable').textContent='Rời phòng'
  pending=false
  offset=d.now-Date.now()
- if(d.me>=0&&d.chat){chatLines=d.chat;updateChat(chatLines)}
- if(session&&revision===d.rev&&!d.key)return
+ if(d.me>=0&&d.chat)chatLines=d.chat
+ if(session&&revision===d.rev&&!d.key){
+  if(d.me>=0&&d.chat)updateChat(chatLines)
+  return
+ }
  $('#home').hidden=true
  $('#status').textContent=''
  clearTimeout(timer)
@@ -347,29 +349,15 @@ function applyPacket(d){
  desk.hidden=!state
  $('#invite').textContent=d.code
  if(!state)lobby(d);else closeLobbyDialogs()
+ if(d.me>=0&&(d.chat||!sameTurn))updateChat(chatLines)
  render()
 }
 function updateChat(chat){
  $('#chatToggle').hidden=false
  if(typeof liveChat==='function')liveChat(chat)
- const log=$('#chatLog')
- const text=chat.map(c=>c.name+' › '+c.text).join('\n')
- if(text!==log.textContent){
-  if($('#chatPane').hidden&&(!state||$('#streetSocial').hidden))$('#chatToggle').textContent='Chat •'
-  log.textContent=text
-  log.scrollTop=log.scrollHeight
- }
 }
 function chatPanel(){
- if(session&&state&&!state.done&&typeof toggleFeed==='function')return toggleFeed()
- const pane=$('#chatPane')
- pane.hidden=!pane.hidden
- $('#chatToggle').textContent='Chat'
- if(!pane.hidden){$('#chatInput').focus();$('#chatLog').scrollTop=$('#chatLog').scrollHeight}
-}
-function submitChat(){
- const input=$('#chatInput')
- if(input.value.trim()){requestGame('chat',null,{text:input.value});input.value=''}
+ if(typeof toggleFeed==='function')toggleFeed()
 }
 net.addEventListener?.('close',()=>{if(!session)disconnect()})
 intro()

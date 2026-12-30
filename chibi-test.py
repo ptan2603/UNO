@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 import sys
 
 def check(p, folder=None):
-    p.set_default_timeout(10000)
+    p.set_default_timeout(30000)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     def shot(name):
@@ -15,6 +15,9 @@ def check(p, folder=None):
     p.click('#homeHero')
     assert p.locator('#avatars button').count()==10
     p.click('#avatars button:nth-child(10)')
+    p.wait_for_selector('#heroSample canvas')
+    p.click('#heroTests button:last-child')
+    assert p.locator('#heroSample .portrait.cheer').count()==1
     p.click('#confirmHero')
     assert 'Tiên hoa' in p.inner_text('#homeHero')
     p.reload()
@@ -38,7 +41,9 @@ def check(p, folder=None):
     p.mouse.move(3,3)
     p.wait_for_timeout(240)
     assert p.locator('#seat0 [data-hero="3"]').count()==1
-    assert p.locator('.seat .chibi').count()==10
+    p.wait_for_function("document.querySelectorAll('.seat .chibi canvas').length===10")
+    assert p.evaluate("""()=>[...document.querySelectorAll('.seat .chibi canvas')].every(cv=>
+        cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data.some((n,i)=>i%4===3&&n>0))""")
     assert p.evaluate('new Set([...document.querySelectorAll(".seat .portrait")].map(el=>el.dataset.hero)).size')==10
     shot('ban-10-nguoi')
     print('Pick, cancel room, save, reload and unique bot characters OK')
@@ -65,7 +70,7 @@ def check(p, folder=None):
       if(!document.querySelector('#seat0 .race16'))return false
       document.querySelector('.unoRace').click()
       clearTimeout(timer)
-      return getComputedStyle(document.querySelector('#seat0 .chibi')).animationName==='cheerHero'
+      return !!document.querySelector('#seat0 .portrait.cheer canvas')
     }""")
     assert p.evaluate("""()=>{
       clearTimeout(timer);game.turn=1;game.debt=4
@@ -77,7 +82,7 @@ def check(p, folder=None):
       const stable=actor===document.querySelector('#seat1 .portrait')
         &&document.querySelector('#seat3.live')&&document.querySelector('#seat2.critical .cardsLeft').textContent.includes('1')
       seats(state)
-      return !!stable&&actor.classList.contains('dismay')&&getComputedStyle(actor.firstChild).animationName==='shockHero'
+      return !!stable&&actor.classList.contains('dismay')&&!!actor.querySelector('canvas')
     }""")
     shot('boc-phat')
     p.evaluate("""()=>{

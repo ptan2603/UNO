@@ -1,6 +1,8 @@
 /* Five columns, two rows each for the relaxed, cheering and upset poses. */
 .portrait .chibi{
  display:block;width:100%;aspect-ratio:1;
+}
+.rigFallback .portrait .chibi{
  background:asset(chibi) var(--cx) var(--pose,var(--cy))/500% 600% no-repeat;
 }
 .portrait.cheer,.portrait.race16{--pose:calc(var(--cy) + 40%)}
@@ -41,7 +43,7 @@
 @media(max-width:580px){
  #chibiPicker #avatars{grid-template-columns:repeat(3,minmax(0,1fr))}
  #chibiPicker #avatars button:last-child{grid-column:2}
- #chibiPicker #avatars .portrait{max-width:14dvh}
+ #chibiPicker #avatars .portrait{max-width:11dvh}
  #confirmHero{position:sticky;bottom:0;margin-top:10px;z-index:2;box-shadow:0 0 18px 5px #031329}
 }
 @media(max-height:610px){
@@ -189,3 +191,37 @@ body:has(#desk:not([hidden])) .sky:after{background:linear-gradient(#020d2636,#0
 #podium.tied b .portrait{width:min(14vw,7vh)}
 #podium.tied b span{padding:3px}
 #scoreBox:has(#podium) .standing{padding:6px 0}
+
+/* The canvas draws the whole pose, including the head and hand movements. */
+html:not(.rigFallback) .portrait .chibi{animation:none!important;background:none;border-radius:0}
+.chibi canvas{display:block;width:100%;height:100%;pointer-events:none}
+#desk #arena .seat .tag{margin-top:-.48em}
+#chibiPicker h1{margin-bottom:10px}
+#heroPreview{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 auto 16px;padding:6px;
+ background:radial-gradient(ellipse at 35% 90%,#2f576a,#0a1c37 77%);border:1px solid #e3c18554;border-radius:18px}
+#heroSample .portrait{width:clamp(100px,20vh,174px);padding:0;margin:0;box-shadow:none;background:none}
+#heroName{font:700 clamp(17px,2vw,24px) Lora,serif;color:#ffe5ab}
+#heroTests{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#heroTests button{font-size:14px;padding:8px 12px;margin:0}
+#chibiPicker #avatars .portrait{margin:0 auto;max-width:14dvh}
+#confirmHero{margin-top:14px}
+@media(max-width:580px){
+ #heroPreview{gap:4px;margin-bottom:8px}
+ #heroSample .portrait{width:min(30vw,14dvh)}
+ #heroTests{gap:4px;margin-top:6px}
+ #heroTests button{font-size:12px;padding:6px}
+ #chibiPicker #avatars .portrait{max-width:10dvh}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #chibiPicker{padding:10px}
+ #chibiPicker h1{margin-top:0}
+ #heroPreview{margin-bottom:6px}
+ #heroSample .portrait{width:23dvh}
+ #chibiPicker #avatars .portrait{max-width:12dvh}
+ #chibiPicker #avatars button{padding:1px;font-size:11px}
+ #confirmHero{margin-top:8px}
+}
+@container (max-aspect-ratio: 8/5){
+ #desk #arena .seat.south .portrait{width:min(21cqw,21cqh)}
+ #desk #arena #spell{top:73%}
+}

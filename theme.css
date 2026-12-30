@@ -103,10 +103,6 @@ button.back:enabled:hover{background:#374f88}
 #home small{position:relative;text-shadow:0 1px 5px black}
 #home{position:relative}
 @media(max-width:720px){#arena .north .backs{left:70%}#arena .north .tag,#arena .south .tag{max-width:130px}}
-#chatPane{position:fixed;z-index:50;right:12px;top:68px;width:min(330px,94vw);padding:15px;background:#101e32;border:1px solid #f2c78075;border-radius:18px;box-shadow:0 12px 45px #0008}
-#chatLog{height:min(34vh,330px);overflow:auto;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:10px 0;color:#f1dfc5}
-#chatPane form{display:flex;gap:5px;align-items:center}
-#chatInput{min-width:0}
 #room{color:#93e7ce}
 .wide .nw,.wide .ne{top:18%}
 .wide .sw,.wide .se{top:82%}

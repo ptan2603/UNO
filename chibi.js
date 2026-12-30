@@ -21,9 +21,19 @@ function openCharacters(){
  dialog.showModal()
  $('#avatars button[aria-pressed=true]').focus({preventScroll:true})
 }
+function sampleMood(mood){
+ const spot=$('#heroSample .portrait')
+ if(!spot)return
+ clearTimeout(spot.moodTimer)
+ spot.classList.remove('cheer','dismay','playCard')
+ spot.classList.add(mood)
+ spot.moodTimer=setTimeout(()=>spot.classList.remove(mood),mood==='playCard'?500:1680)
+}
 function selectHero(id){
  const buttons=$('#avatars').children
  for(let i=0;i<buttons.length;i++)buttons[i].setAttribute('aria-pressed',String(i===id))
+ $('#heroSample').innerHTML=portrait(id)
+ $('#heroName').textContent=petNames[id]
  $('#chibiPicker').dataset.choice=id
  $('#confirmHero').textContent='Chọn '+petNames[id]
 }
