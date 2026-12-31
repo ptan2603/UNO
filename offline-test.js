@@ -23,7 +23,7 @@ async function test(){
  assert.equal(request('/game','POST'),undefined)
  assert.equal(request('/game'),undefined)
  assert.equal(request('https://other.example/'),undefined)
- assert.equal(stored.size,11)
+ assert.equal(stored.size,12)
  for(const path of Object.keys(assets).filter(p=>p.startsWith('/art/')))assert.equal(await request(path),assets[path])
  assert(![...stored.keys()].some(k=>k.includes('?')||k.includes('game')))
  console.log('Offline shell, scope and room exclusion OK')

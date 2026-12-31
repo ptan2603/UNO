@@ -43,7 +43,7 @@ section{min-height:218px}footer{padding-top:12px}
 <p><b>Android và máy tính</b> · Mở menu trình duyệt, chọn Cài ứng dụng hoặc Thêm vào màn hình chính nếu có.</p>
 <p id=offlineInfo></p><button class=gold onclick="$('#installHelp').close()">Đóng</button></dialog>
 <svg id="tetArt" width="0" height="0" aria-hidden="true" style="position:absolute"></svg>
-<div class=sky aria-hidden=true><div id=lights></div></div>
+<div class=sky aria-hidden=true><canvas id=springSky></canvas><div id=lights></div></div>
 <header><button id=identity onclick="openPlayer()" title="Hồ sơ và thống kê">Hồ sơ</button><strong><img src="LOGO_DATA" alt="" width=32> Sắc Đèn</strong><div id=room hidden></div><span id=ping hidden></span><div><button hidden id=saveRound onclick="saveRoundNow()">Lưu ván</button> <button hidden id=saveSeat onclick="saveKey()">Mã ghế</button> <button hidden id=chatToggle aria-controls=streetSocial aria-expanded=false onclick="chatPanel()">Chat</button> <button hidden id=fullscreen onclick="toggleScreen()">⛶ Toàn màn hình</button> <button id=optionsBtn onclick="$('#preferences').showModal()" aria-haspopup="dialog">⚙ Cài đặt</button> <button id=skillIndex onclick="openSkills()">Thẻ chức năng</button> <button onclick="$('#rules').showModal();$('#rules').scrollTop=0">Luật chơi</button> <button id=leaveTable onclick="homePage()">Trang chủ</button></div></header>
 <div id=chatPane hidden></div><main><div id=linkState role=status hidden><span id=linkText></span> <button onclick="retryNow()">Kết nối lại</button></div><div id=status role=status></div>
 <dialog id=collection><button class=dismiss aria-label="Đóng" onclick="collection.close()">×</button><h1>Đèn hội</h1><div id=missions></div></dialog>
@@ -68,7 +68,7 @@ section{min-height:218px}footer{padding-top:12px}
 <div class=menu><button onclick="openNet()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M8 4a3 3 0 1 0 .01 6A3 3 0 0 0 8 4M16 4a3 3 0 0 1 0 6M17 13q5 0 5 6"/></svg>Chơi cùng bạn</button><button onclick="newTable()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v4M6 7h12q3 0 3 3v7q0 3-3 3H6q-3 0-3-3v-7q0-3 3-3M9 12v2m6-2v2M1 12v3m22-3v3"/></svg>Đấu với máy</button></div>
 <div class=homeExtras><button class=gold onclick="hub15()">🏮 Phố Hội · Sảnh &amp; Cúp</button><button hidden id=resumeRound onclick="resumeRoundNow()">Tiếp tục</button><button onclick="duelNow()">Đấu máy 1–1</button></div>
 <div id=journey></div><div class=homeExtras><button onclick="market()">Chợ Đêm</button><button id=quests onclick="openQuests()">Nhiệm vụ</button><button onclick="learn()">Học chơi</button><button hidden id=installGame onclick="installApp()">Cài game</button></div>
-<button class=progress16 onclick="progress16()">🏆 Xếp hạng · Thưởng · Nhật ký</button><br><button class=edition onclick="openPlayer('style')">Bàn &amp; bộ bài</button>
+<button class=progress16 onclick="progress16()">🏆 Xếp hạng · Thưởng · Nhật ký</button><br><button class=edition onclick="openPlayer('style')">Bàn &amp; bộ bài</button> <button id=springSound class=edition onclick="toggleSpringSong()">♫ Nhạc Tết</button>
 </div>
 </div>
 <div id=hall hidden><div hidden id=queueInfo><b id=elapsed></b> <button hidden id=fillBot onclick="requestGame('fill')">Đấu với máy ngay</button></div><div class=hallTop><div><small id=hallLabel>PHÒNG CHỜ</small><div id=lobbyName></div></div><button id=exitRoom onclick="homePage()">← Rời phòng</button></div>
@@ -137,7 +137,7 @@ section{min-height:218px}footer{padding-top:12px}
 <label class=prefRow>Tắt ném đồ<input type=checkbox id=noThrows></label>
 <button onclick="market()">Chợ Đêm · Skin lá bài</button>
 <div id=voicePanel><label><input type=checkbox id=voiceOn> Đọc lượt tiếng Việt</label><input type=range min=0 max=100 value=80 aria-label="Âm lượng giọng đọc" id=voiceLevel><button id=voiceTry>Nghe đọc lượt</button><button id=piperTry>Nghe thử Piper</button><small id=voiceInfo role=status></small></div>
-<div class=prefTitle>ÂM THANH</div><label class=prefRow>Giai điệu<select id=trackSelect onchange="changeOption('track',+this.value)"><option value=0>Đêm Hội An</option><option value=1>Sông Hoài</option><option value=2>Hội hoa đăng</option><option id=ownChoice value=3 hidden>Nhạc của tôi</option></select></label>
+<div class=prefTitle>ÂM THANH</div><label class=prefRow>Giai điệu<select id=trackSelect onchange="changeOption('track',+this.value)"><option value=0>Đêm Hội An</option><option value=1>Sông Hoài</option><option value=2>Hội hoa đăng</option><option value=4>Xuân bên bàn</option><option id=ownChoice value=3 hidden>Nhạc của tôi</option></select></label>
 <div class=musicPanel><input hidden type=file accept="audio/*,.mp3,.wav,.m4a,.ogg" id=localSong onchange="importSong(this)">
 <div class=songButtons><button onclick="$('#localSong').click()">＋ Chọn nhạc từ máy</button><button hidden id=songToggle onclick="toggleSong()">Tạm dừng</button><button hidden id=clearSong onclick="removeSong()">Gỡ</button></div>
 <div id=songName></div><div id=songNote role=status>Nhạc riêng chỉ phát trên thiết bị này trong phiên chơi.</div></div>

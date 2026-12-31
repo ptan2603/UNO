@@ -2,9 +2,9 @@ const crypto=require('node:crypto')
 const digest=buf=>crypto.createHash('sha256').update(buf).digest('hex').slice(0,32)
 function pack(html,mount=""){
  const assets={}
- const page=html.replace('<!--pwa-->',mount?'':'<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png">').replace(/data:(image\/webp|font\/woff);base64,([A-Za-z0-9+/=]+)/g,(_,type,base64)=>{
+ const page=html.replace('<!--pwa-->',mount?'':'<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png">').replace(/data:(image\/webp|font\/woff|audio\/mpeg);base64,([A-Za-z0-9+/=]+)/g,(_,type,base64)=>{
   const id=digest(Buffer.from(base64,'base64'))
-  const url='/art/'+id+'.'+type.split('/')[1]
+  const url='/art/'+id+'.'+(type==='audio/mpeg'?'mp3':type.split('/')[1])
   assets[url]={type,base64,etag:'"'+id+'"'}
   return mount+url
  })

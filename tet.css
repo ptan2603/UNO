@@ -74,3 +74,6 @@ body[data-table="4"] #home h1,body[data-table="4"] #home p{text-shadow:0 3px 1px
  #home button.edition{display:inline-block;margin:6px auto 0}
  body[data-table="4"] #desk #message{background:radial-gradient(ellipse closest-side,#150b25f2,#1a0a25ab 82%,transparent);text-shadow:0 1px 3px #16071f,0 0 5px #17091d}
 }
+#springSky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+body:not([data-table="4"]) #home #springSound{display:none}
+#home #springSound[aria-pressed=true]{background:#8b1225;border-color:#fbc15f}

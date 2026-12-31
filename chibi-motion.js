@@ -11,7 +11,7 @@ if(typeof window!=='undefined'&&typeof Image!=='undefined'&&document.body){
   function tick(now){
    frame=0
    if(document.hidden)return
-   const still=!allowMotion()
+   const still=!allowMotion(),tet=document.body.dataset.table==='4'
    let animate=false
    for(const [spot,entry] of visible){
     const {ctx,seat,id,preview,turn}=entry
@@ -23,12 +23,12 @@ if(typeof window!=='undefined'&&typeof Image!=='undefined'&&document.body){
      entry.mood=mood
      entry.start=now
      entry.card=mood==='playCard'&&(preview?true:state?.topCard)
-    }else if(entry.count===count&&entry.still===still&&(!moving||now-entry.last<(mood==='idle'&&!preview?76:32)))continue
-    entry.last=now;entry.count=count;entry.still=still
+    }else if(entry.tet===tet&&entry.count===count&&entry.still===still&&(!moving||now-entry.last<(mood==='idle'&&!preview?76:32)))continue
+    entry.tet=tet;entry.last=now;entry.count=count;entry.still=still
     // Keep the winning wave on the podium. Seats return to idle on the game timer.
     const age=still?.34:(now-entry.start)/1000
     ctx.clearRect(0,0,300,300)
-    rig.draw(ctx,id,still?1:now/1000,mood,mood==='cheer'?Math.min(age,1.19):age,turn,0,0,still,entry.card,count+(mood==='playCard'&&seat!=null?1:0))
+    rig.draw(ctx,id,still?1:now/1000,mood,mood==='cheer'?Math.min(age,1.19):age,turn,0,0,still,entry.card,count+(mood==='playCard'&&seat!=null?1:0),tet)
    }
    if(animate)wake()
   }
@@ -67,13 +67,13 @@ if(typeof window!=='undefined'&&typeof Image!=='undefined'&&document.body){
   new MutationObserver(changes=>{
    for(const change of changes){
     if(change.type==='attributes'){
-     if(visible.has(change.target)||change.target===document.documentElement)wake()
+     if(visible.has(change.target)||change.target===document.documentElement||change.target===document.body)wake()
      continue
     }
     change.removedNodes.forEach(n=>handle(n,false))
     change.addedNodes.forEach(n=>handle(n,true))
    }
-  }).observe(document.documentElement,{childList:true,subtree:true,attributeFilter:['class']})
+  }).observe(document.documentElement,{childList:true,subtree:true,attributeFilter:['class','data-table']})
   document.addEventListener('visibilitychange',wake)
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',wake)
  }).catch(fallback)

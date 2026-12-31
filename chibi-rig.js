@@ -1,5 +1,6 @@
 // Layered character rig. Coordinates are relative to a 300 × 300 stage.
 function createChibiRig(){
+const costume=springWardrobe()
 const heads=new Image(),coats=new Image()
 heads.src="data:image/webp;base64,SPRITE_HEAD"
 coats.src="data:image/webp;base64,SPRITE_COAT"
@@ -23,14 +24,15 @@ const iris=['#a15326','#b64652','#81452e','#ad5d1b','#92582c','#138c78','#9c4213
 const {sin,cos,PI,abs,min,max,atan2,hypot}=Math,TAU=2*PI
 const paths=new Map(),cap=v=>min(1,max(0,v)),smooth=x=>cap(x)**2*(3-2*cap(x))
 const ink='#331728',gold='#ffcc5c'
-function draw(c,id,t,mood='idle',age=0,turn=0,seed=0,aim=0,still=false,show=false,count=4){
+function draw(c,id,t,mood='idle',age=0,turn=0,seed=0,aim=0,still=false,show=false,count=4,tet=false){
+const suit=tet?costume(id):null
 if(!heads.naturalWidth||!coats.naturalWidth)return
 let [sx,sy,w,h,nx,ny,ex,ey,ew,eh,z,chin,q]=config[id]
 let p=t+id*1.837+seed,sad=mood==='dismay',cheer=mood==='cheer',cast=mood==='playCard'
 const pulse=(a,b)=>sin(PI*cap((age-a)/(b-a))),swing=(a,b,d,e)=>smooth((age-a)/(b-a))*smooth((e-age)/(e-d))
 const joy=cheer?swing(0,.23,1.27,1.65):0,upset=sad?swing(0,.22,1.18,1.64):0
 const fling=cast?swing(.045,.238,.276,.487):0
-const hop=cheer?max(0,16*pulse(.12,.64),8*pulse(.68,1.12))-4*pulse(0,.12):0
+const hop=cheer?max(0,(tet&&[7,8,9].includes(id)?8:16)*pulse(.12,.64),8*pulse(.68,1.12))-4*pulse(0,.12):0
 const bob=still?0:sin(2.92*p)*2.35+1.15*sin(p*1.42)
 const drift=still?0:sin(1.76*p)
 const lift=bob-hop+upset*4-fling*1.8
@@ -47,9 +49,10 @@ function star(x,y,s){at(x,y,0,()=>mark('M0 -15 Q2 -2 10 0Q2 1 0 15Q-2 2 -10 0 Q-
 function card(front=false){
  const face=front===true?{c:0,n:7}:front
  const d=new Path2D();d.roundRect(-16,-24,32,48,4)
- mark(d,grad(-13,-15,12,21,...(front?[['#ff9a63','#e83d30','#9c2036'],['#7aeac7','#149b7d','#086159'],['#89aaff','#4273cf','#273278'],['#ffcf83','#f0982e','#993110']][face.c]||['#5a488e','#241839','#0d1633']:['#4c5288','#131e46','#040c24'])),'#ffc159',2.3)
+ mark(d,grad(-13,-15,12,21,...(front?[['#ff9a63','#e83d30','#9c2036'],['#7aeac7','#149b7d','#086159'],['#89aaff','#4273cf','#273278'],['#ffcf83','#f0982e','#993110']][face.c]||['#5a488e','#241839','#0d1633']:tet?['#ff6f3b','#c71924','#840823']:['#4c5288','#131e46','#040c24'])),'#ffc159',2.3)
  const trim=new Path2D();trim.roundRect(-14,-22,28,44,3);mark(trim,null,'#fff1b8',.8)
  if(front){const label=String(face.n);c.font='bold '+(label.length>1?16:25)+'px sans-serif';c.fillStyle='#fff3d3';c.textAlign='center';c.fillText(label,0,7)}
+ else if(tet){stroke('M-14 -17L0 -7L14 -17',gold,1.5);for(let j=0;j<5;j++)at(0,0,j*TAU/5,()=>ov(0,-5,4,5,'#ffdc63'));ov(0,0,3,'#b00c27')}
  else{ov(0,-4,9,10,null,'#eabd68',.7);star(0,-4,.62);star(-10,-17,.24);star(10,17,.24)}
 }
 c.save();c.lineCap='round';c.lineJoin='round';c.translate(150,0)
@@ -82,6 +85,7 @@ for(const s of [-1,1])at(s*26,250-hop,.06*s+.15*joy*s,()=>{
 })
 const seq=q%5, row=q<5?0:380
 at(0,159+lift*.76,.022*drift-.076*fling,()=>{
+ if(suit){c.scale(.95,.94);suit.body(c);return}
  c.clip(new Path2D("M-72 -8H55L57 60L68 83V110H-72Z"))
  c.drawImage(coats,coatsX[seq],62+row,282,299,-66,0,132,103)
  ov(0,20,43,12,rad(0,21,46,'#541726b6','#390c1100'))
@@ -146,6 +150,7 @@ at(3*drift+3*turn,180+lift+drop,tilt,()=>{
    }else if(joy>.18)mark('M-25 14Q0 38 25 14 Q0 68 -25 14','#923329')
   })
  },z,z)
+ if(suit)suit.hat(c)
 })
 // Sleeves are hinged at their shoulders. Gold cuffs track each wrist.
 const joints=[]
@@ -157,6 +162,7 @@ for(const s of [-1,1]){
  const angle=atan2(ay-wy,ax-wx)+PI/2
  const len=hypot(ax-wx,ay-wy)
  at(ax,ay,angle,()=>{
+   if(suit){c.scale(1,len/46);suit.arm(c);return}
    c.beginPath();c.moveTo(-26,-14);c.lineTo(24,-14);c.lineTo(24,len+8);c.lineTo(-17,len+8);c.lineTo(-22,len*.49);c.closePath();c.clip()
    c.drawImage(coats,sleevesX[seq],100+row,105,203,-22,-11,44,len+15)
  })

@@ -63,3 +63,33 @@ assert.equal(prefs.track,1)
 assert.equal(released,1)
 assert(!saved.includes('mp3'))
 console.log('Local file, loop, pause, background, replacement and cleanup OK')
+vm.runInContext(`
+springBuffer={duration:63}
+audioCtx.createBufferSource=()=>({
+ connect(bus){assert.equal(bus,musicBus)},
+ start(time,offset){this.offset=offset},
+ stop(){this.stopped=true},
+ disconnect(){this.detached=true}
+})
+changeOption('track',4)
+const first=springSource
+assert(first.loop)
+assert.equal(first.offset,0)
+audioCtx.currentTime=71
+changeOption('mute',true)
+assert(first.stopped&&first.detached)
+assert.equal(springSource,null)
+changeOption('mute',false)
+assert.equal(springSource.offset,8)
+document.hidden=true;syncMix()
+assert.equal(springSource,null)
+document.hidden=false;syncMix()
+assert(springSource.loop)
+toggleSpringSong()
+assert.equal(springSource,null)
+toggleSpringSong()
+assert.equal(springSource.offset,8)
+changeOption('track',0)
+assert.equal(springSource,null)
+`,ctx)
+console.log('Spring music, loop offset, tab, mute and track switch OK')

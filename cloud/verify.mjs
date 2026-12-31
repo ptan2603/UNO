@@ -13,9 +13,9 @@ const html=await req('/')
 const source=await html.text()
 assert(source.includes('<title>Sắc Đèn 2.0.0 • Hội An</title>'))
 let bytes=gzipSync(source).length
-const files=[...new Set(source.match(/\/art\/[a-z0-9]+\.(?:webp|woff)/g))]
-// Scenery, fallback portraits, animated heads and costumes, and the font.
-assert.equal(files.length,7)
+const files=[...new Set(source.match(/\/art\/[a-z0-9]+\.(?:webp|woff|mp3)/g))]
+// Scenery, fallback portraits, animated heads and costumes, font and Tết soundtrack.
+assert.equal(files.length,8)
 for(const url of ['/',...files]){
  const a=await req(url)
  const tag=a.headers.get('etag')
@@ -24,7 +24,8 @@ for(const url of ['/',...files]){
  if(url!=='/'){
   assert.match(a.headers.get('cache-control'),/immutable/)
   const buf=Buffer.from(await a.arrayBuffer())
-  assert.equal(buf.toString('ascii',0,4),url.endsWith('.woff')?'wOFF':'RIFF')
+  if(url.endsWith('.mp3'))assert.equal(a.headers.get('content-type'),'audio/mpeg')
+  else assert.equal(buf.toString('ascii',0,4),url.endsWith('.woff')?'wOFF':'RIFF')
   bytes+=buf.length
  }
 }

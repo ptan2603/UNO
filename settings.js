@@ -2,12 +2,16 @@ const defaults={track:0,music:0,fx:0,mute:false,background:true,reduce:false}
 const prefs={...defaults}, audioKey='sacden.settings.1'
 try{
  const saved=JSON.parse(localStorage.getItem(audioKey))
+ if(!saved&&typeof document.body?.dataset!=='undefined'){
+  const look=JSON.parse(localStorage.getItem(profileScope+'sd.look')||'{}')
+  if((look?.table??4)===4){prefs.track=4;prefs.music=32}
+ }
  for(const k in defaults){
   const v=saved?.[k]
   if(typeof defaults[k]==='boolean'?typeof v==='boolean':Number.isInteger(v)&&v>=0&&v<=100)prefs[k]=v
  }
 }catch{}
-if(![0,1,2].includes(prefs.track))prefs.track=0
+if(![0,1,2,4].includes(prefs.track))prefs.track=0
 let audioCtx,musicBus,fxBus,musicTimer,beat=0
 const notes=[293.66,440,493.88,587.33,659.25,587.33,440,0,392,440,587.33,493.88,440,392,293.66,0]
 const tracks=[notes,[220,329.63,440,523.25,493.88,440,329.63,0,261.63,392,523.25,659.25,587.33,523.25,392,0],[392,493.88,587.33,783.99,659.25,587.33,493.88,587.33,440,523.25,659.25,880,783.99,659.25,523.25,0]]
@@ -77,8 +81,46 @@ function syncSong(){
  })
 }
 function isQuiet(){return prefs.mute||(document.hidden&&prefs.background)}
+// Decode once, only after a gesture. Resume at the same beat after tab changes.
+let springBuffer,springLoading,springSource,springStart=0,springOffset=0
+function syncSpringSong(){
+ const active=prefs.track===4&&prefs.music>0&&!isQuiet()
+ if(!active){
+  if(springSource){
+   springOffset=(audioCtx.currentTime-springStart)%springBuffer.duration
+   springSource.stop()
+   springSource.disconnect()
+   springSource=null
+  }
+  return
+ }
+ if(!audioCtx||springSource||springLoading)return
+ if(!springBuffer){
+  springLoading=true
+  fetch('data:audio/mpeg;base64,SPRING_AUDIO').then(r=>{
+   if(!r.ok)throw Error('music')
+   return r.arrayBuffer()
+  }).then(data=>audioCtx.decodeAudioData(data)).then(buffer=>{
+   springBuffer=buffer
+   springLoading=false
+   syncSpringSong()
+  }).catch(()=>{springLoading=false;audioError()})
+  return
+ }
+ springSource=audioCtx.createBufferSource()
+ springSource.buffer=springBuffer
+ springSource.loop=true
+ springSource.connect(musicBus)
+ springStart=audioCtx.currentTime-springOffset
+ springSource.start(0,springOffset)
+}
+function toggleSpringSong(){
+ if(prefs.mute){$('#preferences').showModal();return}
+ if(prefs.track!==4)changeOption('track',4)
+ else changeOption('music',prefs.music?0:32)
+}
 function pluck(){
- if(prefs.track===3||!prefs.music||isQuiet()||audioCtx.state!=='running')return
+ if(prefs.track>=3||!prefs.music||isQuiet()||audioCtx.state!=='running')return
  const f=tracks[prefs.track][beat++%notes.length]
  if(!f)return
  const t=audioCtx.currentTime,osc=audioCtx.createOscillator(),vol=audioCtx.createGain()
@@ -90,12 +132,13 @@ function pluck(){
 }
 function syncMix(){
  syncSong()
+ syncSpringSong()
  if(!audioCtx)return
  const quiet=isQuiet()
  for(const [bus,value] of [[musicBus,prefs.music],[fxBus,prefs.fx]]){
   bus.gain.setTargetAtTime(quiet?0:value/100,audioCtx.currentTime,.012)
  }
- if(quiet||!prefs.music||prefs.track===3){
+ if(quiet||!prefs.music||prefs.track>=3){
   clearInterval(musicTimer);musicTimer=null
  }else if(!musicTimer){
   pluck();musicTimer=setInterval(pluck,480)
@@ -118,6 +161,9 @@ function unlockMix(){
  }catch{audioError()}
 }
 function updateOptions(save=true){
+ const playingSpring=prefs.track===4&&!prefs.mute&&prefs.music>0
+ $('#springSound').textContent=playingSpring?'♫ Tắt nhạc':'♫ Nhạc Tết'
+ $('#springSound').ariaPressed=String(playingSpring)
  $('#trackSelect').value=prefs.track
  for(const key of ['music','fx']){
   const v=prefs[key],slider=$('#'+key+'Level')
