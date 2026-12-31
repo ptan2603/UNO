@@ -1,10 +1,10 @@
 const frameNames=['Vàng','Ngọc','Hồng','Tím']
 const nicknameOK=s=>typeof s==='string'&&/^[-\p{L}\p{M}\d_ ]{1,16}$/u.test(s)&&s.trim().length>0
-const player={name:'',icon:3,frame:0,table:0,back:0}
-let draft,storeOK=true
+const player={name:'',icon:3,frame:0,table:4,back:4}
+let draft,preset,storeOK=true
 try{
  const raw=JSON.parse(localStorage.getItem(profileScope+'sd.look')||'{}')
- for(const k of ['table','frame','back'])if([0,1,2,3].includes(raw?.[k]))player[k]=raw[k]
+ for(const k of ['table','frame','back'])if(Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<=(k==='frame'?3:4))player[k]=raw[k]
  const name=localStorage.getItem(profileScope+'sd.name'),icon=Number(localStorage.getItem(profileScope+'sd.avatar')??3)
  if(nicknameOK(name))player.name=name
  if(petNames[icon]&&Number.isInteger(icon))player.icon=icon
@@ -21,10 +21,11 @@ function rememberPlayer(){
 }
 function applyPlayer(){
  if(document.body?.dataset){
+  document.title=player.table===4?"Sắc Đèn • Tết Đoàn Viên":"Sắc Đèn 2.0.0 • Hội An"
   document.body.dataset.table=player.table
   document.body.dataset.back=player.back
  }
- $('#motifs').innerHTML=backDesign()+backDesign()
+ tableOrnaments()
  $('#identity').innerHTML=portrait(player.icon,player.frame)+'<span>'+(player.name||'Hồ sơ')+(portalUser?'<small>ZingMe · Hồ sơ</small>':player.name?'<small>Hồ sơ · Thống kê</small>':'<small>Cá nhân hóa · Thống kê</small>')+'</span>'
  $('#nickname').value=player.name
  $('#nickname').readOnly=$('#alias').readOnly=!!portalUser
@@ -33,6 +34,7 @@ function applyPlayer(){
 }
 function openPlayer(tab='look'){
  draft={...player}
+ preset=null
  $('#alias').value=player.name
  $('#aliasError').textContent=''
  $('#pastMode').value='all'
@@ -48,6 +50,11 @@ function choosePanel(tab){
  $('#lookSave').hidden=tab==='stats'
  if(tab==='stats')showPast()
 }
+function chooseSet(i){
+ preset=i
+ draft.table=draft.back=i
+ drawLooks()
+}
 function changeLook(k,i){
  draft[k]=i
  drawLooks()
@@ -55,9 +62,13 @@ function changeLook(k,i){
 function drawLooks(){
  $('#lookBadge').innerHTML=portrait(draft.icon,draft.frame)
  $('#avatarList').innerHTML=petNames.map((n,i)=>'<button title="'+n+'" aria-label="'+n+'" aria-pressed="'+(draft.icon===i)+'" onclick="changeLook(\'icon\','+i+')">'+portrait(i)+'</button>').join('')
- for(const [k,labels] of [['frame',frameNames],['table',['Ngọc bích','Biển đêm','Rượu vang','Thạch anh']],['back',['Trăng','Hoa sen','Mặt trời','Sao băng']]]){
+ for(const [k,labels] of [['frame',frameNames],['table',['Ngọc bích','Biển đêm','Rượu vang','Thạch anh','Tết']],['back',['Trăng','Hoa sen','Mặt trời','Sao băng','Lì xì']]]){
   $('#'+k+'List').innerHTML=labels.map((n,i)=>'<button aria-pressed="'+(draft[k]===i)+'" onclick="changeLook(\''+k+'\','+i+')"><i class="swatch '+k+i+'"></i>'+n+'</button>').join('')
  }
+ const skin=preset===null?Number(document.body.dataset.skin||0):preset===4?5:0
+ $('#tetSet').ariaPressed=String(draft.table===4&&draft.back===4&&skin===5)
+ $('#oldSet').ariaPressed=String(!draft.table&&!draft.back&&!skin)
+ $('#tableSample').className=skin===5?'maiPreview':'plainPreview'
  $('#tableSample').innerHTML='<div class="mat table'+draft.table+'"><div class="sampleCard back'+draft.back+'">'+backDesign(draft.back)+'</div>'+face({c:0,n:7})+'</div>'
 }
 function savePlayer(){
@@ -69,6 +80,7 @@ function savePlayer(){
   return
  }
  Object.assign(player,draft,{name})
+ if(preset!==null&&typeof window!=='undefined')window.applyCardSet?.(preset)
  rememberPlayer()
  $('#profileDialog').close()
  if(!storeOK)$('#status').textContent='Chỉ lưu tạm trong phiên này vì trình duyệt đã chặn lưu dữ liệu.'

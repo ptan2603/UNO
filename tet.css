@@ -1,0 +1,76 @@
+/* Tết Đoàn Viên */
+body[data-table="4"] .sky{background:asset(tet) center/100% 100% no-repeat #29102b}
+@media (orientation:portrait){
+ body[data-table="4"] .sky{background-image:asset(tet-doc)}
+}
+body[data-table="4"] .sky:after{
+ background:radial-gradient(ellipse at 50% 50%,#17092494,transparent 68%),linear-gradient(#18031635,transparent 28%,#17081622)
+}
+body[data-table="4"]:has(#desk:not([hidden])) .sky:after{
+ background:radial-gradient(ellipse 47% 46% at 50% 85%,#100d24e8 5%,transparent 99%),linear-gradient(#1d081822,#27071747 56%,#18071714)
+}
+body[data-table="4"] #lights i:nth-child(3n){background:#ffd891;width:5px;height:8px;border-radius:80% 10%;box-shadow:0 0 9px #ff913b;rotate:35deg}
+#home .tetEdition,body[data-table="4"] #home .oldEdition{display:none}
+body[data-table="4"] #home .tetEdition{
+ display:inline-block;background:linear-gradient(110deg,#7a081e,#bd2026,#730924);
+ font:700 clamp(14px,1.4vw,21px) Lora,serif;color:#ffdf8e;letter-spacing:.1em;padding:9px 18px;
+ border:1px solid #ffdb88;border-radius:40px;box-shadow:0 3px 0 #641526,0 6px 22px #16092470
+}
+body[data-table="4"] #home .salon20{
+ background:linear-gradient(145deg,#751227f7,#360a1ef7 67%,#641627fa);
+ box-shadow:inset 0 0 0 5px #440714,inset 0 0 0 6px #fbb75561,0 24px 64px #17000a80
+}
+body[data-table="4"] #home .menu button:nth-child(2){
+ background:linear-gradient(#bc2533,#821624);border-color:#ffbd61;box-shadow:inset 0 1px #fff3,0 3px #280712
+}
+#home button.edition{padding:7px 15px;border-radius:2em;color:#ffe29e;background:#1a0f244d;border:1px solid #ffd27c77}
+#home button.edition:hover{background:#754028}
+#stylePane .looks{grid-template-columns:repeat(5,minmax(0,1fr))}
+#stylePane .presets{grid-template-columns:1fr 1fr;margin-bottom:12px}
+#stylePane .presets button{font-size:14px}
+#stylePane #tetSet{background:linear-gradient(115deg,#780927,#be2326);color:#ffe295}
+.table4,body[data-table="4"][data-scene="0"] #arena .felt{
+ background:repeating-linear-gradient(40deg,#fff8db07 0 1px,transparent 1px 3px),
+ repeating-linear-gradient(-40deg,#42031314 0 1px,transparent 1px 3px),
+ radial-gradient(ellipse at 50% 44%,#cf3236,#9a1029 58%,#54091c 79%);
+ border-color:#86151c
+}
+body[data-table="4"] #arena .felt{
+ box-shadow:inset 0 0 0 3px #ffe096,inset 0 0 0 6px #68121c,inset 0 10px 30px 7px #360312a8,
+ 0 0 0 2px #ffe296,0 0 0 5px #a73f22,0 0 0 9px #61111a,0 3px 0 9px #f6a745,0 11px 0 10px #49131a,0 13px 0 10px #bb662f,0 30px 34px 12px #160711a8
+}
+body[data-table="4"] #motifs{opacity:.23}
+body[data-table="4"] #motifs svg{max-height:78%}
+
+/* The three layers (table, reverse, face) can also be chosen independently. */
+.back4,body[data-back="4"] :is(#desk #arena section button.card.back,.mini,.flying:has(.liXi)){
+ background:repeating-linear-gradient(45deg,#ffcf520f 0 1px,transparent 1px 7px),
+ repeating-linear-gradient(-45deg,#ffcf520f 0 1px,transparent 1px 7px),
+ linear-gradient(135deg,#fa4328,#b90d1f 56%,#8f061c);
+ border-color:#ffdf8a
+}
+.sampleCard.back4{overflow:hidden}
+svg.liXi{overflow:visible}
+.maiMedal{display:none}
+body[data-skin="5"] :is(.card,.flying) .lanternMedal,#tableSample.maiPreview .lanternMedal{display:none}
+body[data-skin="5"] :is(.card,.flying) .maiMedal,#tableSample.maiPreview .maiMedal{display:inline}
+#tableSample.plainPreview .lanternMedal{display:inline}
+#tableSample.plainPreview .maiMedal{display:none}
+body[data-skin="5"] button.card:not(.back),#tableSample.maiPreview button.card{
+ background:linear-gradient(130deg,#ffecb030,transparent 34%,#11001b44),
+ repeating-radial-gradient(ellipse at 50% 100%,#ffecb012 0 1px,transparent 1px 6px),var(--c);
+ border-color:#ffe29f
+}
+body[data-skin="5"] button.card:not(.back):before,#tableSample.maiPreview button.card:before{
+ border-color:#ffd576d4;box-shadow:inset 0 0 0 2px #42152426,inset 0 0 0 3px #ffe68055
+}
+#tableSample.maiPreview button.card svg{rotate:0deg}
+#tableSample.maiPreview button.card svg text{transform:none}
+
+/* Keep the lion visible and the turn prompt readable above the fireworks. */
+body[data-table="4"] #home:before{background:radial-gradient(ellipse 34% 44% at 33% 54%,#190d29c9,transparent)}
+body[data-table="4"] #home h1,body[data-table="4"] #home p{text-shadow:0 3px 1px #54112a,0 5px 14px #130d22}
+@media(max-height:650px) and (orientation:landscape){
+ #home button.edition{display:inline-block;margin:6px auto 0}
+ body[data-table="4"] #desk #message{background:radial-gradient(ellipse closest-side,#150b25f2,#1a0a25ab 82%,transparent);text-shadow:0 1px 3px #16071f,0 0 5px #17091d}
+}

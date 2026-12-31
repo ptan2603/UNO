@@ -2,6 +2,7 @@ function rays(n,length){
  return Array.from({length:n},(_,k)=>'<path transform="rotate('+360*k/n+' 50 50)" d="M50 4Q'+(50+length)+' 20 50 40Q'+(50-length)+' 20 50 4Z"/>').join('')
 }
 function backDesign(style=player.back){
+ if(style===4)return tetBack()
  if(style){
   const motif=['','<path d="M50 79Q16 75 14 44L33 51Q28 35 50 16Q72 35 67 51L86 44Q84 75 50 79Z" fill="#ffdaac"/><path d="M50 77Q30 50 50 28Q70 50 50 77" fill="#d26a83"/>',rays(16,8)+'<circle cx="50" cy="50" r="21" fill="#ffcf71"/>','<path d="M26 80Q47 66 54 42L37 40Q34 67 26 80M55 14 61 32 80 38 61 44 55 62 49 44 30 38 49 32Z" fill="#ffdf8a"/>'][style]
   return '<svg aria-hidden="true" viewBox="0 0 100 100" stroke="#ffdf97" fill="none"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="43"/>'+motif+'</svg>'
@@ -20,14 +21,15 @@ const symbols={
 function medal(a){
  const glyph=symbols[a.n]||'<text x="50" y="'+(String(a.n).length>1?64:71)+'" font-family="Georgia,serif" font-weight="bold" font-size="'+(String(a.n).length>1?43:65)+'" text-anchor="middle">'+a.n+'</text>'
  const lantern='<g fill="none" stroke="#ffe4a1"><path d="M50 -24V9M50 92v14m-3 2v9m3-11v14m3-12v9"/><ellipse cx="50" cy="50" rx="43" ry="38" fill="#9e4b26"/><ellipse cx="50" cy="48" rx="42" ry="37" fill="#fff2ca" stroke-width="3"/><g stroke="#e3ab52" opacity=".6"><ellipse cx="50" cy="48" rx="33" ry="37"/><ellipse cx="50" cy="48" rx="19" ry="37"/></g><path d="M37 10H63M37 88H63" stroke-width="5" stroke-linecap="round"/></g>'
- return '<svg aria-hidden="true" viewBox="0 0 100 100">'+lantern+'<g fill="var(--c)" transform="translate(0 -1)">'+glyph+'</g></svg>'
+ return '<svg aria-hidden="true" viewBox="0 0 100 100"><g class="lanternMedal">'+lantern+'</g><use class="maiMedal" href="#maiSeal"/><g fill="var(--c)" transform="translate(0 -1)">'+glyph+'</g></svg>'
 }
 function face(a,action='',cls=''){
  const name=skills[a.n]||a.n
  return '<button aria-label="'+names[a.c]+' '+name+'" title="'+name+' · '+names[a.c]+'" class="card '+cls+'" style="--c:'+colors[a.c]+'" '+(action?'onclick="'+action+'"':'disabled')+'><b>'+a.n+'</b>'+medal(a)+(skills[a.n]?'<em>'+name+'</em>':'')+'</button>'
 }
 function decorate(){
- $('#motifs').innerHTML=backDesign()+backDesign()
+ $('#tetArt').innerHTML=tetSymbols()
+ tableOrnaments()
  $('#lights').innerHTML=Array.from({length:32},(_,i)=>'<i style="left:'+((i*43)%100)+'%;top:'+((i*71)%100)+'%;animation-delay:-'+(i*.7)+'s"></i>').join('')
 }
 function glowHero(seat,color,duration,iterations=1){

@@ -1,11 +1,11 @@
 const fs=require('node:fs')
 process.chdir(__dirname)
-const css=['theme.css','festival.css','settings.css','lobby.css','match.css','profile.css','release.css','lantern.css','reunion.css','street.css','grand.css','duel.css','polish.css','jade.css','chibi.css','chat.css'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
+const css=['theme.css','festival.css','settings.css','lobby.css','match.css','profile.css','release.css','lantern.css','reunion.css','street.css','grand.css','duel.css','polish.css','jade.css','chibi.css','chat.css','tet.css'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
  .replace('FONT_DATA',()=>fs.readFileSync('fonts/Lora_700Bold.woff').toString('base64')).replace('FONT_LICENSE',()=>fs.readFileSync('fonts/OFL.txt','utf8'))
  .replace(/asset\(([\w-]+)\)/g,(_,name)=>'url(data:image/webp;base64,'+fs.readFileSync('art/'+name+'.webp').toString('base64')+')')
 // The index is also the existing multiplayer reaction ID offset.
 const lines=require('./voices/lines.json')
 if(lines.length!==14)throw Error('Expected 14 character lines')
 const piper=lines.map(([role,text],id)=>[role,text,fs.readFileSync('voices/'+id+'.mp3').toString('base64')])
-const html=['template.txt','engine.js','art.js','chibi.js','effects.js','features.js','settings.js','lobby.js','match.js','profile.js','client.js','release.js','lantern.js','reunion.js','vietnamese.js','chat.js','street.js','grand.js','duel.js','polish.js','chibi-rig.js','chibi-motion.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n').replace('SPRITE_HEAD',()=>fs.readFileSync('art/chibi-heads.webp').toString('base64')).replace('SPRITE_COAT',()=>fs.readFileSync('art/chibi-coats.webp').toString('base64')).replace('/*PIPER*/[]',()=>JSON.stringify(piper)).replace('/*qr*/',()=>require('./qr-build')).replace('/*theme*/',()=>css).replaceAll('LOGO_DATA','data:image/svg+xml;base64,'+fs.readFileSync('pwa/logo.svg').toString('base64'))
+const html=['template.txt','engine.js','tet.js','art.js','chibi.js','effects.js','features.js','settings.js','lobby.js','match.js','profile.js','client.js','release.js','lantern.js','reunion.js','vietnamese.js','chat.js','street.js','grand.js','duel.js','polish.js','chibi-rig.js','chibi-motion.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n').replace('SPRITE_HEAD',()=>fs.readFileSync('art/chibi-heads.webp').toString('base64')).replace('SPRITE_COAT',()=>fs.readFileSync('art/chibi-coats.webp').toString('base64')).replace('/*PIPER*/[]',()=>JSON.stringify(piper)).replace('/*qr*/',()=>require('./qr-build')).replace('/*theme*/',()=>css).replaceAll('LOGO_DATA','data:image/svg+xml;base64,'+fs.readFileSync('pwa/logo.svg').toString('base64'))
 fs.writeFileSync('Sac-Den-2.0.0.html',html+'</script></html>')

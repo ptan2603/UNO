@@ -4,9 +4,9 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
  const muted=new Set(),phrases=['Chào anh em!','Hay đấy!','Cười chết mất','Chơi tiếp không?','Quá đỉnh!','Nể thật!','Non quá!','Gà thế!','Tuổi gì!','Khóc đi cưng!','Đỡ được không?','Lại đây bố cân!','Tha mình đi!','Đừng cộng nữa!','Cứu tui!','Xin đường sống!','Hết cứu rồi','Mình vô tội!']
  const props=['🥚','🍅','🩴','💣','🧊','🌹','🍺','🐔','💩','🧨','🧋','🎆','🐸','🥧','🪣','🐝','🐟','🧻','👑','🪭','☂️']
  const lines={'+2':'Nhận quà này!','+4':'Tặng bạn bốn lá!','+6':'Đại tiệc bắt đầu!','+?':'Bốc tới sáng luôn!','↩':'Trả lại nhé!','◉':'Soi gương nào!','⬡':'Không dễ thế đâu!','☾':'Quay xe!','⊘':'Ngồi im nhé!','×':'Im lặng nào!','◎':'Chính là bạn!','✉':'Lì xì nè!','⟳':'Đổi chỗ nào!','❄':'Đứng hình!','✹':'Mở hội!'}
- const skinNames=['Hội An','Men ngọc','Dạ quang','Mực tàu','Phượng vàng']
+ const skinNames=['Hội An','Men ngọc','Dạ quang','Mực tàu','Phượng vàng','Mai vàng']
  const cosmetics=[
-  ['skin',skinNames,[0,0,0,60,90]],['halo',['Viền gốc','Trăng hoa','Lửa ngọc'],[0,30,60]],
+  ['skin',skinNames,[0,0,0,60,90,0]],['halo',['Viền gốc','Trăng hoa','Lửa ngọc'],[0,30,60]],
   ['scene',['Bàn gốc','Đêm tím','Lam sương'],[0,40,60]],['trail',['Tung nhẹ','Sao rơi','Hoa đào'],[0,30,50]],
   ['voice',['Tự nhiên','Sóc nâu','Trầm ấm'],[0,40,40]],['win',['Hoa đăng','Mưa vàng'],[0,50]],
   ['pack',['Vui vẻ','Chọc ghẹo'],[0,30]]]
@@ -21,6 +21,16 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
  function privateParty(){return session&&roster?.protectedRoom&&state?.rules.mode==='friends'}
  function say(text,seat){
   if(!muted.has(seat)&&$('#quip').value!=='off')window.sacVoice.play(text,'quip')
+ }
+ // Respect an explicitly selected face, including the original skin (0).
+ if(festival.skin==null){festival.skin=player.back===4?5:0;saveFestival()}
+ window.applyCardSet=i=>{
+  festival.skin=i===4?5:0
+  festival.scene=0
+  festival.roseOn=festival.moonOn=false
+  saveFestival()
+  refreshFestival()
+  applyStyle()
  }
  function applyStyle(){
   for(const [key] of cosmetics)document.body.dataset[key]=festival[key]||0
