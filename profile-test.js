@@ -80,6 +80,31 @@ assert.equal(player.table,0)
 assert.equal(player.back,0)
 assert.doesNotMatch(backDesign(),/liXi/)
 `)
+db.set('sd.look',JSON.stringify({table:0,back:0,frame:2}))
+run(`
+assert.equal(player.table,4)
+assert.equal(player.back,4)
+assert.equal(player.frame,2)
+assert.equal(prefs.track,2)
+assert.equal(migratedLook,true)
+`)
+run(`
+assert.equal(migratedLook,false)
+assert.equal(player.table,4)
+openPlayer('style')
+chooseSet(0)
+savePlayer()
+`)
+run(`
+assert.equal(player.table,0)
+assert.equal(player.back,0)
+assert.equal(player.frame,2)
+`)
+db.set('sd.look',JSON.stringify({table:0,back:2,frame:1}))
+run(`
+assert.equal(player.table,0)
+assert.equal(player.back,2)
+`)
 console.log('V14 profile, preferences, history, filters and resume OK')
 
 // Exercise the embedded bootstrap without using real portal credentials.

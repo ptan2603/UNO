@@ -22,8 +22,8 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
  function say(text,seat){
   if(!muted.has(seat)&&$('#quip').value!=='off')window.sacVoice.play(text,'quip')
  }
- // Respect an explicitly selected face, including the original skin (0).
- if(festival.skin==null){festival.skin=player.back===4?5:0;saveFestival()}
+ // Only replace the original face when migrating the old default set.
+ if(festival.skin==null||(migratedLook&&festival.skin===0)){festival.skin=player.back===4?5:0;saveFestival()}
  window.applyCardSet=i=>{
   festival.skin=i===4?5:0
   festival.scene=0

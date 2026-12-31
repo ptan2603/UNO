@@ -1,9 +1,15 @@
+// Old profiles stored the former default even when only the avatar changed.
+function readTableLook(){
+ const look=JSON.parse(localStorage.getItem(profileScope+'sd.look')||'{}')
+ if(!look?.version&&look?.table===0&&look.back===0)return {...look,table:4,back:4,migrated:true}
+ return look
+}
 const defaults={track:0,music:0,fx:0,mute:false,background:true,reduce:false}
 const prefs={...defaults}, audioKey='sacden.settings.1'
 try{
  const saved=JSON.parse(localStorage.getItem(audioKey))
  if(!saved&&typeof document.body?.dataset!=='undefined'){
-  const look=JSON.parse(localStorage.getItem(profileScope+'sd.look')||'{}')
+  const look=readTableLook()
   if((look?.table??4)===4){prefs.track=4;prefs.music=32}
  }
  for(const k in defaults){

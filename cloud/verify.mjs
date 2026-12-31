@@ -11,7 +11,7 @@ const req=(path,opts={})=>app.fetch(new Request('https://example.org'+path,opts)
 const post=async (data,headers={})=>(await req('/game',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data)})).json()
 const html=await req('/')
 const source=await html.text()
-assert(source.includes('<title>Sắc Đèn 2.0.0 • Hội An</title>'))
+assert(source.includes('<title>Sắc Đèn • Tết Đoàn Viên</title>'))
 let bytes=gzipSync(source).length
 const files=[...new Set(source.match(/\/art\/[a-z0-9]+\.(?:webp|woff|mp3)/g))]
 // Scenery, fallback portraits, animated heads and costumes, font and Tết soundtrack.

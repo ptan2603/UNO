@@ -1,19 +1,24 @@
 const frameNames=['Vàng','Ngọc','Hồng','Tím']
 const nicknameOK=s=>typeof s==='string'&&/^[-\p{L}\p{M}\d_ ]{1,16}$/u.test(s)&&s.trim().length>0
 const player={name:'',icon:3,frame:0,table:4,back:4}
-let draft,preset,storeOK=true
+let draft,preset,storeOK=true,migratedLook=false
 try{
- const raw=JSON.parse(localStorage.getItem(profileScope+'sd.look')||'{}')
+ const raw=readTableLook()
+ migratedLook=!!raw?.migrated
  for(const k of ['table','frame','back'])if(Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<=(k==='frame'?3:4))player[k]=raw[k]
  const name=localStorage.getItem(profileScope+'sd.name'),icon=Number(localStorage.getItem(profileScope+'sd.avatar')??3)
  if(nicknameOK(name))player.name=name
  if(petNames[icon]&&Number.isInteger(icon))player.icon=icon
+ if(migratedLook)saveTableLook()
 }catch{storeOK=false}
 if(portalUser)player.name=portalUser.name
+function saveTableLook(){
+ localStorage.setItem(profileScope+'sd.look',JSON.stringify({version:1,table:player.table,frame:player.frame,back:player.back}))
+}
 function rememberPlayer(){
  if(portalUser)player.name=portalUser.name
  try{
-  localStorage.setItem(profileScope+'sd.look',JSON.stringify({table:player.table,frame:player.frame,back:player.back}))
+  saveTableLook()
   localStorage.setItem(profileScope+'sd.name',player.name)
   localStorage.setItem(profileScope+'sd.avatar',String(player.icon))
  }catch{storeOK=false}

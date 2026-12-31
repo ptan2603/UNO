@@ -129,6 +129,8 @@ button:focus-visible{outline:3px solid #fff0a5;outline-offset:3px}
 
 /* Tra cứu thẻ và nhịp UNO */
 #skillIndex {color:#ffe09f;border-color:#b58b52}
+#skillIndex:is(:hover,:focus-visible,:active) {background:#ffdc90;color:#182430;border-color:#ffca70;text-shadow:none}
+#skillIndex:focus-visible {outline:2px solid #fff6db;outline-offset:3px}
 #cardBook{width:min(850px,96vw);max-height:88dvh;padding:0 18px 18px;overscroll-behavior:contain;background:#0a1931;color:#f6f8ff;scrollbar-color:#7285a4 #102441}
 #cardBook .bookHead{position:sticky;top:0;z-index:2;background:#0a1931;padding:18px 0 15px;text-align:left}
 #cardBook h1{margin:0 0 14px;font-size:24px;color:#ffda89}
