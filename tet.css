@@ -23,7 +23,7 @@ body[data-table="4"] #home .salon20{
 body[data-table="4"] #home .menu button:nth-child(2){
  background:linear-gradient(#bc2533,#821624);border-color:#ffbd61;box-shadow:inset 0 1px #fff3,0 3px #280712
 }
-#home button.edition{padding:7px 15px;border-radius:2em;color:#ffe29e;background:#1a0f244d;border:1px solid #ffd27c77}
+#home button.edition{padding:8px 10px;border-radius:2em;color:#ffe29e;background:#1a0f244d;border:1px solid #ffd27c77}
 #home button.edition:hover{background:#754028}
 #stylePane .looks{grid-template-columns:repeat(5,minmax(0,1fr))}
 #stylePane .presets{grid-template-columns:1fr 1fr;margin-bottom:12px}
@@ -77,3 +77,4 @@ body[data-table="4"] #home h1,body[data-table="4"] #home p{text-shadow:0 3px 1px
 #springSky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 body:not([data-table="4"]) #home #springSound{display:none}
 #home #springSound[aria-pressed=true]{background:#8b1225;border-color:#fbc15f}
+@media(max-width:430px){#home button.edition{letter-spacing:0;padding-inline:7px}}

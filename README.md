@@ -14,7 +14,7 @@ Chạy `npm ci` rồi `npm test` trên Node 24 để kiểm tra và tạo lại 
 
 ## Bản vá 1.0.3
 
-Trong Cài đặt, chọn giai điệu có sẵn hoặc bấm Chọn nhạc từ máy. Tệp phát lặp trên thiết bị, không tải lên phòng. Khi tải lại trang, chọn lại tệp nếu muốn dùng tiếp. Chọn bài mới khi âm lượng đang ở 0 sẽ đặt nhạc ở 30%. Nút tắt tất cả vẫn được ưu tiên.
+Mở Nhạc riêng ở sảnh hoặc Cài đặt → Âm thanh trong ván. Bấm Chọn nhạc từ máy để thêm một hoặc nhiều tệp. Danh sách phát lần lượt và lặp lại. Dùng Thêm bài, Trước, Tiếp hoặc chọn tên bài để đổi nhạc. Gỡ tất cả để trở lại giai điệu trước đó. Nhạc riêng chỉ phát trên thiết bị của bạn, không tải lên phòng. Tải lại trang sẽ xóa danh sách, giữ nguyên tệp gốc. Chọn bài mới khi âm lượng đang ở 0 sẽ đặt nhạc ở 30%. Nút tắt tất cả vẫn được ưu tiên.
 
 Khi chia và rút, bài bay từ chồng bốc đến từng tay. Lá của bạn lật tại vị trí đã sắp xếp. Bật Giảm chuyển động để tắt hiệu ứng.
 

@@ -68,7 +68,7 @@ section{min-height:218px}footer{padding-top:12px}
 <div class=menu><button onclick="openNet()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M8 4a3 3 0 1 0 .01 6A3 3 0 0 0 8 4M16 4a3 3 0 0 1 0 6M17 13q5 0 5 6"/></svg>Chơi cùng bạn</button><button onclick="newTable()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v4M6 7h12q3 0 3 3v7q0 3-3 3H6q-3 0-3-3v-7q0-3 3-3M9 12v2m6-2v2M1 12v3m22-3v3"/></svg>Đấu với máy</button></div>
 <div class=homeExtras><button class=gold onclick="hub15()">🏮 Phố Hội · Sảnh &amp; Cúp</button><button hidden id=resumeRound onclick="resumeRoundNow()">Tiếp tục</button><button onclick="duelNow()">Đấu máy 1–1</button></div>
 <div id=journey></div><div class=homeExtras><button onclick="market()">Chợ Đêm</button><button id=quests onclick="openQuests()">Nhiệm vụ</button><button onclick="learn()">Học chơi</button><button hidden id=installGame onclick="installApp()">Cài game</button></div>
-<button class=progress16 onclick="progress16()">🏆 Xếp hạng · Thưởng · Nhật ký</button><br><button class=edition onclick="openPlayer('style')">Bàn &amp; bộ bài</button> <button id=springSound class=edition onclick="toggleSpringSong()">♫ Nhạc Tết</button>
+<button class=progress16 onclick="progress16()">🏆 Xếp hạng · Thưởng · Nhật ký</button><br><button class=edition onclick="openPlayer('style')">Bàn &amp; bộ bài</button> <button id=springSound class=edition onclick="toggleSpringSong()">♫ Nhạc Tết</button> <button class=edition id=myMusic onclick="openMyMusic()">Nhạc riêng</button>
 </div>
 </div>
 <div id=hall hidden><div hidden id=queueInfo><b id=elapsed></b> <button hidden id=fillBot onclick="requestGame('fill')">Đấu với máy ngay</button></div><div class=hallTop><div><small id=hallLabel>PHÒNG CHỜ</small><div id=lobbyName></div></div><button id=exitRoom onclick="homePage()">← Rời phòng</button></div>
@@ -142,9 +142,16 @@ section{min-height:218px}footer{padding-top:12px}
 <div><strong id=springTitle></strong><small id=springCount></small></div>
 <button type=button onclick="nextSpringSong()">Bài tiếp ▸</button>
 </div>
-<div class=musicPanel><input hidden type=file accept="audio/*,.mp3,.wav,.m4a,.ogg" id=localSong onchange="importSong(this)">
-<div class=songButtons><button onclick="$('#localSong').click()">＋ Chọn nhạc từ máy</button><button hidden id=songToggle onclick="toggleSong()">Tạm dừng</button><button hidden id=clearSong onclick="removeSong()">Gỡ</button></div>
-<div id=songName></div><div id=songNote role=status>Nhạc riêng chỉ phát trên thiết bị này trong phiên chơi.</div></div>
+<div class=musicPanel id=musicPanel>
+<input hidden multiple type=file accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.opus" id=localSong onchange="importSong(this)">
+<div class=localHeader><strong>Nhạc riêng</strong><button class=gold id=addSong onclick="$('#localSong').click()">＋ Chọn nhạc từ máy</button></div>
+<div id=songQueue hidden>
+<div class=localHeader><b id=songName></b><span id=songCount></span></div>
+<select id=songList aria-label="Chọn bài trong danh sách" onchange="playLocal(+this.value)"></select>
+<div class=songButtons><button id=prevSong onclick="playLocal(ownSong.index-1)">‹ Trước</button><button id=songToggle onclick="toggleSong()">Tạm dừng</button><button id=nextSong onclick="playLocal(ownSong.index+1)">Tiếp ›</button></div>
+<div class=songButtons><button onclick="dropSong()">Gỡ bài này</button><button id=clearSong onclick="removeSong()">Gỡ tất cả</button></div>
+</div>
+<div id=songNote role=status>Chọn một hoặc nhiều bài. Chỉ bạn nghe được. Tải lại trang sẽ xóa danh sách.</div></div>
 <div class=mixLine><label for=musicLevel>Nhạc nền</label><output id=musicValue for=musicLevel>0%</output></div>
 <input id=musicLevel type=range min=0 max=100 step=1 value=0 oninput="changeOption('music',+this.value)"><div class=mixLine><label for=fxLevel>Hiệu ứng lá bài</label><output id=fxValue for=fxLevel>0%</output></div>
 <input id=fxLevel type=range min=0 max=100 step=1 value=0 oninput="changeOption('fx',+this.value)"><button id=previewFx onclick="sampleFx()">♪ Nghe thử hiệu ứng</button><label class=prefRow>Tắt tất cả âm thanh<input type=checkbox role=switch id=muteOption onchange="changeOption('mute',this.checked)"></label><label class=prefRow>Tắt âm khi chuyển tab<input type=checkbox role=switch id=backgroundOption onchange="changeOption('background',this.checked)"></label><div class=prefTitle>HIỂN THỊ</div><label class=prefRow>Giảm chuyển động<input type=checkbox role=switch id=reduceOption onchange="changeOption('reduce',this.checked)"></label><div id=audioNote role=status></div>

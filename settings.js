@@ -15,13 +15,35 @@ if(![0,1,2,4].includes(prefs.track))prefs.track=0
 let audioCtx,musicBus,fxBus,musicTimer,beat=0
 const notes=[293.66,440,493.88,587.33,659.25,587.33,440,0,392,440,587.33,493.88,440,392,293.66,0]
 const tracks=[notes,[220,329.63,440,523.25,493.88,440,329.63,0,261.63,392,523.25,659.25,587.33,523.25,392,0],[392,493.88,587.33,783.99,659.25,587.33,493.88,587.33,440,523.25,659.25,880,783.99,659.25,523.25,0]]
+// Files stay in this tab. Reuse one media element and expose only its active
+// file as a blob URL, including when advancing automatically on mobile.
 let ownSong=null,pausedSong=false,previousTrack=prefs.track
-const fileHint='Nhạc riêng chỉ phát trên thiết bị này trong phiên chơi.'
+const fileHint='Chọn một hoặc nhiều bài. Chỉ bạn nghe được. Tải lại trang sẽ xóa danh sách.'
+function openMyMusic(){
+ $('#preferences').showModal()
+ $('#addSong').focus({preventScroll:true})
+ $('#musicPanel').scrollIntoView({block:'center'})
+}
+function showQueue(){
+ const count=ownSong?.files.length||0
+ $('#ownChoice').hidden=$('#songQueue').hidden=!count
+ $('#addSong').textContent=count?'＋ Thêm bài':'＋ Chọn nhạc từ máy'
+ const list=$('#songList')
+ list.replaceChildren()
+ if(!count)return
+ ownSong.files.forEach((file,i)=>{
+  const option=document.createElement('option')
+  option.value=i
+  option.textContent=(i+1)+'. '+file.name
+  list.append(option)
+ })
+ $('#prevSong').hidden=$('#nextSong').hidden=$('#clearSong').hidden=count===1
+}
 function removeSong(silent=false){
  if(ownSong){
   const old=ownSong
   ownSong=null
-  old.audio.onerror=null
+  old.audio.onerror=old.audio.onended=null
   old.audio.pause()
   old.node?.disconnect()
   old.audio.removeAttribute('src')
@@ -29,44 +51,90 @@ function removeSong(silent=false){
   URL.revokeObjectURL(old.url)
  }
  if(prefs.track===3)prefs.track=previousTrack
- $('#ownChoice').hidden=$('#songToggle').hidden=$('#clearSong').hidden=true
- $('#songName').textContent=''
+ pausedSong=false
+ showQueue()
  $('#songNote').textContent=fileHint
  if(!silent)updateOptions()
 }
-function importSong(input){
- const file=input.files?.[0]
- if(!file)return
- input.value=''
- if(!file.size||file.type&&!file.type.startsWith('audio/')&&!/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)){
-  $('#songNote').textContent='Hãy chọn tệp âm thanh hợp lệ, chẳng hạn MP3 hoặc WAV.'
-  return
+function loadSong(index){
+ const player=ownSong,{files,audio}=player
+ player.index=(index+files.length)%files.length
+ const old=player.url
+ const url=player.url=URL.createObjectURL(files[player.index])
+ audio.pause()
+ audio.loop=files.length===1
+ audio.onended=()=>{
+  if(ownSong===player&&player.url===url&&prefs.track===3&&!pausedSong){
+   loadSong(player.index+1)
+   syncSong()
+  }
  }
- removeSong(true)
- const audio=new Audio(),url=URL.createObjectURL(file)
- ownSong={audio,url}
- audio.loop=true
  audio.onerror=()=>{
-  if(ownSong?.audio!==audio)return
-  removeSong()
-  $('#songNote').textContent='Không đọc được tệp này. Hãy thử MP3 hoặc WAV.'
+  if(ownSong!==player||player.url!==url||!audio.error)return
+  const name=files[player.index].name
+  dropSong()
+  $('#songNote').textContent='Đã bỏ qua “'+name+'” vì trình duyệt không đọc được tệp này.'
  }
  audio.src=url
- $('#ownChoice').hidden=$('#clearSong').hidden=false
- $('#songName').textContent=file.name
+ if(old)URL.revokeObjectURL(old)
+}
+function importSong(input){
+ const selected=Array.from(input.files||[])
+ input.value=''
+ if(!selected.length)return
+ const files=ownSong?.files||[],before=files.length
+ const key=f=>JSON.stringify([f.name,f.size,f.lastModified])
+ const seen=new Set(files.map(key))
+ let bad=0,duplicate=0
+ for(const file of selected){
+  if(!file.size||(!file.type?.startsWith('audio/')&&!/\.(mp3|wav|ogg|m4a|aac|flac|opus)$/i.test(file.name))){bad++;continue}
+  if(seen.has(key(file))){duplicate++;continue}
+  files.push(file)
+  seen.add(key(file))
+ }
+ if(files.length>before){
+  if(!ownSong)ownSong={files,audio:new Audio()}
+  showQueue()
+  if(!before||prefs.track!==3){
+   loadSong(before)
+   changeOption('track',3)
+  }else{
+   ownSong.audio.loop=false
+   syncSong()
+  }
+ }
+ const notes=[]
+ if(bad)notes.push('Bỏ qua '+bad+' tệp không hợp lệ.')
+ if(duplicate)notes.push('Bỏ qua '+duplicate+' bài trùng.')
+ if(notes.length)$('#songNote').textContent=notes.join(' ')
+}
+function dropSong(){
+ const {files,index}=ownSong
+ if(files.length===1){removeSong();return}
+ files.splice(index,1)
+ showQueue()
+ loadSong(index)
+ syncSong()
+}
+function playLocal(index){
+ if(!ownSong)return
+ if(index!==ownSong.index)loadSong(index)
  if(!prefs.music)prefs.music=30
  changeOption('track',3)
 }
 function toggleSong(){
- pausedSong=!pausedSong
- unlockMix();syncMix()
+ if(prefs.track!==3||pausedSong||!prefs.music){playLocal(ownSong.index);return}
+ pausedSong=true
+ syncSong()
 }
 function syncSong(){
  if(!ownSong)return
- const {audio}=ownSong
+ const {audio,url,index,files}=ownSong
  const selected=prefs.track===3
- $('#songToggle').hidden=!selected
- $('#songToggle').textContent=pausedSong?'Phát tiếp':'Tạm dừng'
+ $('#songList').value=String(index)
+ $('#songName').textContent=!selected?'Danh sách của bạn':pausedSong||!prefs.music||isQuiet()?'Tạm dừng':files.length===1?'Phát lặp':'Tự chuyển bài'
+ $('#songCount').textContent=(index+1)+' / '+files.length
+ $('#songToggle').textContent=!selected?'Phát':pausedSong||!prefs.music?'Phát tiếp':'Tạm dừng'
  $('#songNote').textContent=selected&&prefs.mute?'Đang tắt tất cả âm thanh.':selected&&!prefs.music?'Tăng âm lượng nhạc nền để nghe.':fileHint
  if(!selected||pausedSong||isQuiet()||!prefs.music){audio.pause();return}
  if(!ownSong.node&&audioCtx?.createMediaElementSource){
@@ -74,8 +142,9 @@ function syncSong(){
  }
  if(!ownSong.node)audio.volume=prefs.music/100
  if(audio.paused)audio.play().catch(err=>{
-  if(ownSong?.audio!==audio||prefs.track!==3||err.name==='AbortError')return
+  if(ownSong?.url!==url||prefs.track!==3||err.name==='AbortError')return
   pausedSong=true
+  $('#songName').textContent='Tạm dừng'
   $('#songToggle').textContent='Phát tiếp'
   $('#songNote').textContent='Không phát được nhạc. Bấm Phát tiếp hoặc chọn tệp khác.'
  })

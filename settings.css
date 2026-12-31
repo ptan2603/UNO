@@ -27,3 +27,21 @@
 #springPanel strong{font:700 15px Lora,serif}
 #springCount{display:block;font-size:12px;color:#ffe5c7;margin-top:3px}
 #springPanel button{flex:none;border-radius:12px;padding:10px;font-size:13px;color:#541224;background:#ffda89}
+#musicPanel{background:linear-gradient(140deg,#16304b,#081b33);border:1px solid #ebc47a65}
+#musicPanel .localHeader{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#ffe09a;font-size:14px}
+#musicPanel button{padding:9px 8px;font-size:12px;border-radius:10px;min-height:36px}
+#musicPanel .songButtons{margin-top:7px}
+#musicPanel .songButtons button{flex:1}
+#musicPanel .songButtons:last-child button{color:#efd8c1;background:none;box-shadow:none;border-color:#aecdea42}
+#musicPanel #songName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff2d3;margin:11px 0 6px}
+#songCount{flex:none;font-size:12px;color:#d5e5fa}
+#musicPanel #songList{display:block;width:100%;min-width:0;margin:0;padding:9px 7px;font-size:13px;text-overflow:ellipsis}
+#musicPanel #songNote{margin-top:7px}
+#musicPanel .localHeader strong{font:700 18px Lora,serif}
+#preferences .prefHead{
+ position:sticky;top:calc(-1 * clamp(18px,5vw,28px));z-index:2;
+ background:linear-gradient(100deg,#142f4b,#10223e);
+ margin-block:calc(-1 * clamp(18px,5vw,28px)) 10px;
+ padding:14px 0 10px;border-bottom:1px solid #ffe1ae33
+}
+@media(max-height:500px){#preferences .prefHead{padding:4px 0}#preferences .prefHead h2{font-size:21px}}

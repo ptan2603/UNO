@@ -298,6 +298,24 @@ button.card b{font-family:"Segoe UI Symbol","DejaVu Sans",sans-serif}
 #springPanel strong{font:700 15px Lora,serif}
 #springCount{display:block;font-size:12px;color:#ffe5c7;margin-top:3px}
 #springPanel button{flex:none;border-radius:12px;padding:10px;font-size:13px;color:#541224;background:#ffda89}
+#musicPanel{background:linear-gradient(140deg,#16304b,#081b33);border:1px solid #ebc47a65}
+#musicPanel .localHeader{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#ffe09a;font-size:14px}
+#musicPanel button{padding:9px 8px;font-size:12px;border-radius:10px;min-height:36px}
+#musicPanel .songButtons{margin-top:7px}
+#musicPanel .songButtons button{flex:1}
+#musicPanel .songButtons:last-child button{color:#efd8c1;background:none;box-shadow:none;border-color:#aecdea42}
+#musicPanel #songName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff2d3;margin:11px 0 6px}
+#songCount{flex:none;font-size:12px;color:#d5e5fa}
+#musicPanel #songList{display:block;width:100%;min-width:0;margin:0;padding:9px 7px;font-size:13px;text-overflow:ellipsis}
+#musicPanel #songNote{margin-top:7px}
+#musicPanel .localHeader strong{font:700 18px Lora,serif}
+#preferences .prefHead{
+ position:sticky;top:calc(-1 * clamp(18px,5vw,28px));z-index:2;
+ background:linear-gradient(100deg,#142f4b,#10223e);
+ margin-block:calc(-1 * clamp(18px,5vw,28px)) 10px;
+ padding:14px 0 10px;border-bottom:1px solid #ffe1ae33
+}
+@media(max-height:500px){#preferences .prefHead{padding:4px 0}#preferences .prefHead h2{font-size:21px}}
 
 #hall{width:min(810px,96%);padding:clamp(14px,3vw,26px);margin:18px auto;text-align:left}
 .lobbyGrid{display:grid;grid-template-columns: minmax(0, .95fr) minmax(0,1.15fr);gap:24px}
@@ -1589,7 +1607,7 @@ body[data-table="4"] #home .salon20{
 body[data-table="4"] #home .menu button:nth-child(2){
  background:linear-gradient(#bc2533,#821624);border-color:#ffbd61;box-shadow:inset 0 1px #fff3,0 3px #280712
 }
-#home button.edition{padding:7px 15px;border-radius:2em;color:#ffe29e;background:#1a0f244d;border:1px solid #ffd27c77}
+#home button.edition{padding:8px 10px;border-radius:2em;color:#ffe29e;background:#1a0f244d;border:1px solid #ffd27c77}
 #home button.edition:hover{background:#754028}
 #stylePane .looks{grid-template-columns:repeat(5,minmax(0,1fr))}
 #stylePane .presets{grid-template-columns:1fr 1fr;margin-bottom:12px}
@@ -1643,6 +1661,7 @@ body[data-table="4"] #home h1,body[data-table="4"] #home p{text-shadow:0 3px 1px
 #springSky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 body:not([data-table="4"]) #home #springSound{display:none}
 #home #springSound[aria-pressed=true]{background:#8b1225;border-color:#fbc15f}
+@media(max-width:430px){#home button.edition{letter-spacing:0;padding-inline:7px}}
 
 #linkState{margin:8px auto;padding:8px 14px;width:fit-content;max-width:96%;color:#ffecbd;background:#442235;border:1px solid #d98262;border-radius:16px;font-size:14px}
 #linkState button{padding:7px 12px;font-size:13px}
@@ -1683,7 +1702,7 @@ body:not([data-table="4"]) #home #springSound{display:none}
 <div class=menu><button onclick="openNet()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M8 4a3 3 0 1 0 .01 6A3 3 0 0 0 8 4M16 4a3 3 0 0 1 0 6M17 13q5 0 5 6"/></svg>Chơi cùng bạn</button><button onclick="newTable()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v4M6 7h12q3 0 3 3v7q0 3-3 3H6q-3 0-3-3v-7q0-3 3-3M9 12v2m6-2v2M1 12v3m22-3v3"/></svg>Đấu với máy</button></div>
 <div class=homeExtras><button class=gold onclick="hub15()">🏮 Phố Hội · Sảnh &amp; Cúp</button><button hidden id=resumeRound onclick="resumeRoundNow()">Tiếp tục</button><button onclick="duelNow()">Đấu máy 1–1</button></div>
 <div id=journey></div><div class=homeExtras><button onclick="market()">Chợ Đêm</button><button id=quests onclick="openQuests()">Nhiệm vụ</button><button onclick="learn()">Học chơi</button><button hidden id=installGame onclick="installApp()">Cài game</button></div>
-<button class=progress16 onclick="progress16()">🏆 Xếp hạng · Thưởng · Nhật ký</button><br><button class=edition onclick="openPlayer('style')">Bàn &amp; bộ bài</button> <button id=springSound class=edition onclick="toggleSpringSong()">♫ Nhạc Tết</button>
+<button class=progress16 onclick="progress16()">🏆 Xếp hạng · Thưởng · Nhật ký</button><br><button class=edition onclick="openPlayer('style')">Bàn &amp; bộ bài</button> <button id=springSound class=edition onclick="toggleSpringSong()">♫ Nhạc Tết</button> <button class=edition id=myMusic onclick="openMyMusic()">Nhạc riêng</button>
 </div>
 </div>
 <div id=hall hidden><div hidden id=queueInfo><b id=elapsed></b> <button hidden id=fillBot onclick="requestGame('fill')">Đấu với máy ngay</button></div><div class=hallTop><div><small id=hallLabel>PHÒNG CHỜ</small><div id=lobbyName></div></div><button id=exitRoom onclick="homePage()">← Rời phòng</button></div>
@@ -1757,9 +1776,16 @@ body:not([data-table="4"]) #home #springSound{display:none}
 <div><strong id=springTitle></strong><small id=springCount></small></div>
 <button type=button onclick="nextSpringSong()">Bài tiếp ▸</button>
 </div>
-<div class=musicPanel><input hidden type=file accept="audio/*,.mp3,.wav,.m4a,.ogg" id=localSong onchange="importSong(this)">
-<div class=songButtons><button onclick="$('#localSong').click()">＋ Chọn nhạc từ máy</button><button hidden id=songToggle onclick="toggleSong()">Tạm dừng</button><button hidden id=clearSong onclick="removeSong()">Gỡ</button></div>
-<div id=songName></div><div id=songNote role=status>Nhạc riêng chỉ phát trên thiết bị này trong phiên chơi.</div></div>
+<div class=musicPanel id=musicPanel>
+<input hidden multiple type=file accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.opus" id=localSong onchange="importSong(this)">
+<div class=localHeader><strong>Nhạc riêng</strong><button class=gold id=addSong onclick="$('#localSong').click()">＋ Chọn nhạc từ máy</button></div>
+<div id=songQueue hidden>
+<div class=localHeader><b id=songName></b><span id=songCount></span></div>
+<select id=songList aria-label="Chọn bài trong danh sách" onchange="playLocal(+this.value)"></select>
+<div class=songButtons><button id=prevSong onclick="playLocal(ownSong.index-1)">‹ Trước</button><button id=songToggle onclick="toggleSong()">Tạm dừng</button><button id=nextSong onclick="playLocal(ownSong.index+1)">Tiếp ›</button></div>
+<div class=songButtons><button onclick="dropSong()">Gỡ bài này</button><button id=clearSong onclick="removeSong()">Gỡ tất cả</button></div>
+</div>
+<div id=songNote role=status>Chọn một hoặc nhiều bài. Chỉ bạn nghe được. Tải lại trang sẽ xóa danh sách.</div></div>
 <div class=mixLine><label for=musicLevel>Nhạc nền</label><output id=musicValue for=musicLevel>0%</output></div>
 <input id=musicLevel type=range min=0 max=100 step=1 value=0 oninput="changeOption('music',+this.value)"><div class=mixLine><label for=fxLevel>Hiệu ứng lá bài</label><output id=fxValue for=fxLevel>0%</output></div>
 <input id=fxLevel type=range min=0 max=100 step=1 value=0 oninput="changeOption('fx',+this.value)"><button id=previewFx onclick="sampleFx()">♪ Nghe thử hiệu ứng</button><label class=prefRow>Tắt tất cả âm thanh<input type=checkbox role=switch id=muteOption onchange="changeOption('mute',this.checked)"></label><label class=prefRow>Tắt âm khi chuyển tab<input type=checkbox role=switch id=backgroundOption onchange="changeOption('background',this.checked)"></label><div class=prefTitle>HIỂN THỊ</div><label class=prefRow>Giảm chuyển động<input type=checkbox role=switch id=reduceOption onchange="changeOption('reduce',this.checked)"></label><div id=audioNote role=status></div>
@@ -4158,13 +4184,35 @@ if(![0,1,2,4].includes(prefs.track))prefs.track=0
 let audioCtx,musicBus,fxBus,musicTimer,beat=0
 const notes=[293.66,440,493.88,587.33,659.25,587.33,440,0,392,440,587.33,493.88,440,392,293.66,0]
 const tracks=[notes,[220,329.63,440,523.25,493.88,440,329.63,0,261.63,392,523.25,659.25,587.33,523.25,392,0],[392,493.88,587.33,783.99,659.25,587.33,493.88,587.33,440,523.25,659.25,880,783.99,659.25,523.25,0]]
+// Files stay in this tab. Reuse one media element and expose only its active
+// file as a blob URL, including when advancing automatically on mobile.
 let ownSong=null,pausedSong=false,previousTrack=prefs.track
-const fileHint='Nhạc riêng chỉ phát trên thiết bị này trong phiên chơi.'
+const fileHint='Chọn một hoặc nhiều bài. Chỉ bạn nghe được. Tải lại trang sẽ xóa danh sách.'
+function openMyMusic(){
+ $('#preferences').showModal()
+ $('#addSong').focus({preventScroll:true})
+ $('#musicPanel').scrollIntoView({block:'center'})
+}
+function showQueue(){
+ const count=ownSong?.files.length||0
+ $('#ownChoice').hidden=$('#songQueue').hidden=!count
+ $('#addSong').textContent=count?'＋ Thêm bài':'＋ Chọn nhạc từ máy'
+ const list=$('#songList')
+ list.replaceChildren()
+ if(!count)return
+ ownSong.files.forEach((file,i)=>{
+  const option=document.createElement('option')
+  option.value=i
+  option.textContent=(i+1)+'. '+file.name
+  list.append(option)
+ })
+ $('#prevSong').hidden=$('#nextSong').hidden=$('#clearSong').hidden=count===1
+}
 function removeSong(silent=false){
  if(ownSong){
   const old=ownSong
   ownSong=null
-  old.audio.onerror=null
+  old.audio.onerror=old.audio.onended=null
   old.audio.pause()
   old.node?.disconnect()
   old.audio.removeAttribute('src')
@@ -4172,44 +4220,90 @@ function removeSong(silent=false){
   URL.revokeObjectURL(old.url)
  }
  if(prefs.track===3)prefs.track=previousTrack
- $('#ownChoice').hidden=$('#songToggle').hidden=$('#clearSong').hidden=true
- $('#songName').textContent=''
+ pausedSong=false
+ showQueue()
  $('#songNote').textContent=fileHint
  if(!silent)updateOptions()
 }
-function importSong(input){
- const file=input.files?.[0]
- if(!file)return
- input.value=''
- if(!file.size||file.type&&!file.type.startsWith('audio/')&&!/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)){
-  $('#songNote').textContent='Hãy chọn tệp âm thanh hợp lệ, chẳng hạn MP3 hoặc WAV.'
-  return
+function loadSong(index){
+ const player=ownSong,{files,audio}=player
+ player.index=(index+files.length)%files.length
+ const old=player.url
+ const url=player.url=URL.createObjectURL(files[player.index])
+ audio.pause()
+ audio.loop=files.length===1
+ audio.onended=()=>{
+  if(ownSong===player&&player.url===url&&prefs.track===3&&!pausedSong){
+   loadSong(player.index+1)
+   syncSong()
+  }
  }
- removeSong(true)
- const audio=new Audio(),url=URL.createObjectURL(file)
- ownSong={audio,url}
- audio.loop=true
  audio.onerror=()=>{
-  if(ownSong?.audio!==audio)return
-  removeSong()
-  $('#songNote').textContent='Không đọc được tệp này. Hãy thử MP3 hoặc WAV.'
+  if(ownSong!==player||player.url!==url||!audio.error)return
+  const name=files[player.index].name
+  dropSong()
+  $('#songNote').textContent='Đã bỏ qua “'+name+'” vì trình duyệt không đọc được tệp này.'
  }
  audio.src=url
- $('#ownChoice').hidden=$('#clearSong').hidden=false
- $('#songName').textContent=file.name
+ if(old)URL.revokeObjectURL(old)
+}
+function importSong(input){
+ const selected=Array.from(input.files||[])
+ input.value=''
+ if(!selected.length)return
+ const files=ownSong?.files||[],before=files.length
+ const key=f=>JSON.stringify([f.name,f.size,f.lastModified])
+ const seen=new Set(files.map(key))
+ let bad=0,duplicate=0
+ for(const file of selected){
+  if(!file.size||(!file.type?.startsWith('audio/')&&!/\.(mp3|wav|ogg|m4a|aac|flac|opus)$/i.test(file.name))){bad++;continue}
+  if(seen.has(key(file))){duplicate++;continue}
+  files.push(file)
+  seen.add(key(file))
+ }
+ if(files.length>before){
+  if(!ownSong)ownSong={files,audio:new Audio()}
+  showQueue()
+  if(!before||prefs.track!==3){
+   loadSong(before)
+   changeOption('track',3)
+  }else{
+   ownSong.audio.loop=false
+   syncSong()
+  }
+ }
+ const notes=[]
+ if(bad)notes.push('Bỏ qua '+bad+' tệp không hợp lệ.')
+ if(duplicate)notes.push('Bỏ qua '+duplicate+' bài trùng.')
+ if(notes.length)$('#songNote').textContent=notes.join(' ')
+}
+function dropSong(){
+ const {files,index}=ownSong
+ if(files.length===1){removeSong();return}
+ files.splice(index,1)
+ showQueue()
+ loadSong(index)
+ syncSong()
+}
+function playLocal(index){
+ if(!ownSong)return
+ if(index!==ownSong.index)loadSong(index)
  if(!prefs.music)prefs.music=30
  changeOption('track',3)
 }
 function toggleSong(){
- pausedSong=!pausedSong
- unlockMix();syncMix()
+ if(prefs.track!==3||pausedSong||!prefs.music){playLocal(ownSong.index);return}
+ pausedSong=true
+ syncSong()
 }
 function syncSong(){
  if(!ownSong)return
- const {audio}=ownSong
+ const {audio,url,index,files}=ownSong
  const selected=prefs.track===3
- $('#songToggle').hidden=!selected
- $('#songToggle').textContent=pausedSong?'Phát tiếp':'Tạm dừng'
+ $('#songList').value=String(index)
+ $('#songName').textContent=!selected?'Danh sách của bạn':pausedSong||!prefs.music||isQuiet()?'Tạm dừng':files.length===1?'Phát lặp':'Tự chuyển bài'
+ $('#songCount').textContent=(index+1)+' / '+files.length
+ $('#songToggle').textContent=!selected?'Phát':pausedSong||!prefs.music?'Phát tiếp':'Tạm dừng'
  $('#songNote').textContent=selected&&prefs.mute?'Đang tắt tất cả âm thanh.':selected&&!prefs.music?'Tăng âm lượng nhạc nền để nghe.':fileHint
  if(!selected||pausedSong||isQuiet()||!prefs.music){audio.pause();return}
  if(!ownSong.node&&audioCtx?.createMediaElementSource){
@@ -4217,8 +4311,9 @@ function syncSong(){
  }
  if(!ownSong.node)audio.volume=prefs.music/100
  if(audio.paused)audio.play().catch(err=>{
-  if(ownSong?.audio!==audio||prefs.track!==3||err.name==='AbortError')return
+  if(ownSong?.url!==url||prefs.track!==3||err.name==='AbortError')return
   pausedSong=true
+  $('#songName').textContent='Tạm dừng'
   $('#songToggle').textContent='Phát tiếp'
   $('#songNote').textContent='Không phát được nhạc. Bấm Phát tiếp hoặc chọn tệp khác.'
  })
