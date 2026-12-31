@@ -22,10 +22,7 @@ body[data-scene="2"] #arena .felt{background:radial-gradient(#2576a8,#0a243e)}
 body[data-win="1"] #podium{background:radial-gradient(#af6c2f,#462d1a);border:2px solid #ffe095;border-radius:20px}
 #desk #reactions button{font-size:16px;min-height:32px}
 #desk #reactions button:nth-child(-n+2){border:1px solid #ffcf7959;background:#11233c;font-size:13px;margin:0 3px}
-.quip{position:absolute;top:25%;left:50%;translate:-50% -95%;width:max-content;max-width:160px;background:#fff2d4;color:#371e1b;border:2px solid #f7bb61;border-radius:14px;padding:6px 10px;box-shadow:0 5px 16px #09122575;line-height:1.25;font:bold 13px system-ui;overflow-wrap:anywhere;pointer-events:none;z-index:12}
-.north .quip,.nw .quip,.ne .quip{top:70%;translate:-50% 0}
-.seat:has(.quip){z-index:10}
-.toss{position:fixed;top:-18px;left:-18px;pointer-events:none;z-index:90;font-size:35px}
+.toss{position:absolute;top:-18px;left:-18px;pointer-events:none;z-index:0;font-size:35px}
 #desk .unoRace{background:#8e2138;color:#fff4cb;border:2px solid #ffc959;font-weight:bold}
 #desk #actions button{font-size:13px}
 @media(max-height:510px) and (orientation:landscape){

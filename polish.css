@@ -23,7 +23,6 @@
 .light16 #desk footer.crowded .card{box-shadow:0 2px 3px #0006}
 #partyList button{overflow-wrap:anywhere}
 #partyList button:has(+button){line-height:1.35}
-#desk .quip{pointer-events:none;overflow-wrap:anywhere}
 @media(max-width:680px),(pointer:coarse){
  #desk #tools button,#desk #actions button,.atTable #desk #reactions button,#desk #reactions button,#desk #tools button.jump14{min-height:44px;min-width:44px}
  #desk #tools{gap:3px}

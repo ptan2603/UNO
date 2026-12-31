@@ -95,7 +95,6 @@ footer button.card:enabled:hover{transform:translateY(-11px) scale(1.05)}
 #reactions{margin:6px auto}
 #reactions button{font-size:20px;border:0;background:transparent;padding:4px 8px}
 #reactions button:hover{scale:1.15}
-.bubble{position:absolute;left:60%;top:-8px;animation:pop 2s forwards;font-size:32px;background:#fff3dc;padding:3px 9px;border-radius:20px}
 @keyframes pop{0%,100%{opacity:0;scale:.4}15%,80%{opacity:1;scale:1}}
 .flying{position:fixed;width:48px;height:69px;border-radius:7px;pointer-events:none;z-index:20;line-height:62px;font-size:23px}
 #summary{color:#ffdc85;font-size:15px}
@@ -795,10 +794,7 @@ body[data-scene="2"] #arena .felt{background:radial-gradient(#2576a8,#0a243e)}
 body[data-win="1"] #podium{background:radial-gradient(#af6c2f,#462d1a);border:2px solid #ffe095;border-radius:20px}
 #desk #reactions button{font-size:16px;min-height:32px}
 #desk #reactions button:nth-child(-n+2){border:1px solid #ffcf7959;background:#11233c;font-size:13px;margin:0 3px}
-.quip{position:absolute;top:25%;left:50%;translate:-50% -95%;width:max-content;max-width:160px;background:#fff2d4;color:#371e1b;border:2px solid #f7bb61;border-radius:14px;padding:6px 10px;box-shadow:0 5px 16px #09122575;line-height:1.25;font:bold 13px system-ui;overflow-wrap:anywhere;pointer-events:none;z-index:12}
-.north .quip,.nw .quip,.ne .quip{top:70%;translate:-50% 0}
-.seat:has(.quip){z-index:10}
-.toss{position:fixed;top:-18px;left:-18px;pointer-events:none;z-index:90;font-size:35px}
+.toss{position:absolute;top:-18px;left:-18px;pointer-events:none;z-index:0;font-size:35px}
 #desk .unoRace{background:#8e2138;color:#fff4cb;border:2px solid #ffc959;font-weight:bold}
 #desk #actions button{font-size:13px}
 @media(max-height:510px) and (orientation:landscape){
@@ -916,7 +912,6 @@ body[data-bundle="8"] .card{background-image:repeating-linear-gradient(0deg,#000
 .light16 #desk footer.crowded .card{box-shadow:0 2px 3px #0006}
 #partyList button{overflow-wrap:anywhere}
 #partyList button:has(+button){line-height:1.35}
-#desk .quip{pointer-events:none;overflow-wrap:anywhere}
 @media(max-width:680px),(pointer:coarse){
  #desk #tools button,#desk #actions button,.atTable #desk #reactions button,#desk #reactions button,#desk #tools button.jump14{min-height:44px;min-width:44px}
  #desk #tools{gap:3px}
@@ -1475,7 +1470,8 @@ html:not(.rigFallback) .portrait .chibi{animation:none!important;background:none
 .atTable #desk{position:relative;--chatWidth:clamp(260px,24vw,340px)}
 .atTable #streetSocial:not([hidden]){
  position:absolute;right:calc(50% - 50vw + 16px);bottom:6px;
- width:var(--chatWidth);height:clamp(208px,33dvh,310px)
+ width:var(--chatWidth);height:clamp(208px,33dvh,310px);
+ max-height:calc(100% - var(--tableBottom,0px) - 12px)
 }
 .atTable #desk :is(#handRail,#tools,#actions,#message,#reactions){
  max-width:calc(100vw - 2 * var(--chatWidth) - 56px);margin-inline:auto
@@ -1483,6 +1479,81 @@ html:not(.rigFallback) .portrait .chibi{animation:none!important;background:none
 @media(max-width:540px){
  .chatOverlay #streetSocial:not([hidden]){width:calc(100vw - 16px);right:8px}
  #streetSocial .chatHead button{width:40px;height:40px}
+}
+
+/* Local offsets are chosen against all seats, the draw pile and open chat. */
+#arena .speech16{
+ position:absolute;pointer-events:none;width:max-content;max-width:min(162px,30cqw);
+ border:1px solid #efb955;border-radius:14px;background:linear-gradient(#fffdf4,#ffedc2);
+ box-shadow:0 3px 10px #06152d66,inset 0 0 0 1px #fff9;
+ padding:6px 10px;font:700 13px/1.28 system-ui;color:#3a2616;overflow-wrap:anywhere;
+ text-shadow:none;text-align:center;z-index:5
+}
+#arena .speech16.icon16{font-size:23px;line-height:1.1;padding:5px 7px}
+#arena .speech16:after{content:'';position:absolute;width:8px;height:8px;background:#fff1d0;rotate:45deg}
+.speech16[data-side=left]:after{left:-4px;top:calc(50% - 4px)}
+.speech16[data-side=right]:after{right:-4px;top:calc(50% - 4px)}
+.speech16[data-side=top]:after{left:calc(50% - 4px);top:-4px}
+.speech16[data-side=bottom]:after{left:calc(50% - 4px);bottom:-4px}
+@media(prefers-reduced-motion:no-preference){
+ #arena .speech16{animation:appear16 .15s ease-out}
+ @keyframes appear16{from{opacity:0;scale:.93}}
+}
+
+/* Keep the table in flow above the conversation on small displays. */
+.chatOverlay #desk #streetSocial:not([hidden]){
+ position:relative;inset:auto;margin:6px auto;
+ width:min(100%,480px);height:clamp(176px,var(--space,260px),355px);
+ gap:6px;padding:8px 10px;border-radius:15px
+}
+.chatOverlay #desk .chatHead{padding-bottom:4px;font-size:15px}
+.chatOverlay #desk .chatHead button{height:32px}
+@container (max-width:600px){
+ #arena .speech16{font-size:11px;padding:4px 6px;max-width:25cqw;border-radius:11px}
+ #arena .speech16.icon16{font-size:17px;padding:3px 4px}
+}
+
+#reactionRail{
+ display:flex;align-items:center;gap:6px;position:absolute;bottom:0;left:0;width:100%;
+ height:30px;overflow:auto hidden;scrollbar-width:none;pointer-events:none
+}
+#reactionRail:not(:empty){pointer-events:auto}
+#reactionRail span{
+ flex:none;border-radius:13px;border:1px solid #f6bc63;color:#432c19;background:#ffefcb;
+ font:700 12px/1.35 system-ui;padding:3px 9px;white-space:nowrap
+}
+#reactionRail span:first-child{margin-left:auto}
+#reactionRail span:last-child{margin-right:auto}
+@container (max-width:680px){
+ #arena nav{position:absolute;inset:0 0 32px}
+ #desk #arena #center{top:calc(51% - 16px)}
+}
+@container (min-width:681px){
+ #reactionRail{width:25%;top:100%;bottom:auto}
+}
+@media(max-width:680px) and (orientation:portrait){
+ #desk #arena.wide.crowded{min-height:clamp(298px,92vw,365px)}
+}
+@container (max-width:420px){
+ #desk #arena.crowded .seat:is(.nw,.ne){top:7%}
+ #desk #arena.crowded .seat:is(.west,.east){top:52%}
+ #desk #arena.crowded .seat .tag{font-size:10px;padding:2px 4px}
+ #desk #arena.crowded #center section label{font-size:10px}
+ #desk #arena.crowded #bar :is(#tone,#clock){font-size:10px;padding:3px 6px}
+}
+#reactionRail{scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+#reactionRail span{scroll-snap-align:start}
+#reactionRail.more16:not(:hover){mask-image:linear-gradient(to right,black calc(100% - 23px),transparent)}
+/* The existing landscape grid already reserves its right column for controls. */
+@media(max-height:510px) and (orientation:landscape){
+ .chatOverlay #desk{position:relative}
+ .chatOverlay #desk #streetSocial:not([hidden]){
+  position:absolute;right:0;top:0;margin:0;width:calc(47% - 6px);
+  height:clamp(160px,100dvh - var(--headH,90px) - 16px,370px)
+ }
+ .chatOverlay #desk .chatHead{font-size:14px;gap:4px}
+ .chatOverlay #desk .chatHead svg{display:none}
+ .chatOverlay #desk #streetSocial form button{padding-inline:8px}
 }
 
 #linkState{margin:8px auto;padding:8px 14px;width:fit-content;max-width:96%;color:#ffecbd;background:#442235;border:1px solid #d98262;border-radius:16px;font-size:14px}
@@ -3714,14 +3785,102 @@ function effects(s){
  }
  previous=s;previousRound=round;sourcePoint=null
 }
+// One reaction per seat. Measure the stable seat, not a bouncing canvas.
+function placeReactions(){
+ const arena=$('#arena'),items=arena.querySelectorAll('.speech16')
+ const rail=$('#reactionRail')
+ if(!items.length){rail?.replaceChildren();return}
+ const notes=[]
+ const area=arena.getBoundingClientRect()
+ if(!area.width)return
+ const avoid=[],seats=new Map()
+ for(const el of arena.querySelectorAll('.seat')){
+  const r=el.getBoundingClientRect(),portrait=el.querySelector('.portrait')
+  const x=r.left+r.width/2,size=portrait.offsetWidth
+  const bounds={left:x-size/2,right:x+size/2,top:r.top-size*.07,bottom:r.top+size}
+  seats.set(el,{x,y:r.top+size*.45,bounds,r})
+  avoid.push(bounds,el.querySelector('.tag').getBoundingClientRect())
+ }
+ avoid.push($('#center').getBoundingClientRect())
+ if(rail)avoid.push(rail.getBoundingClientRect())
+ const chat=$('#streetSocial')
+ if(!chat.hidden)avoid.push(chat.getBoundingClientRect())
+ for(const item of items){
+  const {x,y,bounds,r}=seats.get(item.parentElement)
+  const w=item.offsetWidth,h=item.offsetHeight
+  let best=null
+  function tryAt(left,top){
+   left=Math.round(left);top=Math.round(top)
+   if(left<area.left+3||left+w>area.right-3||top<area.top+2||top+h>area.bottom-2)return
+   if(avoid.some(a=>left<a.right+4&&left+w>a.left-4&&top<a.bottom+4&&top+h>a.top-4))return
+   const d=Math.hypot(left+w/2-x,top+h/2-y)
+   if(!best||d<best.d)best={left,top,d,right:left+w,bottom:top+h}
+  }
+  for(const offset of [0,-.23,.23,-.44,.44]){
+   tryAt(bounds.right+6,y-h/2+offset*(bounds.bottom-bounds.top))
+   tryAt(bounds.left-w-6,y-h/2+offset*(bounds.bottom-bounds.top))
+   tryAt(x-w/2+offset*w,bounds.top-h-7)
+   tryAt(x-w/2+offset*w,r.bottom+6)
+  }
+  // Slide along the nearest free edge on narrow tables before using captions.
+  if(!best){
+   for(const a of avoid){
+    const right=Math.max(area.left+4,Math.min(area.right-w-4,x-w/2))
+    for(const top of [a.top-h-5,a.bottom+5]){
+     if(Math.abs(top+h/2-y)<(bounds.bottom-bounds.top)*.85+h/2)
+      tryAt(right,top)
+    }
+   }
+  }
+  item.style.visibility=best?'visible':'hidden'
+  if(!best){
+   item.style.left=item.style.top='0px'
+   const note=document.createElement('span')
+   note.textContent=item.parentElement.querySelector('.seatName').textContent.replace(/^⚙ /,'')+' · '+item.textContent
+   note.order=item.order
+   notes.push(note)
+   continue
+  }
+  avoid.push(best)
+  item.style.left=best.left-r.left+'px'
+  item.style.top=best.top-r.top+'px'
+  item.dataset.side=best.left>x?'left':best.right<x?'right':best.top>y?'top':'bottom'
+ }
+ if(rail){
+  notes.sort((a,b)=>b.order-a.order)
+  rail.replaceChildren(...notes)
+  if(notes.length){
+   rail.scrollLeft=0
+   rail.classList.toggle('more16',rail.scrollWidth>rail.clientWidth)
+  }
+ }
+}
+let speechOrder=0
+function showReaction(seat,text,emoji=false){
+ const owner=$('#seat'+seat)
+ if(!owner||!text)return
+ owner.querySelector('.speech16')?.remove()
+ if(!$('#reactionRail')){
+  const rail=document.createElement('div')
+  rail.id='reactionRail';rail.setAttribute('role','status');$('#arena').append(rail)
+ }
+ const item=document.createElement('span')
+ item.className='speech16'+(emoji?' icon16':'')
+ item.order=++speechOrder
+ item.textContent=text;owner.append(item)
+ placeReactions()
+ setTimeout(()=>{if(item.isConnected){item.remove();placeReactions()}},emoji?2200:3100)
+}
+if(typeof ResizeObserver!=='undefined'&&document.querySelector('#arena')){
+ new ResizeObserver(()=>{
+  const arena=$('#arena')
+  $('#desk').style.setProperty('--tableBottom',arena.offsetTop+arena.offsetHeight+'px')
+  placeReactions()
+ }).observe($('#arena'))
+}
 function bubble(p,i,target){
  if(i>=6)return partyEvent(p,i,target)
- const el=$('#seat'+p)
- if(!el?.append)return
- const b=document.createElement('span')
- b.className='bubble';b.textContent=icons[i]
- el.append(b)
- setTimeout(()=>b.remove(),2000)
+ showReaction(p,icons[i],true)
 }
 function react(i){
  if(session)requestGame('emoji',i)
@@ -5396,6 +5555,10 @@ function createTableChat(muted){
   pane.hidden=!open||location!=='lobby'
   document.body.classList.toggle('atTable',open&&docked)
   document.body.classList.toggle('chatOverlay',open&&!docked)
+  if(open&&location==='table'){
+   if(!docked)fitPanel()
+   else box.parentElement.style.setProperty('--tableBottom',$('#arena').offsetTop+$('#arena').offsetHeight+'px')
+  }
   if(wasHidden&&open)toEnd()
   else label()
  }
@@ -5407,6 +5570,7 @@ function createTableChat(muted){
   if(!collapsed){close();toggle.focus({preventScroll:true});return}
   collapsed=false;layout()
   input.focus({preventScroll:true})
+  if(location==='table'&&!wide.matches)input.scrollIntoView({block:'nearest'})
  }
  wide.addEventListener?.('change',()=>{
   if(location!=='table')return
@@ -5420,8 +5584,18 @@ function createTableChat(muted){
  document.addEventListener('pointerdown',e=>{
   if(document.body.classList.contains('chatOverlay')&&!box.contains(e.target)&&!toggle.contains(e.target))close()
  })
+ function fitPanel(){
+  // Keep room chat below the table, even as the keyboard reduces available height.
+  const v=window.visualViewport
+  const available=(v?.height||innerHeight)+(v?.offsetTop||0)-box.getBoundingClientRect().top
+  box.style.setProperty('--space',Math.round(available-12)+'px')
+ }
  const resize=()=>{
   const v=window.visualViewport
+  if(!box.hidden&&location==='table'&&!wide.matches){
+   fitPanel()
+   if(document.activeElement===input)input.scrollIntoView({block:'nearest'})
+  }
   if(!v)return
   box.style.setProperty('--available',Math.floor(v.height)+'px')
   box.style.setProperty('--keyboard',Math.max(0,innerHeight-v.height-v.offsetTop)+'px')
@@ -5443,7 +5617,8 @@ function createTableChat(muted){
   if(next!==location){
    location=next
    collapsed=next!=='table'||!wide.matches
-   ;(next==='table'?desk:pane).append(box)
+   if(next==='table')$('#message').after(box)
+   else pane.append(box)
    layout()
   }
   const remaining=new Map(previous.map(m=>[m.id??m,m]))
@@ -5569,14 +5744,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   if(!shop.open){shop.showModal();shop.scrollTop=0}
  }
  function pop(seat,text){
-  const el=$('#seat'+seat)
-  if(!el||muted.has(seat))return
-  el.querySelector('.quip')?.remove()
-  const b=document.createElement('span')
-  b.className='quip';b.textContent=text;el.append(b)
-  const rect=b.getBoundingClientRect()
-  b.style.marginLeft=(Math.max(0,6-rect.left)-Math.max(0,rect.right-innerWidth+6))+'px'
-  setTimeout(()=>b.remove(),3000)
+  if(!muted.has(seat))showReaction(seat,text)
  }
  function projectile(from,to,item){
   const a=point($('#seat'+from+' .portrait')),b=point($('#seat'+to+' .portrait'))
@@ -5585,13 +5753,15 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   if(window.graphics15==='low')return pop(to,item)
   const fx=document.createElement('span')
   fx.className='toss';fx.textContent=item
-  document.body.append(fx)
-  const path=(x,y,r)=>({transform:'translate('+x+'px,'+y+'px) rotate('+r+'deg)'})
+  // Fly under the actors rather than across their faces.
+  const arena=$('#arena'),origin=arena.getBoundingClientRect()
+  arena.append(fx)
+  const path=(x,y,r)=>({transform:'translate('+(x-origin.left)+'px,'+(y-origin.top)+'px) rotate('+r+'deg)'})
   fx.animate([path(...a,0),path((a[0]+b[0])/2,(a[1]+b[1])/2-70,180),path(...b,360)],{duration:480,easing:'ease-in'}).onfinish=()=>{
    fx.remove()
    if(!state)return
    pop(to,item+([' 💥',' ✨',' 🌸'][festival.trail||0]))
-   $('#seat'+to+' .portrait')?.animate([{scale:1},{scale:1.22,rotate:'-12deg',filter:'brightness(1.6)'},{scale:1}],380)
+   $('#seat'+to+' .portrait')?.animate([{scale:1},{scale:1.07,rotate:'-6deg',filter:'brightness(1.6)'},{scale:1}],380)
   }
  }
  window.partyEvent=(seat,i,to)=>{
@@ -5636,6 +5806,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
  window.liveChat=conversation.update
  window.streetClose=()=>{
   conversation.reset()
+  $('#reactionRail')?.replaceChildren()
   clearInterval(windowTimer);muted.clear();party.close();previousKey=''
  }
  function unoBar(s){

@@ -65,7 +65,6 @@ footer button.card:enabled:hover{transform:translateY(-11px) scale(1.05)}
 #reactions{margin:6px auto}
 #reactions button{font-size:20px;border:0;background:transparent;padding:4px 8px}
 #reactions button:hover{scale:1.15}
-.bubble{position:absolute;left:60%;top:-8px;animation:pop 2s forwards;font-size:32px;background:#fff3dc;padding:3px 9px;border-radius:20px}
 @keyframes pop{0%,100%{opacity:0;scale:.4}15%,80%{opacity:1;scale:1}}
 .flying{position:fixed;width:48px;height:69px;border-radius:7px;pointer-events:none;z-index:20;line-height:62px;font-size:23px}
 #summary{color:#ffdc85;font-size:15px}

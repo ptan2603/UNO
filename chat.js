@@ -32,6 +32,10 @@ function createTableChat(muted){
   pane.hidden=!open||location!=='lobby'
   document.body.classList.toggle('atTable',open&&docked)
   document.body.classList.toggle('chatOverlay',open&&!docked)
+  if(open&&location==='table'){
+   if(!docked)fitPanel()
+   else box.parentElement.style.setProperty('--tableBottom',$('#arena').offsetTop+$('#arena').offsetHeight+'px')
+  }
   if(wasHidden&&open)toEnd()
   else label()
  }
@@ -43,6 +47,7 @@ function createTableChat(muted){
   if(!collapsed){close();toggle.focus({preventScroll:true});return}
   collapsed=false;layout()
   input.focus({preventScroll:true})
+  if(location==='table'&&!wide.matches)input.scrollIntoView({block:'nearest'})
  }
  wide.addEventListener?.('change',()=>{
   if(location!=='table')return
@@ -56,8 +61,18 @@ function createTableChat(muted){
  document.addEventListener('pointerdown',e=>{
   if(document.body.classList.contains('chatOverlay')&&!box.contains(e.target)&&!toggle.contains(e.target))close()
  })
+ function fitPanel(){
+  // Keep room chat below the table, even as the keyboard reduces available height.
+  const v=window.visualViewport
+  const available=(v?.height||innerHeight)+(v?.offsetTop||0)-box.getBoundingClientRect().top
+  box.style.setProperty('--space',Math.round(available-12)+'px')
+ }
  const resize=()=>{
   const v=window.visualViewport
+  if(!box.hidden&&location==='table'&&!wide.matches){
+   fitPanel()
+   if(document.activeElement===input)input.scrollIntoView({block:'nearest'})
+  }
   if(!v)return
   box.style.setProperty('--available',Math.floor(v.height)+'px')
   box.style.setProperty('--keyboard',Math.max(0,innerHeight-v.height-v.offsetTop)+'px')
@@ -79,7 +94,8 @@ function createTableChat(muted){
   if(next!==location){
    location=next
    collapsed=next!=='table'||!wide.matches
-   ;(next==='table'?desk:pane).append(box)
+   if(next==='table')$('#message').after(box)
+   else pane.append(box)
    layout()
   }
   const remaining=new Map(previous.map(m=>[m.id??m,m]))

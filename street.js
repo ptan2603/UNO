@@ -64,14 +64,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   if(!shop.open){shop.showModal();shop.scrollTop=0}
  }
  function pop(seat,text){
-  const el=$('#seat'+seat)
-  if(!el||muted.has(seat))return
-  el.querySelector('.quip')?.remove()
-  const b=document.createElement('span')
-  b.className='quip';b.textContent=text;el.append(b)
-  const rect=b.getBoundingClientRect()
-  b.style.marginLeft=(Math.max(0,6-rect.left)-Math.max(0,rect.right-innerWidth+6))+'px'
-  setTimeout(()=>b.remove(),3000)
+  if(!muted.has(seat))showReaction(seat,text)
  }
  function projectile(from,to,item){
   const a=point($('#seat'+from+' .portrait')),b=point($('#seat'+to+' .portrait'))
@@ -80,13 +73,15 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
   if(window.graphics15==='low')return pop(to,item)
   const fx=document.createElement('span')
   fx.className='toss';fx.textContent=item
-  document.body.append(fx)
-  const path=(x,y,r)=>({transform:'translate('+x+'px,'+y+'px) rotate('+r+'deg)'})
+  // Fly under the actors rather than across their faces.
+  const arena=$('#arena'),origin=arena.getBoundingClientRect()
+  arena.append(fx)
+  const path=(x,y,r)=>({transform:'translate('+(x-origin.left)+'px,'+(y-origin.top)+'px) rotate('+r+'deg)'})
   fx.animate([path(...a,0),path((a[0]+b[0])/2,(a[1]+b[1])/2-70,180),path(...b,360)],{duration:480,easing:'ease-in'}).onfinish=()=>{
    fx.remove()
    if(!state)return
    pop(to,item+([' 💥',' ✨',' 🌸'][festival.trail||0]))
-   $('#seat'+to+' .portrait')?.animate([{scale:1},{scale:1.22,rotate:'-12deg',filter:'brightness(1.6)'},{scale:1}],380)
+   $('#seat'+to+' .portrait')?.animate([{scale:1},{scale:1.07,rotate:'-6deg',filter:'brightness(1.6)'},{scale:1}],380)
   }
  }
  window.partyEvent=(seat,i,to)=>{
@@ -131,6 +126,7 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
  window.liveChat=conversation.update
  window.streetClose=()=>{
   conversation.reset()
+  $('#reactionRail')?.replaceChildren()
   clearInterval(windowTimer);muted.clear();party.close();previousKey=''
  }
  function unoBar(s){

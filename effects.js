@@ -221,14 +221,102 @@ function effects(s){
  }
  previous=s;previousRound=round;sourcePoint=null
 }
+// One reaction per seat. Measure the stable seat, not a bouncing canvas.
+function placeReactions(){
+ const arena=$('#arena'),items=arena.querySelectorAll('.speech16')
+ const rail=$('#reactionRail')
+ if(!items.length){rail?.replaceChildren();return}
+ const notes=[]
+ const area=arena.getBoundingClientRect()
+ if(!area.width)return
+ const avoid=[],seats=new Map()
+ for(const el of arena.querySelectorAll('.seat')){
+  const r=el.getBoundingClientRect(),portrait=el.querySelector('.portrait')
+  const x=r.left+r.width/2,size=portrait.offsetWidth
+  const bounds={left:x-size/2,right:x+size/2,top:r.top-size*.07,bottom:r.top+size}
+  seats.set(el,{x,y:r.top+size*.45,bounds,r})
+  avoid.push(bounds,el.querySelector('.tag').getBoundingClientRect())
+ }
+ avoid.push($('#center').getBoundingClientRect())
+ if(rail)avoid.push(rail.getBoundingClientRect())
+ const chat=$('#streetSocial')
+ if(!chat.hidden)avoid.push(chat.getBoundingClientRect())
+ for(const item of items){
+  const {x,y,bounds,r}=seats.get(item.parentElement)
+  const w=item.offsetWidth,h=item.offsetHeight
+  let best=null
+  function tryAt(left,top){
+   left=Math.round(left);top=Math.round(top)
+   if(left<area.left+3||left+w>area.right-3||top<area.top+2||top+h>area.bottom-2)return
+   if(avoid.some(a=>left<a.right+4&&left+w>a.left-4&&top<a.bottom+4&&top+h>a.top-4))return
+   const d=Math.hypot(left+w/2-x,top+h/2-y)
+   if(!best||d<best.d)best={left,top,d,right:left+w,bottom:top+h}
+  }
+  for(const offset of [0,-.23,.23,-.44,.44]){
+   tryAt(bounds.right+6,y-h/2+offset*(bounds.bottom-bounds.top))
+   tryAt(bounds.left-w-6,y-h/2+offset*(bounds.bottom-bounds.top))
+   tryAt(x-w/2+offset*w,bounds.top-h-7)
+   tryAt(x-w/2+offset*w,r.bottom+6)
+  }
+  // Slide along the nearest free edge on narrow tables before using captions.
+  if(!best){
+   for(const a of avoid){
+    const right=Math.max(area.left+4,Math.min(area.right-w-4,x-w/2))
+    for(const top of [a.top-h-5,a.bottom+5]){
+     if(Math.abs(top+h/2-y)<(bounds.bottom-bounds.top)*.85+h/2)
+      tryAt(right,top)
+    }
+   }
+  }
+  item.style.visibility=best?'visible':'hidden'
+  if(!best){
+   item.style.left=item.style.top='0px'
+   const note=document.createElement('span')
+   note.textContent=item.parentElement.querySelector('.seatName').textContent.replace(/^⚙ /,'')+' · '+item.textContent
+   note.order=item.order
+   notes.push(note)
+   continue
+  }
+  avoid.push(best)
+  item.style.left=best.left-r.left+'px'
+  item.style.top=best.top-r.top+'px'
+  item.dataset.side=best.left>x?'left':best.right<x?'right':best.top>y?'top':'bottom'
+ }
+ if(rail){
+  notes.sort((a,b)=>b.order-a.order)
+  rail.replaceChildren(...notes)
+  if(notes.length){
+   rail.scrollLeft=0
+   rail.classList.toggle('more16',rail.scrollWidth>rail.clientWidth)
+  }
+ }
+}
+let speechOrder=0
+function showReaction(seat,text,emoji=false){
+ const owner=$('#seat'+seat)
+ if(!owner||!text)return
+ owner.querySelector('.speech16')?.remove()
+ if(!$('#reactionRail')){
+  const rail=document.createElement('div')
+  rail.id='reactionRail';rail.setAttribute('role','status');$('#arena').append(rail)
+ }
+ const item=document.createElement('span')
+ item.className='speech16'+(emoji?' icon16':'')
+ item.order=++speechOrder
+ item.textContent=text;owner.append(item)
+ placeReactions()
+ setTimeout(()=>{if(item.isConnected){item.remove();placeReactions()}},emoji?2200:3100)
+}
+if(typeof ResizeObserver!=='undefined'&&document.querySelector('#arena')){
+ new ResizeObserver(()=>{
+  const arena=$('#arena')
+  $('#desk').style.setProperty('--tableBottom',arena.offsetTop+arena.offsetHeight+'px')
+  placeReactions()
+ }).observe($('#arena'))
+}
 function bubble(p,i,target){
  if(i>=6)return partyEvent(p,i,target)
- const el=$('#seat'+p)
- if(!el?.append)return
- const b=document.createElement('span')
- b.className='bubble';b.textContent=icons[i]
- el.append(b)
- setTimeout(()=>b.remove(),2000)
+ showReaction(p,icons[i],true)
 }
 function react(i){
  if(session)requestGame('emoji',i)
