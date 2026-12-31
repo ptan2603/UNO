@@ -81,38 +81,87 @@ function syncSong(){
  })
 }
 function isQuiet(){return prefs.mute||(document.hidden&&prefs.background)}
-// Decode once, only after a gesture. Resume at the same beat after tab changes.
-let springBuffer,springLoading,springSource,springStart=0,springOffset=0
+// Keep only the current track and its successor in memory. Fetch the next
+// track near the end so the first move does not download the whole playlist.
+const springSongs=[
+ ['Tết rộn ràng','data:audio/mpeg;base64,SPRING_AUDIO(xuan)'],
+ ['Lân xuống phố','data:audio/mpeg;base64,SPRING_AUDIO(lan)'],
+ ['Mai vàng đón nắng','data:audio/mpeg;base64,SPRING_AUDIO(mai)'],
+ ['Hẹn nhau trẩy hội','data:audio/mpeg;base64,SPRING_AUDIO(hoi)']
+]
+let springIndex=0,springBuffer,springLoading,springSource,springStart=0,springOffset=0
+let springNext,springTimer,springFailures=0
+function showSpringSong(){
+ $('#springPanel').hidden=prefs.track!==4
+ $('#springTitle').textContent=springSongs[springIndex][0]
+ $('#springCount').textContent='Tự chuyển bài · '+(springIndex+1)+'/'+springSongs.length
+}
+async function fetchSpringSong(index){
+ const controller=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),20000)
+ try{
+  const response=await fetch(springSongs[index][1],{signal:controller.signal})
+  if(!response.ok)throw Error('music')
+  return await audioCtx.decodeAudioData(await response.arrayBuffer())
+ }finally{clearTimeout(timeout)}
+}
+function stopSpringSong(){
+ clearTimeout(springTimer)
+ if(!springSource)return
+ springSource.onended=null
+ springSource.stop()
+ springSource.disconnect()
+ springSource=null
+}
+function nextSpringSong(){
+ stopSpringSong()
+ springIndex=(springIndex+1)%springSongs.length
+ springOffset=0
+ springBuffer=springLoading=null
+ showSpringSong()
+ syncSpringSong()
+}
 function syncSpringSong(){
- const active=prefs.track===4&&prefs.music>0&&!isQuiet()
- if(!active){
+ if(prefs.track!==4||!prefs.music||isQuiet()){
   if(springSource){
    springOffset=(audioCtx.currentTime-springStart)%springBuffer.duration
-   springSource.stop()
-   springSource.disconnect()
-   springSource=null
+   stopSpringSong()
   }
+  if(prefs.track!==4)springNext=null
   return
  }
  if(!audioCtx||springSource||springLoading)return
  if(!springBuffer){
-  springLoading=true
-  fetch('data:audio/mpeg;base64,SPRING_AUDIO').then(r=>{
-   if(!r.ok)throw Error('music')
-   return r.arrayBuffer()
-  }).then(data=>audioCtx.decodeAudioData(data)).then(buffer=>{
+  const request=springNext?.index===springIndex?springNext.request:fetchSpringSong(springIndex).catch(()=>null)
+  springNext=null
+  springLoading=request
+  request.then(buffer=>{
+   if(springLoading!==request)return
+   springLoading=null
+   if(!buffer){
+    if(++springFailures<springSongs.length)nextSpringSong()
+    else{springFailures=0;audioError()}
+    return
+   }
+   springFailures=0
    springBuffer=buffer
-   springLoading=false
    syncSpringSong()
-  }).catch(()=>{springLoading=false;audioError()})
+  })
   return
  }
- springSource=audioCtx.createBufferSource()
- springSource.buffer=springBuffer
- springSource.loop=true
- springSource.connect(musicBus)
+ const source=audioCtx.createBufferSource()
+ source.buffer=springBuffer
+ source.connect(musicBus)
+ source.onended=()=>{
+  if(springSource===source)nextSpringSong()
+ }
+ springSource=source
  springStart=audioCtx.currentTime-springOffset
- springSource.start(0,springOffset)
+ source.start(0,springOffset)
+ const index=(springIndex+1)%springSongs.length
+ if(!springNext)springTimer=setTimeout(()=>{
+  if(springSource===source)springNext={index,request:fetchSpringSong(index).catch(()=>null)}
+ },Math.max(0,(springBuffer.duration-springOffset-15)*1000))
 }
 function toggleSpringSong(){
  if(prefs.mute){$('#preferences').showModal();return}
@@ -164,6 +213,7 @@ function updateOptions(save=true){
  const playingSpring=prefs.track===4&&!prefs.mute&&prefs.music>0
  $('#springSound').textContent=playingSpring?'♫ Tắt nhạc':'♫ Nhạc Tết'
  $('#springSound').ariaPressed=String(playingSpring)
+ showSpringSong()
  $('#trackSelect').value=prefs.track
  for(const key of ['music','fx']){
   const v=prefs[key],slider=$('#'+key+'Level')

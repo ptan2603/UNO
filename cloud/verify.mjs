@@ -15,7 +15,7 @@ assert(source.includes('<title>Sắc Đèn 2.0.0 • Hội An</title>'))
 let bytes=gzipSync(source).length
 const files=[...new Set(source.match(/\/art\/[a-z0-9]+\.(?:webp|woff|mp3)/g))]
 // Scenery, fallback portraits, animated heads and costumes, font and Tết soundtrack.
-assert.equal(files.length,8)
+assert.equal(files.length,11)
 for(const url of ['/',...files]){
  const a=await req(url)
  const tag=a.headers.get('etag')

@@ -1,7 +1,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
 const src=['effects.js','settings.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n')
 let saved='',count=0,active=0
-const elements={},ctx=vm.createContext({assert,$:id=>elements[id]??={style:{}},document:{hidden:false},
+const elements={},ctx=vm.createContext({assert,setTimeout(){return 1},clearTimeout(){},$:id=>elements[id]??={style:{}},document:{hidden:false},
  localStorage:{getItem:()=>saved,setItem:(_,data)=>saved=data},
  setInterval(){active++;return 1},clearInterval(id){if(id)active--},
  window:{AudioContext:class {
@@ -73,7 +73,7 @@ audioCtx.createBufferSource=()=>({
 })
 changeOption('track',4)
 const first=springSource
-assert(first.loop)
+assert(!first.loop)
 assert.equal(first.offset,0)
 audioCtx.currentTime=71
 changeOption('mute',true)
@@ -84,12 +84,47 @@ assert.equal(springSource.offset,8)
 document.hidden=true;syncMix()
 assert.equal(springSource,null)
 document.hidden=false;syncMix()
-assert(springSource.loop)
+assert(!springSource.loop)
 toggleSpringSong()
 assert.equal(springSource,null)
 toggleSpringSong()
 assert.equal(springSource.offset,8)
+const stalled=springSource.onended
 changeOption('track',0)
 assert.equal(springSource,null)
+stalled()
+assert.equal(springIndex,0)
 `,ctx)
-console.log('Spring music, loop offset, tab, mute and track switch OK')
+vm.runInContext(`
+(async()=>{
+ const advance=async()=>{await springLoading;await Promise.resolve()}
+ fetchSpringSong=async index=>({duration:64,index})
+ changeOption('track',4)
+ for(const index of [1,2,3,0]){
+  const old=springSource
+  old.onended()
+  await advance()
+  assert.equal(springIndex,index)
+  assert.equal(springSource.buffer.index,index)
+  assert.equal(springSource.offset,0)
+  assert(old.detached)
+ }
+ let release
+ fetchSpringSong=index=>index===1?new Promise(resolve=>release=resolve):Promise.resolve({duration:64,index})
+ nextSpringSong()
+ nextSpringSong()
+ await advance()
+ release({duration:64,index:1})
+ await advance()
+ assert.equal(springSource.buffer.index,2)
+ fetchSpringSong=async index=>{
+  if(index===3)throw Error('offline')
+  return {duration:64,index}
+ }
+ nextSpringSong()
+ await advance();await advance()
+ assert.equal(springIndex,0)
+ assert.equal(springSource.buffer.index,0)
+ changeOption('track',0)
+})()
+`,ctx).then(()=>console.log('Spring playlist, wraparound, resume, skips and recovery OK'),err=>{console.error(err);process.exitCode=1})
