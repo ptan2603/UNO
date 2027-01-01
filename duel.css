@@ -22,7 +22,7 @@
 .reward20 .portrait{outline:2px double gold}
 .reward30 footer .card{border:2px solid #ffcf6b;box-shadow:inset 0 0 10px #ffc34b}
 .reward40 #desk section{background:radial-gradient(#216560,#0d2333);border-color:#de9961}
-@media(max-width:680px){.compact15 #tools{justify-content:flex-end}.compact15 #tools button:nth-child(2),.compact15 #handTips{display:none}#reactions button{min-width:44px;min-height:44px}#reactions{flex-wrap:wrap}}
+@media(max-width:680px){.compact15 #tools{justify-content:flex-end}.compact15 #handTips{display:none}#reactions button{min-width:44px;min-height:44px}#reactions{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.air15{display:none}}
 #desk .unoRace{min-height:44px;position:relative;padding-left:35px}
 #desk .unoRace:before{content:"";position:absolute;left:9px;top:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:conic-gradient(#622644 var(--time14),#62264422 0);mask:radial-gradient(transparent 45%,black 46%)}

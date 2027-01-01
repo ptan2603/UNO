@@ -119,10 +119,7 @@ function render(){
  backRoom.textContent=session?'Về phòng chơi':'Chọn lại bàn máy'
  $('#again').hidden=!s.done||!!session&&session.me!==hostIndex
  $('#actions').innerHTML=(active&&s.drawn>=0?'<button onclick="move(-2)">Giữ lá vừa bốc</button>':'')
- $('#tools').hidden=false
- $('#tools button:first-child').hidden=$('#tools button:nth-child(2)').hidden=s.done||s.me<0
- $('#tools button:first-child').className=sortMode==='color'?'on':''
- $('#tools button:nth-child(2)').className=sortMode==='number'?'on':''
+ $('#tools').hidden=s.done
  if(s.done)recordRound(s)
  $('#scoreBox').hidden=!s.done
  handWarning(s)

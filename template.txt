@@ -101,7 +101,16 @@ section{min-height:218px}footer{padding-top:12px}
 <section></section><div id=direction></div></div></div>
 <div id=message><h2 aria-live=polite></h2><p id=log></p></div>
 <div hidden id=lastCard role=status></div><div id=scoreBox hidden></div><div id=actions></div><button hidden id=backRoom onclick="returnToRoom()">Về phòng chơi</button> <button hidden id=again class=gold onclick="replay()">Chơi lại</button>
-<div id=tools><button onclick="sortCards('color')">Theo màu</button><button onclick="sortCards('number')">Theo số</button><button onclick="openLog()">Lịch sử</button><button onclick="standings()">Điểm</button><button hidden id=smart14></button><button id=extra14 aria-label="Tùy chỉnh tay bài" onclick="options14()">•••</button></div><div id=handRail><button class="jump14 west" aria-label="Trang bài trước" aria-controls=cards>‹</button><footer id=cards aria-label="Bài trên tay" tabindex=0></footer><button class="jump14 east" aria-label="Trang bài sau" aria-controls=cards>›</button><small id=handTips></small></div>
+<div id=tools>
+<button id=toolToggle aria-expanded="false" aria-controls=toolPanel><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 6h3m5 0h8M2 14h8m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="12.5" cy="14" r="2.5"/></svg>Tùy chọn</button>
+<div id=toolPanel role=group aria-label="Tùy chọn bàn chơi" hidden>
+<button id=sortColor onclick="sortCards('color')">Theo màu</button>
+<button id=sortNumber onclick="sortCards('number')">Theo số</button>
+<button hidden id=smart14></button>
+<button onclick="openLog()">Lịch sử</button>
+<button onclick="standings()">Điểm</button>
+<button id=extra14 onclick="options14()">Tay bài</button>
+</div></div><div id=handRail><button class="jump14 west" aria-label="Trang bài trước" aria-controls=cards>‹</button><footer id=cards aria-label="Bài trên tay" tabindex=0></footer><button class="jump14 east" aria-label="Trang bài sau" aria-controls=cards>›</button><small id=handTips></small></div>
 <aside id=streetSocial aria-label="Trò chuyện trong phòng" hidden>
 <div class=chatHead><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4zM7 9h10M7 13h6"/></svg>Trò chuyện<button type=button aria-label="Thu gọn trò chuyện" onclick="toggleFeed()">−</button></div><div id=feed role=log aria-live=polite aria-relevant=additions tabindex=0 aria-label="Tin nhắn trong phòng"></div><button id=latest16 type=button hidden></button><form onsubmit="event.preventDefault();streetSend()"><input id=liveText maxlength=160 autocomplete=off enterkeyhint=send placeholder="Nhắn cả phòng…" aria-label="Nhắn cả phòng"><button>Gửi</button></form></aside>
 <div id=reactions></div><div id=info></div>

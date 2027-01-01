@@ -17,7 +17,6 @@
 #desk #actions button{min-height:36px;padding:7px}
 #desk #log{overflow-wrap:anywhere}
 @media(max-width:650px),(max-height:510px){
- #desk #tools button:nth-child(3),#desk #tools button:nth-child(4){display:none}
  #desk #tools button{padding:7px 5px;font-size:12px;min-height:34px}
  #desk #actions button{font-size:12px}
 }

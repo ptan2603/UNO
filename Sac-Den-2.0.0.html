@@ -850,7 +850,6 @@ body[data-win="1"] #podium{background:radial-gradient(#af6c2f,#462d1a);border:2p
 #desk #actions button{min-height:36px;padding:7px}
 #desk #log{overflow-wrap:anywhere}
 @media(max-width:650px),(max-height:510px){
- #desk #tools button:nth-child(3),#desk #tools button:nth-child(4){display:none}
  #desk #tools button{padding:7px 5px;font-size:12px;min-height:34px}
  #desk #actions button{font-size:12px}
 }
@@ -908,7 +907,7 @@ body[data-bundle="8"] .card{background-image:repeating-linear-gradient(0deg,#000
 .reward20 .portrait{outline:2px double gold}
 .reward30 footer .card{border:2px solid #ffcf6b;box-shadow:inset 0 0 10px #ffc34b}
 .reward40 #desk section{background:radial-gradient(#216560,#0d2333);border-color:#de9961}
-@media(max-width:680px){.compact15 #tools{justify-content:flex-end}.compact15 #tools button:nth-child(2),.compact15 #handTips{display:none}#reactions button{min-width:44px;min-height:44px}#reactions{flex-wrap:wrap}}
+@media(max-width:680px){.compact15 #tools{justify-content:flex-end}.compact15 #handTips{display:none}#reactions button{min-width:44px;min-height:44px}#reactions{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.air15{display:none}}
 #desk .unoRace{min-height:44px;position:relative;padding-left:35px}
 #desk .unoRace:before{content:"";position:absolute;left:9px;top:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:conic-gradient(#622644 var(--time14),#62264422 0);mask:radial-gradient(transparent 45%,black 46%)}
@@ -1186,7 +1185,6 @@ button:focus-visible{outline:3px solid #fff0a5;outline-offset:3px}
  border-color: #bdffef;
  text-shadow: none;
 }
-#desk #tools button:nth-child(3), #desk #tools #smart14 {margin-left: 10px;}
 #desk.myTurn:has(footer .card:enabled) #center .card.back:not(:hover):not(:focus-visible) {
  animation: none !important;
  box-shadow: 0 6px 12px #00163377 !important;
@@ -1226,6 +1224,42 @@ body:has(#desk:not([hidden])) header #leaveTable:not(:hover) {
 #desk #message #log {color: #e2edff; font-size: 15px;}
 #desk .seat .tag {font-size: 15px; font-variant-numeric: tabular-nums;}
 #desk .seat.live .tag {box-shadow: 0 0 0 2px #06192b,0 0 0 4px #ffda83;}
+}
+
+/* Keep the turn prompt and time-sensitive actions visible when expanded. */
+#desk #tools{width:fit-content;max-width:100%;z-index:12}
+#desk #tools #toolToggle{
+ display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap;flex:none;
+ border-radius:2em;padding:6px 15px;line-height:1.25;font-weight:700
+}
+#toolToggle:after{
+ content:"";flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;
+ transform:translateY(-2px) rotate(45deg);margin-inline:2px
+}
+#toolToggle[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+#desk #tools #toolPanel{
+ --surface:#0c1e36;--key:#193659;
+ position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;
+ width:min(368px,100vw - 24px);padding:9px;border-radius:18px;
+ background:var(--surface);border:1px solid #e9b866;box-shadow:0 6px 24px #12081891,inset 0 1px #fff2
+}
+body[data-table="4"] #desk #tools #toolPanel{--surface:#390d20;--key:#68192e}
+#desk #tools #toolPanel button{
+ background:var(--key);color:#fff2d4;border:1px solid #fada9a61;
+ padding:5px 2px;font:600 clamp(11px,3.2vw,14px)/1.25 system-ui;
+ grid-column:span 2;min-height:44px;border-radius:10px;margin:0;box-shadow:none;text-shadow:none
+}
+#desk #tools #toolPanel:has(#smart14[hidden]) :is(#sortColor,#sortNumber){grid-column:span 3}
+#desk #tools #toolPanel #smart14:not(:hover,:focus-visible,[aria-pressed=true]){background:#9df5dc;color:#0c342c}
+#desk #tools #toolToggle:is([aria-expanded=true],:hover,:focus-visible),
+#desk #tools #toolPanel button:is([aria-pressed=true],:hover,:focus-visible){
+ background:#ffda8b;color:#321225;border-color:#ffecbd;text-shadow:none
+}
+
+@media(max-height:510px) and (orientation:landscape){
+ #desk #tools #toolPanel{width:min(368px,44vw);max-height:42dvh;overflow:auto}
+ #desk #tools #toolPanel button{font-size:12px}
 }
 
 /* Five columns, two rows each for the relaxed, cheering and upset poses. */
@@ -1701,7 +1735,7 @@ body[data-table="4"]:has(#desk:not([hidden])) header{
  background:linear-gradient(#31081bf2,#3b0b21cf);border-color:#ffc56870
 }
 body[data-table="4"]:has(#desk:not([hidden])) header button:not(:hover,:focus-visible,:active),
-body[data-table="4"] #desk #tools button:not(#smart14,:hover,:focus-visible,:active,.on){
+body[data-table="4"] #desk #toolToggle:not(:hover,:focus-visible,:active,[aria-expanded=true]){
  color:#fff2d4;border-color:#c99460b3;
  background:linear-gradient(#721c31,#481025);box-shadow:inset 0 1px #ffdeaa1c,0 2px 4px #13031866
 }
@@ -1837,7 +1871,16 @@ body[data-table="4"] #desk #arena .seat.live .tag{
 <section></section><div id=direction></div></div></div>
 <div id=message><h2 aria-live=polite></h2><p id=log></p></div>
 <div hidden id=lastCard role=status></div><div id=scoreBox hidden></div><div id=actions></div><button hidden id=backRoom onclick="returnToRoom()">Về phòng chơi</button> <button hidden id=again class=gold onclick="replay()">Chơi lại</button>
-<div id=tools><button onclick="sortCards('color')">Theo màu</button><button onclick="sortCards('number')">Theo số</button><button onclick="openLog()">Lịch sử</button><button onclick="standings()">Điểm</button><button hidden id=smart14></button><button id=extra14 aria-label="Tùy chỉnh tay bài" onclick="options14()">•••</button></div><div id=handRail><button class="jump14 west" aria-label="Trang bài trước" aria-controls=cards>‹</button><footer id=cards aria-label="Bài trên tay" tabindex=0></footer><button class="jump14 east" aria-label="Trang bài sau" aria-controls=cards>›</button><small id=handTips></small></div>
+<div id=tools>
+<button id=toolToggle aria-expanded="false" aria-controls=toolPanel><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 6h3m5 0h8M2 14h8m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="12.5" cy="14" r="2.5"/></svg>Tùy chọn</button>
+<div id=toolPanel role=group aria-label="Tùy chọn bàn chơi" hidden>
+<button id=sortColor onclick="sortCards('color')">Theo màu</button>
+<button id=sortNumber onclick="sortCards('number')">Theo số</button>
+<button hidden id=smart14></button>
+<button onclick="openLog()">Lịch sử</button>
+<button onclick="standings()">Điểm</button>
+<button id=extra14 onclick="options14()">Tay bài</button>
+</div></div><div id=handRail><button class="jump14 west" aria-label="Trang bài trước" aria-controls=cards>‹</button><footer id=cards aria-label="Bài trên tay" tabindex=0></footer><button class="jump14 east" aria-label="Trang bài sau" aria-controls=cards>›</button><small id=handTips></small></div>
 <aside id=streetSocial aria-label="Trò chuyện trong phòng" hidden>
 <div class=chatHead><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4zM7 9h10M7 13h6"/></svg>Trò chuyện<button type=button aria-label="Thu gọn trò chuyện" onclick="toggleFeed()">−</button></div><div id=feed role=log aria-live=polite aria-relevant=additions tabindex=0 aria-label="Tin nhắn trong phòng"></div><button id=latest16 type=button hidden></button><form onsubmit="event.preventDefault();streetSend()"><input id=liveText maxlength=160 autocomplete=off enterkeyhint=send placeholder="Nhắn cả phòng…" aria-label="Nhắn cả phòng"><button>Gửi</button></form></aside>
 <div id=reactions></div><div id=info></div>
@@ -5029,10 +5072,7 @@ function render(){
  backRoom.textContent=session?'Về phòng chơi':'Chọn lại bàn máy'
  $('#again').hidden=!s.done||!!session&&session.me!==hostIndex
  $('#actions').innerHTML=(active&&s.drawn>=0?'<button onclick="move(-2)">Giữ lá vừa bốc</button>':'')
- $('#tools').hidden=false
- $('#tools button:first-child').hidden=$('#tools button:nth-child(2)').hidden=s.done||s.me<0
- $('#tools button:first-child').className=sortMode==='color'?'on':''
- $('#tools button:nth-child(2)').className=sortMode==='number'?'on':''
+ $('#tools').hidden=s.done
  if(s.done)recordRound(s)
  $('#scoreBox').hidden=!s.done
  handWarning(s)
@@ -6359,6 +6399,25 @@ if(typeof window!=='undefined'&&document.documentElement&&document.createElement
 // Đại Hội Đèn Lồng · only public round events are kept for playback.
 if(typeof window!=='undefined'&&document.createElement&&document.documentElement){
  const dialog=$('#grand14'),body=$('#body14'),hand=$('footer'),filter=$('#smart14')
+ // Non-modal so a draw, a defensive move or an UNO call stays one tap away.
+ const tools=$('#tools'),panel=$('#toolPanel'),toggleTools=$('#toolToggle')
+ function setTools(open,restore=false){
+  panel.hidden=!open
+  toggleTools.setAttribute('aria-expanded',String(open))
+  if(restore)toggleTools.focus({preventScroll:true})
+ }
+ toggleTools.onclick=()=>setTools(panel.hidden)
+ panel.addEventListener('click',e=>{
+  if(e.target.closest('button'))setTools(false,true)
+ },true)
+ function dismissTools(e){
+  if(!panel.hidden&&!tools.contains(e.target))setTools(false)
+ }
+ document.addEventListener('pointerdown',dismissTools,true)
+ document.addEventListener('focusin',dismissTools)
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!panel.hidden){e.preventDefault();setTools(false,true)}
+ })
  function node(parent,tag,text){
   const el=document.createElement(tag)
   el.textContent=text;parent.append(el);return el
@@ -6506,11 +6565,16 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   if(previewState&&previewState!==s)dialog.close()
   if(s.me>=0&&s.rules.mode==='lucky'&&!s.lucky?.[s.me]&&s.dry?.[s.me]&&active&&s.dry[s.me]<3)
    $('#log').textContent+=' · May mắn '+s.dry[s.me]+'/3'
+  if(!panel.hidden&&(s.done||$('#actions .unoRace')))setTools(false)
+  for(const [button,mode] of [[$('#sortColor'),'color'],[$('#sortNumber'),'number']]){
+   button.hidden=s.me<0
+   button.setAttribute('aria-pressed',String(sortMode===mode))
+  }
   const valid=s.hand.filter((a,i)=>legal(s,a,i)).length
-  filter.hidden=!active||!valid||!!s.debt||s.done
+  filter.hidden=s.me<0||!active||!valid||!!s.debt||s.done
+  filter.setAttribute('aria-pressed',String(sortMode==='ready'))
   filter.textContent=(sortMode==='ready'?'Thứ tự gốc':'Đánh được '+valid)
-  filter.classList.toggle('on',sortMode==='ready')
-  filter.title='Xếp các lá đánh được lên đầu tay bài'
+  filter.title=sortMode==='ready'?'Khôi phục thứ tự gốc':'Xếp các lá đánh được lên đầu tay bài'
   hand.classList.toggle('two14',!!prefs.double&&s.hand.length>7&&innerHeight>=620)
   hand.classList.toggle('marks14',!!prefs.marks)
   sortedHand(s).forEach(({a},k)=>{if(hand.children[k])hand.children[k].dataset.mark=marks[a.c]})

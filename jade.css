@@ -222,7 +222,6 @@ button:focus-visible{outline:3px solid #fff0a5;outline-offset:3px}
  border-color: #bdffef;
  text-shadow: none;
 }
-#desk #tools button:nth-child(3), #desk #tools #smart14 {margin-left: 10px;}
 #desk.myTurn:has(footer .card:enabled) #center .card.back:not(:hover):not(:focus-visible) {
  animation: none !important;
  box-shadow: 0 6px 12px #00163377 !important;
@@ -262,4 +261,40 @@ body:has(#desk:not([hidden])) header #leaveTable:not(:hover) {
 #desk #message #log {color: #e2edff; font-size: 15px;}
 #desk .seat .tag {font-size: 15px; font-variant-numeric: tabular-nums;}
 #desk .seat.live .tag {box-shadow: 0 0 0 2px #06192b,0 0 0 4px #ffda83;}
+}
+
+/* Keep the turn prompt and time-sensitive actions visible when expanded. */
+#desk #tools{width:fit-content;max-width:100%;z-index:12}
+#desk #tools #toolToggle{
+ display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap;flex:none;
+ border-radius:2em;padding:6px 15px;line-height:1.25;font-weight:700
+}
+#toolToggle:after{
+ content:"";flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;
+ transform:translateY(-2px) rotate(45deg);margin-inline:2px
+}
+#toolToggle[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+#desk #tools #toolPanel{
+ --surface:#0c1e36;--key:#193659;
+ position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;
+ width:min(368px,100vw - 24px);padding:9px;border-radius:18px;
+ background:var(--surface);border:1px solid #e9b866;box-shadow:0 6px 24px #12081891,inset 0 1px #fff2
+}
+body[data-table="4"] #desk #tools #toolPanel{--surface:#390d20;--key:#68192e}
+#desk #tools #toolPanel button{
+ background:var(--key);color:#fff2d4;border:1px solid #fada9a61;
+ padding:5px 2px;font:600 clamp(11px,3.2vw,14px)/1.25 system-ui;
+ grid-column:span 2;min-height:44px;border-radius:10px;margin:0;box-shadow:none;text-shadow:none
+}
+#desk #tools #toolPanel:has(#smart14[hidden]) :is(#sortColor,#sortNumber){grid-column:span 3}
+#desk #tools #toolPanel #smart14:not(:hover,:focus-visible,[aria-pressed=true]){background:#9df5dc;color:#0c342c}
+#desk #tools #toolToggle:is([aria-expanded=true],:hover,:focus-visible),
+#desk #tools #toolPanel button:is([aria-pressed=true],:hover,:focus-visible){
+ background:#ffda8b;color:#321225;border-color:#ffecbd;text-shadow:none
+}
+
+@media(max-height:510px) and (orientation:landscape){
+ #desk #tools #toolPanel{width:min(368px,44vw);max-height:42dvh;overflow:auto}
+ #desk #tools #toolPanel button{font-size:12px}
 }

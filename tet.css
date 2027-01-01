@@ -115,7 +115,7 @@ body[data-table="4"]:has(#desk:not([hidden])) header{
  background:linear-gradient(#31081bf2,#3b0b21cf);border-color:#ffc56870
 }
 body[data-table="4"]:has(#desk:not([hidden])) header button:not(:hover,:focus-visible,:active),
-body[data-table="4"] #desk #tools button:not(#smart14,:hover,:focus-visible,:active,.on){
+body[data-table="4"] #desk #toolToggle:not(:hover,:focus-visible,:active,[aria-expanded=true]){
  color:#fff2d4;border-color:#c99460b3;
  background:linear-gradient(#721c31,#481025);box-shadow:inset 0 1px #ffdeaa1c,0 2px 4px #13031866
 }

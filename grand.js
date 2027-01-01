@@ -1,6 +1,25 @@
 // Đại Hội Đèn Lồng · only public round events are kept for playback.
 if(typeof window!=='undefined'&&document.createElement&&document.documentElement){
  const dialog=$('#grand14'),body=$('#body14'),hand=$('footer'),filter=$('#smart14')
+ // Non-modal so a draw, a defensive move or an UNO call stays one tap away.
+ const tools=$('#tools'),panel=$('#toolPanel'),toggleTools=$('#toolToggle')
+ function setTools(open,restore=false){
+  panel.hidden=!open
+  toggleTools.setAttribute('aria-expanded',String(open))
+  if(restore)toggleTools.focus({preventScroll:true})
+ }
+ toggleTools.onclick=()=>setTools(panel.hidden)
+ panel.addEventListener('click',e=>{
+  if(e.target.closest('button'))setTools(false,true)
+ },true)
+ function dismissTools(e){
+  if(!panel.hidden&&!tools.contains(e.target))setTools(false)
+ }
+ document.addEventListener('pointerdown',dismissTools,true)
+ document.addEventListener('focusin',dismissTools)
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!panel.hidden){e.preventDefault();setTools(false,true)}
+ })
  function node(parent,tag,text){
   const el=document.createElement(tag)
   el.textContent=text;parent.append(el);return el
@@ -148,11 +167,16 @@ if(typeof window!=='undefined'&&document.createElement&&document.documentElement
   if(previewState&&previewState!==s)dialog.close()
   if(s.me>=0&&s.rules.mode==='lucky'&&!s.lucky?.[s.me]&&s.dry?.[s.me]&&active&&s.dry[s.me]<3)
    $('#log').textContent+=' · May mắn '+s.dry[s.me]+'/3'
+  if(!panel.hidden&&(s.done||$('#actions .unoRace')))setTools(false)
+  for(const [button,mode] of [[$('#sortColor'),'color'],[$('#sortNumber'),'number']]){
+   button.hidden=s.me<0
+   button.setAttribute('aria-pressed',String(sortMode===mode))
+  }
   const valid=s.hand.filter((a,i)=>legal(s,a,i)).length
-  filter.hidden=!active||!valid||!!s.debt||s.done
+  filter.hidden=s.me<0||!active||!valid||!!s.debt||s.done
+  filter.setAttribute('aria-pressed',String(sortMode==='ready'))
   filter.textContent=(sortMode==='ready'?'Thứ tự gốc':'Đánh được '+valid)
-  filter.classList.toggle('on',sortMode==='ready')
-  filter.title='Xếp các lá đánh được lên đầu tay bài'
+  filter.title=sortMode==='ready'?'Khôi phục thứ tự gốc':'Xếp các lá đánh được lên đầu tay bài'
   hand.classList.toggle('two14',!!prefs.double&&s.hand.length>7&&innerHeight>=620)
   hand.classList.toggle('marks14',!!prefs.marks)
   sortedHand(s).forEach(({a},k)=>{if(hand.children[k])hand.children[k].dataset.mark=marks[a.c]})
