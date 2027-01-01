@@ -38,7 +38,7 @@ dialog{max-height:92dvh;overflow:auto}
 }
 /* Reserve header space even when ping, host label or help text wraps. */
 @media(min-height:511px){
- #desk #arena,#desk #arena.wide{height:clamp(210px,100dvh - var(--headH,60px) - 335px - env(safe-area-inset-bottom),570px)}
+ #desk #arena,#desk #arena.wide{height:clamp(210px,100dvh - var(--headH,60px) - 335px - var(--reactionSpace,0px) - env(safe-area-inset-bottom),570px)}
  #desk #actions,#desk #actions:empty{height:44px;min-height:44px}
 }
 @media(max-height:510px) and (orientation:landscape){

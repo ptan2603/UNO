@@ -787,7 +787,7 @@ dialog{max-height:92dvh;overflow:auto}
 }
 /* Reserve header space even when ping, host label or help text wraps. */
 @media(min-height:511px){
- #desk #arena,#desk #arena.wide{height:clamp(210px,100dvh - var(--headH,60px) - 335px - env(safe-area-inset-bottom),570px)}
+ #desk #arena,#desk #arena.wide{height:clamp(210px,100dvh - var(--headH,60px) - 335px - var(--reactionSpace,0px) - env(safe-area-inset-bottom),570px)}
  #desk #actions,#desk #actions:empty{height:44px;min-height:44px}
 }
 @media(max-height:510px) and (orientation:landscape){
@@ -1664,6 +1664,106 @@ body[data-table="4"] #home h1,body[data-table="4"] #home p{text-shadow:0 3px 1px
 body:not([data-table="4"]) #home #springSound{display:none}
 #home #springSound[aria-pressed=true]{background:#8b1225;border-color:#fbc15f}
 @media(max-width:430px){#home button.edition{letter-spacing:0;padding-inline:7px}}
+
+/* Keep the reaction controls clear of the lower edge and the foreground art. */
+body[data-table="4"] #desk #reactions:not(:empty){
+ width:fit-content;max-width:100%;padding:3px 6px;
+ margin:3px auto max(8px,env(safe-area-inset-bottom));
+ border-radius:28px;border:1px solid #e9ad5e87;
+ background:linear-gradient(#4a1125f7,#250e21f7);
+ box-shadow:inset 0 1px #ffe5ad22,0 3px 10px #1b031cb3
+}
+body[data-table="4"] #desk #reactions button:not(:hover,:focus-visible){
+ border-radius:24px;color:#ffefca
+}
+body[data-table="4"] #desk #reactions button:nth-child(-n+2):not(:hover,:focus-visible){
+ background:#891930;border-color:#f8bf7280
+}
+body[data-table="4"] #desk #reactions button:enabled:is(:hover,:focus-visible){
+ background:#ffdc90;color:#361124;scale:1.04
+}
+body[data-table="4"] #desk:has(#reactions:not([hidden])){--reactionSpace:20px}
+
+/* Opaque faces keep the artwork behind the hand out of the numbers. */
+body[data-table="4"] #desk #handRail footer button.card:disabled{
+ opacity:1!important;filter:saturate(.72) brightness(.82)!important
+}
+body[data-table="4"] #desk #handRail footer button.card:enabled{
+ outline:2px solid #8affdf;outline-offset:0;
+ box-shadow:0 0 9px #32e8bd99,0 3px 0 #451527!important
+}
+body[data-table="4"] #desk #handRail footer button.card:enabled:is(.pick,:focus-visible){
+ outline:3px solid #fff5c3;outline-offset:1px
+}
+
+/* Use the same lacquer and brass palette as the table, including small screens. */
+body[data-table="4"]:has(#desk:not([hidden])) header{
+ background:linear-gradient(#31081bf2,#3b0b21cf);border-color:#ffc56870
+}
+body[data-table="4"]:has(#desk:not([hidden])) header button:not(:hover,:focus-visible,:active),
+body[data-table="4"] #desk #tools button:not(#smart14,:hover,:focus-visible,:active,.on){
+ color:#fff2d4;border-color:#c99460b3;
+ background:linear-gradient(#721c31,#481025);box-shadow:inset 0 1px #ffdeaa1c,0 2px 4px #13031866
+}
+body[data-table="4"]:has(#desk:not([hidden])) header :is(#skillIndex,#leaveTable):not(:hover,:focus-visible,:active){
+ color:#ffdb89;border-color:#eba952
+}
+@media(max-width:460px){
+ body[data-table="4"]:has(#desk:not([hidden])) header>div:last-child:has(#saveRound:not([hidden])):has(#fullscreen:not([hidden])){
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:4px
+ }
+ body[data-table="4"]:has(#desk:not([hidden])) header>div:has(#saveRound:not([hidden])) button{
+  min-height:40px;padding:4px 2px;border-radius:11px;font-size:clamp(11px,3.1vw,13px)
+ }
+ body[data-table="4"]:has(#desk:not([hidden])) header>div:has(#saveRound:not([hidden])) #fullscreen:after{content:none}
+}
+
+/* The tall ten-seat layout must leave the last row of controls on screen. */
+@media(max-width:480px) and (orientation:portrait) and (max-height:780px){
+ body[data-table="4"] #desk #arena.wide.crowded{min-height:210px}
+ body[data-table="4"] #desk:has(#handRail.paged) #arena.wide.crowded{
+  max-height:max(210px,100dvh - var(--headH,96px) - 363px - env(safe-area-inset-bottom))
+ }
+ body[data-table="4"] #desk #handRail.paged footer{padding-block:10px 8px}
+}
+
+@container (max-width:480px) and (max-height:285px){
+ body[data-table="4"] #desk #arena.crowded nav .seat{--actor:min(15cqw,20cqh)}
+ body[data-table="4"] #desk #arena.crowded .seat:is(.upperLeft,.upperRight){top:0}
+ body[data-table="4"] #desk #arena.crowded .seat.south .portrait{width:19cqh}
+ body[data-table="4"] #desk #arena.crowded #center{width:64%;top:calc(50% - 13px)}
+ body[data-table="4"] #desk #arena.crowded #center section{gap:54px}
+ body[data-table="4"] #desk #arena.crowded #center section label{width:21cqw;flex:none;padding:0}
+ body[data-table="4"] #desk #arena.crowded #bar{
+  position:absolute;left:50%;top:0;transform:translateX(-50%);
+  flex-direction:column;gap:2px;margin:0
+ }
+ body[data-table="4"] #desk #arena.crowded #direction{top:calc(50% + 20px);margin:0;font-size:15px}
+}
+
+/* A stable count and higher contrast at the edge of the red felt. */
+body[data-table="4"] #desk #arena .seat .tag{
+ font-variant-numeric:tabular-nums;gap:.32em;
+ box-shadow:0 2px 5px #2206189c
+}
+body[data-table="4"] #desk #arena .seat:not(.live,.critical) .tag{
+ background:linear-gradient(#4c1025,#210e1a);color:#fff7e6
+}
+body[data-table="4"] #desk #arena .seat:not(.live) .cardsLeft{color:#ffdb89;font-weight:800}
+body[data-table="4"] #desk #arena .seat.critical:not(.live) .tag{
+ background:#a41127;color:#fff;border-color:#ffdb91
+}
+body[data-table="4"] #desk #arena .seat.live .tag{
+ box-shadow:0 0 0 2px #6e1924,0 0 10px 3px #ffba45b3
+}
+@container (min-width:760px) and (min-height:300px) and (max-height:440px){
+ body[data-table="4"] #desk #arena .seat .tag{
+  font-size:clamp(12px,3.4cqh,14px);padding:3px .67em
+ }
+}
+@container (min-width:760px) and (min-height:300px) and (max-height:350px){
+ body[data-table="4"] #desk #arena .seat:is(.north,.south){--actor:26cqh}
+}
 
 #linkState{margin:8px auto;padding:8px 14px;width:fit-content;max-width:96%;color:#ffecbd;background:#442235;border:1px solid #d98262;border-radius:16px;font-size:14px}
 #linkState button{padding:7px 12px;font-size:13px}
